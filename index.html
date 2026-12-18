@@ -1822,6 +1822,12 @@
       syncOrdersToCloud();
     };
 
+    // Garante que as ações que usam window.saveOrders também sincronizem na nuvem
+    const oldBindEvents = window.bindEvents;
+    if (typeof oldBindEvents === 'function') {
+      // Sincronização já vinculada automaticamente via window.saveOrders
+    }
+
     // Login por E-mail e Senha (verificado nos servidores do Google)
     document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
