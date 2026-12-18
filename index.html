@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rastreio Pós-Venda — Saída e Chegada</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,12) scale(1.8)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- PDF.js para leitura de PDFs de Pedido e NF-e -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- SheetJS para Exportar Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
+
+  <!-- Inputs ocultos para importações -->
+  <input id="pdfFileInput" type="file" accept="application/pdf" multiple class="hidden" />
+  <input id="pdfFolderInput" type="file" webkitdirectory directory multiple accept="application/pdf" class="hidden" />
+  <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
+  <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
+
+  <!-- Cabeçalho -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
+        </div>
+      </div>
+
+      <!-- Ações do Topo: Menu Sanduíche + Novo Pedido -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Menu Sanduíche de Ações -->
+        <div class="relative" id="topMenuWrapper">
+          <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-xs transition">
+            <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
+            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Importar</p>
+            <button id="btnImportPdf" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <span>Importar PDF</span>
+            </button>
+            <button id="btnImportFolder" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+              <span>Pasta pedidos</span>
+            </button>
+
+            <div class="my-1.5 border-t border-slate-100"></div>
+            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Exportar</p>
+            <button id="btnExportExcel" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M5 20h14a2 2 0 002-2V8l-6-6H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <span>Exportar Excel (.xlsx)</span>
+            </button>
+            <button id="btnExportCsv" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-teal-700 hover:bg-teal-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Exportar CSV</span>
+            </button>
+
+            <div class="my-1.5 border-t border-slate-100"></div>
+            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Backup (JSON)</p>
+            <button id="btnExportBackup" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+              <span>Exportar Backup</span>
+            </button>
+            <button id="btnImportBackup" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
+              <span>Importar Backup</span>
+            </button>
+            <button id="btnLinkLocalFile" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              <span id="btnLinkLocalFileLabel">Vincular Arquivo Local</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botão Novo Pedido -->
+        <button id="btnNewOrder" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Novo Pedido</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <!-- Cards de Resumo (KPIs) -->
+    <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
+
+    <!-- Barra de Filtros, Busca, Ordenação e Ações em Lote -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Busca -->
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone ou transportadora..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+        </div>
+
+        <!-- Filtros e Visualização -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Dropdown de Filtro por Status -->
+          <div class="relative" id="statusMenuWrapper">
+            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+              <span id="statusMenuLabel">Status: Todos</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div id="statusMenuDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
+          </div>
+
+          <!-- Ordenação -->
+          <select id="sortSelect" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
+            <option value="createdDesc">Mais recentes</option>
+            <option value="etaAsc">Previsão mais próxima</option>
+            <option value="shipDesc">Saída mais recente</option>
+            <option value="clientAsc">Cliente (A–Z)</option>
+          </select>
+
+          <!-- Alternar Cards / Lista -->
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
+            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Ações em Lote (visível quando há selecionados) -->
+      <div id="bulkBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <input id="selectAllCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span id="bulkCountLabel" class="text-xs font-semibold text-slate-700">0 selecionado(s)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="bulkStatusSelect" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
+            <option value="">Mudar status em lote...</option>
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+          <button id="btnBulkApply" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Aplicar</button>
+          <button id="btnBulkDelete" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Excluir</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Container dos Pedidos (Cards ou Lista) -->
+    <section id="ordersContainer"></section>
+  </main>
+
+  <!-- Modal: Novo / Editar Pedido -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">
+        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
+        <button type="button" onclick="closeOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="orderForm" class="p-5 space-y-4">
+        <input id="orderId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
+            <input id="orderClient" type="text" required placeholder="Nome ou Razão Social" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº Pedido *</label>
+            <input id="orderNumber" type="text" required placeholder="Ex: 6513" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
+            <input id="orderNfe" type="text" placeholder="Ex: 4508" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="orderPhone" type="text" placeholder="(66) 99935-1545" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <p class="text-[11px] text-slate-400 mt-0.5">Se houver mais de um, separe com <code> / </code> (o 1º é usado no WhatsApp).</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="orderStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
+            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
+            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
+            <input id="orderCarrier" type="text" placeholder="Ex: RIO NOVO" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
+            <input id="orderTracking" type="text" placeholder="Opcional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
+            <textarea id="orderNotes" rows="2" placeholder="Anotações internas sobre o pedido..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar Canhoto / Comprovante (Imagem ou PDF — máx. 2 MB cada)</label>
+            <input id="orderAttachmentInput" type="file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            <div id="orderAttachmentInfo" class="text-[11px] text-slate-500 mt-1"></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Salvar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Histórico de Etapas -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-slate-900 truncate">Histórico de Etapas</h2>
+          <p id="historyModalSubtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Barra de ações do histórico (Copiar / WhatsApp + Filtros) -->
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="setHistoryFilter('all')" id="histFilterAll" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Todos</button>
+          <button type="button" onclick="setHistoryFilter('status')" id="histFilterStatus" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Por Status</button>
+          <button type="button" onclick="setHistoryFilter('auto')" id="histFilterAuto" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Automáticos</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 cursor-pointer select-none">
+            <input id="historySelectAll" type="checkbox" checked onchange="toggleSelectAllHistory(this.checked)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>Marcar todos</span>
+          </label>
+          <button type="button" onclick="copyFullHistory()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+            <span>Copiar Histórico</span>
+          </button>
+          <button type="button" onclick="sendFullHistoryWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            <span>WhatsApp Histórico</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha do tempo -->
+      <div id="historyTimeline" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
+
+      <!-- Formulário para adicionar nova etapa -->
+      <form id="historyForm" class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl space-y-2.5 shrink-0">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="historyTemplateSelect" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
+            <option value="">Usar mensagem modelo...</option>
+            <option value="Em separação|Pedido em fase de separação e conferência na expedição.">Separação e conferência</option>
+            <option value="Despachado|Pedido coletado pela transportadora e já está em trânsito.">Coletado pela transportadora</option>
+            <option value="Despachado|Pedido em rota de entrega para o seu endereço.">Em rota de entrega</option>
+            <option value="Despachado|Identificamos um pequeno atraso na rota. Estamos acompanhando junto à transportadora.">Aviso de atraso</option>
+            <option value="Entregue|Entrega confirmada no destino. Obrigado pela confiança!">Entrega confirmada</option>
+            <option value="Pós-venda concluído|Contato de pós-venda realizado com sucesso. Tudo certo com o pedido!">Pós-venda concluído</option>
+          </select>
+          <select id="historyNewStatus" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <input id="historyNewNote" type="text" required placeholder="Descreva a atualização da etapa..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shrink-0">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Anexos do Pedido (Lista e Cards) -->
+  <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-slate-900">Anexos</h2>
+          <p id="attachmentModalSubtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <button id="attViewListBtn" type="button" onclick="setAttachmentViewMode('list')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Lista</button>
+          <button id="attViewCardsBtn" type="button" onclick="setAttachmentViewMode('cards')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Cards</button>
+        </div>
+        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+          <span>+ Adicionar Anexo</span>
+        </button>
+      </div>
+      <div id="attachmentModalContent" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Mensagem WhatsApp -->
+  <div id="msgModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 class="text-base font-bold text-slate-900">Mensagem WhatsApp</h2>
+        <button type="button" onclick="closeMsgModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="msgModalSubtitle" class="text-xs text-slate-500"></p>
+        <textarea id="msgModalText" rows="6" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="copyMsgModalText()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Copiar</button>
+          <button type="button" onclick="sendMsgModalWhatsApp()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Abrir WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Revisão de Importação de PDF -->
+  <div id="pdfReviewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 id="pdfReviewTitle" class="text-base font-bold text-slate-900">Revisar Pedidos Encontrados</h2>
+          <p id="pdfReviewSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closePdfReviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="pdfReviewBody" class="p-4 overflow-auto flex-1"></div>
+      <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0 bg-slate-50 rounded-b-2xl">
+        <button type="button" onclick="closePdfReviewModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
+        <button type="button" onclick="confirmImportParsedOrders()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Confirmar Importação</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
+
+  <script>
+    // Configura PDF.js worker de forma segura
+    try {
+      if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    } catch (e) {
+      console.warn('PDF.js não disponível no momento:', e);
+    }
+
+    const STORAGE_KEY = 'rastreio_pos_venda_v2';
+
+    const SAMPLE_ORDERS = [
+      {
+        id: 'sample-1',
+        client: 'C.G. VARGAS EIRELLI - CLEBER',
+        orderNumber: '6513',
+        nfe: '4508',
+        phone: '(66) 99935-1545',
+        status: 'Despachado',
+        shipDate: '2026-12-17',
+        etaDate: '2026-12-22',
+        carrier: 'RIO NOVO',
+        tracking: '',
+        notes: '',
+        attachments: [],
+        history: [
+          {
+            date: '2026-12-17T14:37:00',
+            status: 'Despachado',
+            note: 'Pedido coletado pela transportadora RIO NOVO.',
+            auto: true
+          }
+        ],
+        createdAt: '2026-12-17T14:37:00'
+      }
+    ];
+
+    // Estado global da aplicação
+    let orders = [];
+    let selectedIds = new Set();
+    let currentFilterStatus = 'Todos';
+    let currentSort = 'createdDesc';
+    let currentSearch = '';
+    let viewMode = 'cards'; // 'cards' | 'list'
+    let historyFilterMode = 'all'; // 'all' | 'status' | 'auto'
+    let currentHistoryOrderId = null;
+    let selectedHistoryKeys = new Set();
+    let currentAttachmentOrderId = null;
+    let attachmentViewMode = 'list'; // 'list' | 'cards'
+    let currentMsgOrderId = null;
+    let pendingQuickAttachOrderId = null;
+    let pendingParsedOrders = [];
+    let toastTimer = null;
+    let localFileHandle = null;
+    let localFileSaveTimer = null;
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '—';
+      const parts = String(dateStr).slice(0, 10).split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateTimeBR(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function isOrderLate(o) {
+      if (!o || o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
+      if (!o.etaDate) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const eta = new Date(o.etaDate + 'T00:00:00');
+      return !isNaN(eta.getTime()) && eta < today;
+    }
+
+    function getStatusBadgeClasses(status, late) {
+      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
+      switch (status) {
+        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function getPrimaryPhone(phoneStr) {
+      if (!phoneStr) return '';
+      return String(phoneStr).split('/')[0].trim();
+    }
+
+    function normalizePhone(phoneStr) {
+      const digits = getPrimaryPhone(phoneStr).replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('55') && digits.length >= 12) return digits;
+      if (digits.length === 10 || digits.length === 11) return '55' + digits;
+      return digits;
+    }
+
+    function getOrderAttachments(o) {
+      if (!o) return [];
+      if (Array.isArray(o.attachments)) return o.attachments;
+      if (o.attachment && o.attachment.dataUrl) return [o.attachment];
+      return [];
+    }
+
+    function setOrderAttachments(o, list) {
+      if (!o) return;
+      const clean = Array.isArray(list) ? list : [];
+      o.attachments = clean;
+      o.attachment = clean.length ? clean[0] : null;
+    }
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            orders = parsed.map(o => ({
+              ...o,
+              history: Array.isArray(o.history) ? o.history : [],
+              attachments: getOrderAttachments(o)
+            }));
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage indisponível, usando dados de exemplo:', e);
+      }
+      orders = SAMPLE_ORDERS.map(o => ({
+        ...o,
+        history: [...(o.history || [])],
+        attachments: [...(o.attachments || [])]
+      }));
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch (e) {
+        console.warn('Não foi possível salvar no localStorage:', e);
+        showToast('Atenção: limite de armazenamento local atingido.');
+      }
+      scheduleLocalFileSync();
+    }
+
+    // Sincronização automática com arquivo local (.json) — compartilhado entre navegadores
+    function scheduleLocalFileSync() {
+      if (!localFileHandle) return;
+      clearTimeout(localFileSaveTimer);
+      localFileSaveTimer = setTimeout(async () => {
+        try {
+          if (localFileHandle.queryPermission) {
+            const perm = await localFileHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && localFileHandle.requestPermission) {
+              const req = await localFileHandle.requestPermission({ mode: 'readwrite' });
+              if (req !== 'granted') throw new Error('Permissão de escrita negada.');
+            }
+          }
+          const writable = await localFileHandle.createWritable();
+          await writable.write(JSON.stringify(orders, null, 2));
+          await writable.close();
+        } catch (err) {
+          console.warn('Falha ao gravar no arquivo local:', err);
+          showToast('Permissão expirada no arquivo local. Vincule novamente no Menu.');
+          localFileHandle = null;
+          updateLocalFileButtonLabel();
+        }
+      }, 300);
+    }
+
+    function updateLocalFileButtonLabel() {
+      const lbl = document.getElementById('btnLinkLocalFileLabel');
+      if (!lbl) return;
+      lbl.textContent = localFileHandle
+        ? `Vinculado: ${localFileHandle.name}`
+        : 'Vincular Arquivo Local';
+    }
+
+    async function linkLocalDataFile() {
+      // Dentro do Preview (iframe) ou em navegadores sem File System Access API (como Brave com flag padrão), usa importação JSON como fallback
+      if (!window.showSaveFilePicker) {
+        showToast('Este navegador bloqueou a escrita direta. Use Exportar Backup para salvar.');
+        document.getElementById('backupFileInput')?.click();
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'dados-rastreio.json',
+          types: [{ description: 'Banco Local (JSON)', accept: { 'application/json': ['.json'] } }]
+        });
+        if (handle.requestPermission) {
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            showToast('Permissão de leitura/escrita não concedida para o arquivo.');
+            return;
+          }
+        }
+        // Se o arquivo já tiver dados, carrega automaticamente
+        const file = await handle.getFile();
+        if (file && file.size > 2) {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            orders = parsed.map(o => ({
+              ...o,
+              history: Array.isArray(o.history) ? o.history : [],
+              attachments: getOrderAttachments(o)
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            renderAll();
+          }
+        }
+        // Grava de volta imediatamente para confirmar que tanto leitura quanto escrita estão ativas
+        const writable = await handle.createWritable();
+        await writable.write(JSON.stringify(orders, null, 2));
+        await writable.close();
+        localFileHandle = handle;
+        updateLocalFileButtonLabel();
+        showToast(`Arquivo "${handle.name}" vinculado (leitura e escrita ativas)!`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          console.warn('Erro ao vincular arquivo local (bloqueado por iframe/permissão):', err);
+          showToast('Abra o arquivo baixado no Chrome/Edge para vínculo automático, ou use Exportar/Importar Backup.');
+        }
+      }
+    }
+
+    // CRUD Pedidos
+    function openNewOrderModal() {
+      document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
+      document.getElementById('orderForm').reset();
+      document.getElementById('orderId').value = '';
+      document.getElementById('orderAttachmentInfo').textContent = '';
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('orderModalTitle').textContent = `Editar Pedido ${o.orderNumber}`;
+      document.getElementById('orderId').value = o.id;
+      document.getElementById('orderClient').value = o.client || '';
+      document.getElementById('orderNumber').value = o.orderNumber || '';
+      document.getElementById('orderNfe').value = o.nfe || '';
+      document.getElementById('orderPhone').value = o.phone || '';
+      document.getElementById('orderStatus').value = o.status || 'Em separação';
+      document.getElementById('orderShipDate').value = o.shipDate || '';
+      document.getElementById('orderEtaDate').value = o.etaDate || '';
+      document.getElementById('orderCarrier').value = o.carrier || '';
+      document.getElementById('orderTracking').value = o.tracking || '';
+      document.getElementById('orderNotes').value = o.notes || '';
+      const atts = getOrderAttachments(o);
+      document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) já vinculado(s).` : '';
+      document.getElementById('orderAttachmentInput').value = '';
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    function deleteOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      orders = orders.filter(x => x.id !== id);
+      selectedIds.delete(id);
+      saveOrders();
+      renderAll();
+      showToast(`Pedido ${o.orderNumber} excluído.`);
+    }
+
+    // Anexos (Múltiplos arquivos + Blob URL para PDF)
+    function triggerQuickAttach(id) {
+      if (!id) return;
+      pendingQuickAttachOrderId = id;
+      const input = document.getElementById('quickAttachInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function openAttachmentModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      currentAttachmentOrderId = id;
+      document.getElementById('attachmentModalSubtitle').textContent = `${o.client} — Pedido ${o.orderNumber}`;
+      renderAttachmentModalContent(id);
+      document.getElementById('attachmentModal').classList.remove('hidden');
+    }
+
+    function closeAttachmentModal() {
+      document.getElementById('attachmentModal').classList.add('hidden');
+      currentAttachmentOrderId = null;
+    }
+
+    function setAttachmentViewMode(mode) {
+      attachmentViewMode = mode === 'cards' ? 'cards' : 'list';
+      const listBtn = document.getElementById('attViewListBtn');
+      const cardsBtn = document.getElementById('attViewCardsBtn');
+      if (listBtn && cardsBtn) {
+        const active = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
+        const inactive = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        listBtn.className = attachmentViewMode === 'list' ? active : inactive;
+        cardsBtn.className = attachmentViewMode === 'cards' ? active : inactive;
+      }
+      if (currentAttachmentOrderId) renderAttachmentModalContent(currentAttachmentOrderId);
+    }
+
+    function renderAttachmentModalContent(id) {
+      const o = orders.find(x => x.id === id);
+      const container = document.getElementById('attachmentModalContent');
+      if (!o || !container) return;
+      const atts = getOrderAttachments(o);
+
+      const dropZoneHtml = `
+        <div id="attachmentDropZone"
+          ondragover="handleAttachmentDragOver(event)"
+          ondragleave="handleAttachmentDragLeave(event)"
+          ondrop="handleAttachmentDrop(event, '${o.id}')"
+          onclick="triggerQuickAttach('${o.id}')"
+          class="mb-4 p-4 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl bg-slate-50/80 hover:bg-blue-50/40 text-center cursor-pointer transition">
+          <div class="flex flex-col items-center justify-center gap-1 pointer-events-none">
+            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <p class="text-xs font-semibold text-slate-700">Arraste e solte arquivos aqui ou <span class="text-blue-600 underline">clique para selecionar</span></p>
+            <p class="text-[11px] text-slate-400">Imagens ou PDF (máx. 2 MB cada)</p>
+          </div>
+        </div>
+      `;
+
+      if (!atts.length) {
+        container.innerHTML = dropZoneHtml + `
+          <div class="text-center py-6 border border-dashed border-slate-200 rounded-xl">
+            <p class="text-xs font-medium text-slate-500">Nenhum anexo vinculado a este pedido ainda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (attachmentViewMode === 'cards') {
+        container.innerHTML = dropZoneHtml + `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${atts.map((att, idx) => {
+              const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+              return `
+                <div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2 bg-slate-50">
+                  <div class="h-28 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                    ${isPdf
+                      ? `<span class="text-xs font-bold text-rose-600 px-2 py-1 rounded bg-rose-50">PDF</span>`
+                      : `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />`}
+                  </div>
+                  <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
+                    <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Baixar</button>
+                    <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = dropZoneHtml + `
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          ${atts.map((att, idx) => {
+            const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-1 rounded-md text-[10px] font-bold ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isPdf ? 'PDF' : 'IMG'}</span>
+                  <span class="text-xs font-semibold text-slate-800 truncate max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
+                  <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Baixar</button>
+                  <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      const parts = String(dataUrl).split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      const blob = new Blob([u8arr], { type: mime });
+      return URL.createObjectURL(blob);
+    }
+
+    function openAttachmentFile(orderId, index) {
+      const o = orders.find(x => x.id === orderId);
+      const att = o ? getOrderAttachments(o)[index] : null;
+      if (!att || !att.dataUrl) return;
+      const url = dataUrlToBlobUrl(att.dataUrl);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function downloadAttachmentFile(orderId, index) {
+      const o = orders.find(x => x.id === orderId);
+      const att = o ? getOrderAttachments(o)[index] : null;
+      if (!att || !att.dataUrl) return;
+      const a = document.createElement('a');
+      a.href = att.dataUrl;
+      a.download = att.name || 'anexo';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function deleteAttachmentFile(orderId, index) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const list = [...getOrderAttachments(o)];
+      list.splice(index, 1);
+      setOrderAttachments(o, list);
+      saveOrders();
+      renderAttachmentModalContent(orderId);
+      renderOrders();
+      showToast('Anexo removido.');
+    }
+
+    async function processAttachmentFilesForOrder(id, filesList) {
+      const o = orders.find(x => x.id === id);
+      const files = Array.from(filesList || []).filter(file =>
+        (file.type || '').startsWith('image/') ||
+        (file.type || '') === 'application/pdf' ||
+        file.name.toLowerCase().endsWith('.pdf')
+      );
+      if (!o || !files.length) {
+        if (filesList && filesList.length) showToast('Selecione apenas imagens ou arquivos PDF.');
+        return;
+      }
+      const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
+        if (file.size > 2 * 1024 * 1024) {
+          showToast(`"${file.name}" excede 2 MB.`);
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      })));
+      const valid = readFiles.filter(Boolean);
+      if (valid.length) {
+        setOrderAttachments(o, [...getOrderAttachments(o), ...valid]);
+        saveOrders();
+        if (currentAttachmentOrderId === id) renderAttachmentModalContent(id);
+        renderOrders();
+        showToast(`${valid.length} anexo(s) adicionado(s)!`);
+      }
+    }
+
+    function handleAttachmentDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('attachmentDropZone');
+      if (dz) {
+        dz.classList.add('border-blue-500', 'bg-blue-50');
+        dz.classList.remove('border-slate-300', 'bg-slate-50/80');
+      }
+    }
+
+    function handleAttachmentDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('attachmentDropZone');
+      if (dz) {
+        dz.classList.remove('border-blue-500', 'bg-blue-50');
+        dz.classList.add('border-slate-300', 'bg-slate-50/80');
+      }
+    }
+
+    function handleAttachmentDrop(e, orderId) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleAttachmentDragLeave(e);
+      const files = e.dataTransfer?.files;
+      if (files && files.length) {
+        processAttachmentFilesForOrder(orderId, files);
+      }
+    }
+
+    // Histórico de Etapas
+    function getHistoryItemKey(h) {
+      return `${h.date || ''}|${h.status || ''}|${h.note || ''}`;
+    }
+
+    function openHistoryModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      currentHistoryOrderId = id;
+      selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
+      const selAll = document.getElementById('historySelectAll');
+      if (selAll) selAll.checked = true;
+      document.getElementById('historyModalSubtitle').textContent = `${o.client} — Pedido ${o.orderNumber}`;
+      document.getElementById('historyNewStatus').value = o.status || 'Em separação';
+      document.getElementById('historyNewNote').value = '';
+      document.getElementById('historyTemplateSelect').value = '';
+      renderHistoryTimeline(o);
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function toggleHistoryItem(encodedKey, checked) {
+      const key = decodeURIComponent(encodedKey);
+      if (checked) selectedHistoryKeys.add(key);
+      else selectedHistoryKeys.delete(key);
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      const selAll = document.getElementById('historySelectAll');
+      if (o && selAll) {
+        const allKeys = (Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey);
+        selAll.checked = allKeys.length > 0 && allKeys.every(k => selectedHistoryKeys.has(k));
+      }
+    }
+
+    function toggleSelectAllHistory(checked) {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      if (checked) {
+        selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
+      } else {
+        selectedHistoryKeys.clear();
+      }
+      renderHistoryTimeline(o);
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+      currentHistoryOrderId = null;
+    }
+
+    function setHistoryFilter(mode) {
+      historyFilterMode = mode;
+      const active = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
+      const inactive = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      document.getElementById('histFilterAll').className = mode === 'all' ? active : inactive;
+      document.getElementById('histFilterStatus').className = mode === 'status' ? active : inactive;
+      document.getElementById('histFilterAuto').className = mode === 'auto' ? active : inactive;
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (o) renderHistoryTimeline(o);
+    }
+
+    function renderHistoryTimeline(o) {
+      const container = document.getElementById('historyTimeline');
+      if (!container) return;
+      const hist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+
+      let items = hist;
+      if (historyFilterMode === 'auto') items = hist.filter(h => h.auto);
+
+      if (!items.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum registro encontrado para este filtro.</p>`;
+        return;
+      }
+
+      if (historyFilterMode === 'status') {
+        const groups = {};
+        items.forEach(h => {
+          const st = h.status || 'Sem status';
+          if (!groups[st]) groups[st] = [];
+          groups[st].push(h);
+        });
+        container.innerHTML = Object.keys(groups).map(st => `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(st)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${groups[st].length}</span>
+            </div>
+            ${groups[st].map(h => {
+              const key = getHistoryItemKey(h);
+              const enc = encodeURIComponent(key);
+              const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
+              return `
+                <label class="flex items-start gap-2.5 pl-3 border-l-2 border-blue-200 py-1 cursor-pointer">
+                  <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  <div class="min-w-0">
+                    <div class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)} ${h.auto ? '• Automático' : ''}</div>
+                    <div class="text-xs text-slate-700">${escapeHtml(h.note)}</div>
+                  </div>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `).join('');
+        return;
+      }
+
+      container.innerHTML = items.map(h => {
+        const key = getHistoryItemKey(h);
+        const enc = encodeURIComponent(key);
+        const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-50 transition">
+            <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
+                <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}${h.auto ? ' • Auto' : ''}</span>
+              </div>
+              <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function buildFullHistoryText(o) {
+      const nfePart = o.nfe ? ` (NF-e ${o.nfe})` : '';
+      const lines = [
+        `Histórico do Pedido ${o.orderNumber}${nfePart}`,
+        `Cliente: ${o.client}`,
+        `Status atual: ${o.status}`,
+        `Transportadora: ${o.carrier || '—'}`,
+        ''
+      ];
+      const allHist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (a.date || '').localeCompare(b.date || '')) : [];
+      const selected = allHist.filter(h => selectedHistoryKeys.has(getHistoryItemKey(h)));
+      if (!selected.length) return null;
+      selected.forEach(h => {
+        lines.push(`• ${formatDateTimeBR(h.date)} [${h.status}]: ${h.note}`);
+      });
+      return lines.join('\n');
+    }
+
+    function copyFullHistory() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const text = buildFullHistoryText(o);
+      if (!text) {
+        showToast('Marque ao menos um item do histórico para copiar.');
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Histórico selecionado copiado!');
+    }
+
+    function sendFullHistoryWhatsApp() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const rawText = buildFullHistoryText(o);
+      if (!rawText) {
+        showToast('Marque ao menos um item do histórico para enviar.');
+        return;
+      }
+      const phone = normalizePhone(o.phone);
+      const text = encodeURIComponent(rawText);
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // WhatsApp Direto e Modal Mensagem
+    function buildDefaultMessage(o) {
+      return `Olá, *${o.client}*! Tudo bem?\n\nPassando para atualizar sobre o seu *Pedido ${o.orderNumber}*${o.nfe ? ` (NF-e ${o.nfe})` : ''}:\nStatus: *${o.status}*\nTransportadora: ${o.carrier || '—'}\nPrevisão de entrega: *${formatDateBR(o.etaDate)}*\n\nQualquer dúvida estamos à disposição!`;
+    }
+
+    function openWhatsAppDirect(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const phone = normalizePhone(o.phone);
+      const msg = encodeURIComponent(buildDefaultMessage(o));
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openMsgModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      currentMsgOrderId = id;
+      document.getElementById('msgModalSubtitle').textContent = `${o.client} — ${getPrimaryPhone(o.phone) || 'Sem telefone'}`;
+      document.getElementById('msgModalText').value = buildDefaultMessage(o);
+      document.getElementById('msgModal').classList.remove('hidden');
+    }
+
+    function closeMsgModal() {
+      document.getElementById('msgModal').classList.add('hidden');
+      currentMsgOrderId = null;
+    }
+
+    function copyMsgModalText() {
+      const ta = document.getElementById('msgModalText');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Mensagem copiada!');
+    }
+
+    function sendMsgModalWhatsApp() {
+      const o = orders.find(x => x.id === currentMsgOrderId);
+      if (!o) return;
+      const phone = normalizePhone(o.phone);
+      const text = encodeURIComponent(document.getElementById('msgModalText').value);
+      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // Exportações (Excel, CSV, Backup JSON)
+    function buildExportRows() {
+      return orders.map(o => {
+        const hist = Array.isArray(o.history) ? o.history : [];
+        const lastHist = hist.length ? hist[hist.length - 1] : null;
+        return {
+          Pedido: o.orderNumber || '',
+          'NF-e': o.nfe || '',
+          Cliente: o.client || '',
+          Telefone: o.phone || '',
+          Status: isOrderLate(o) ? `${o.status} (ATRASADO)` : (o.status || ''),
+          'Data Saída': formatDateBR(o.shipDate),
+          'Previsão Entrega': formatDateBR(o.etaDate),
+          Transportadora: o.carrier || '',
+          Rastreio: o.tracking || '',
+          Observações: o.notes || '',
+          Anexos: getOrderAttachments(o).length,
+          'Última Atualização': lastHist ? `${formatDateTimeBR(lastHist.date)} - ${lastHist.note}` : ''
+        };
+      });
+    }
+
+    function exportExcel() {
+      if (!window.XLSX) {
+        showToast('Biblioteca Excel indisponível no momento.');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(buildExportRows());
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
+      XLSX.writeFile(wb, 'rastreio-pos-venda.xlsx');
+      showToast('Excel exportado com sucesso!');
+    }
+
+    function exportCsv() {
+      const rows = buildExportRows();
+      if (!rows.length) {
+        showToast('Nenhum dado para exportar.');
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(';'),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(';'))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rastreio-pos-venda.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      showToast('CSV exportado com sucesso!');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup-rastreio-pos-venda.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      showToast('Backup JSON exportado!');
+    }
+
+    // Revisão de PDF (Importação simplificada segura)
+    function closePdfReviewModal() {
+      document.getElementById('pdfReviewModal').classList.add('hidden');
+      pendingParsedOrders = [];
+    }
+
+    function confirmImportParsedOrders() {
+      if (pendingParsedOrders.length) {
+        orders = [...pendingParsedOrders, ...orders];
+        saveOrders();
+        renderAll();
+        showToast(`${pendingParsedOrders.length} pedido(s) importado(s)!`);
+      }
+      closePdfReviewModal();
+    }
+
+    // Eventos
+    function bindEvents() {
+      // Menus dropdown
+      const btnTopMenu = document.getElementById('btnTopMenu');
+      const topMenuDropdown = document.getElementById('topMenuDropdown');
+      if (btnTopMenu && topMenuDropdown) {
+        btnTopMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          topMenuDropdown.classList.toggle('hidden');
+        });
+      }
+
+      const btnStatusMenu = document.getElementById('btnStatusMenu');
+      const statusMenuDropdown = document.getElementById('statusMenuDropdown');
+      if (btnStatusMenu && statusMenuDropdown) {
+        btnStatusMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          statusMenuDropdown.classList.toggle('hidden');
+        });
+      }
+
+      document.addEventListener('click', () => {
+        if (topMenuDropdown) topMenuDropdown.classList.add('hidden');
+        if (statusMenuDropdown) statusMenuDropdown.classList.add('hidden');
+      });
+
+      // Botões do topo
+      document.getElementById('btnNewOrder')?.addEventListener('click', openNewOrderModal);
+      document.getElementById('btnExportExcel')?.addEventListener('click', exportExcel);
+      document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
+      document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
+      document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
+      document.getElementById('btnLinkLocalFile')?.addEventListener('click', linkLocalDataFile);
+      document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
+      document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
+
+      // Busca e Ordenação
+      document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        currentSearch = e.target.value || '';
+        renderOrders();
+      });
+
+      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderOrders();
+      });
+
+      // Ações em lote
+      document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
+      document.getElementById('btnBulkApply')?.addEventListener('click', () => {
+        const st = document.getElementById('bulkStatusSelect')?.value;
+        if (!st || !selectedIds.size) return;
+        selectedIds.forEach(id => {
+          const o = orders.find(x => x.id === id);
+          if (o && o.status !== st) {
+            o.status = st;
+            o.history.push({ date: new Date().toISOString(), status: st, note: `Status alterado em lote para "${st}".`, auto: true });
+          }
+        });
+        saveOrders();
+        renderAll();
+        showToast('Status atualizado em lote!');
+      });
+      document.getElementById('btnBulkDelete')?.addEventListener('click', () => {
+        if (!selectedIds.size) return;
+        orders = orders.filter(o => !selectedIds.has(o.id));
+        selectedIds.clear();
+        saveOrders();
+        renderAll();
+        showToast('Pedidos selecionados excluídos.');
+      });
+
+      // Formulário de Pedido
+      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('orderId').value;
+        const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
+        const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
+          if (file.size > 2 * 1024 * 1024) {
+            showToast(`Arquivo "${file.name}" excede 2 MB e foi ignorado.`);
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        })));
+        const validNewAtts = readFiles.filter(Boolean);
+
+        const data = {
+          client: document.getElementById('orderClient').value.trim(),
+          orderNumber: document.getElementById('orderNumber').value.trim(),
+          nfe: document.getElementById('orderNfe').value.trim(),
+          phone: document.getElementById('orderPhone').value.trim(),
+          status: document.getElementById('orderStatus').value,
+          shipDate: document.getElementById('orderShipDate').value,
+          etaDate: document.getElementById('orderEtaDate').value,
+          carrier: document.getElementById('orderCarrier').value.trim(),
+          tracking: document.getElementById('orderTracking').value.trim(),
+          notes: document.getElementById('orderNotes').value.trim()
+        };
+
+        if (id) {
+          const o = orders.find(x => x.id === id);
+          if (o) {
+            const oldStatus = o.status;
+            Object.assign(o, data);
+            if (validNewAtts.length) setOrderAttachments(o, [...getOrderAttachments(o), ...validNewAtts]);
+            if (oldStatus !== data.status) {
+              o.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
+            }
+          }
+          showToast('Pedido atualizado!');
+        } else {
+          const newOrder = {
+            id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            ...data,
+            attachments: validNewAtts,
+            attachment: validNewAtts[0] || null,
+            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.', auto: true }],
+            createdAt: new Date().toISOString()
+          };
+          orders.unshift(newOrder);
+          showToast('Pedido cadastrado!');
+        }
+        saveOrders();
+        closeOrderModal();
+        renderAll();
+      });
+
+      // Template de Histórico
+      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        const [status, note] = val.split('|');
+        if (status) document.getElementById('historyNewStatus').value = status;
+        if (note) document.getElementById('historyNewNote').value = note;
+      });
+
+      // Formulário de Histórico
+      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const o = orders.find(x => x.id === currentHistoryOrderId);
+        if (!o) return;
+        const newStatus = document.getElementById('historyNewStatus').value;
+        const note = document.getElementById('historyNewNote').value.trim();
+        if (!note) return;
+        o.status = newStatus;
+        o.history = Array.isArray(o.history) ? o.history : [];
+        const newEntry = { date: new Date().toISOString(), status: newStatus, note, auto: false };
+        o.history.push(newEntry);
+        selectedHistoryKeys.add(getHistoryItemKey(newEntry));
+        document.getElementById('historyNewNote').value = '';
+        saveOrders();
+        renderHistoryTimeline(o);
+        renderAll();
+        showToast('Etapa registrada no histórico!');
+      });
+
+      // Anexo rápido (a partir do modal de Anexos)
+      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
+        const id = pendingQuickAttachOrderId;
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await processAttachmentFilesForOrder(id, files);
+      });
+
+      // Restaurar Backup JSON
+      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed)) {
+              orders = parsed.map(o => ({
+                ...o,
+                history: Array.isArray(o.history) ? o.history : [],
+                attachments: getOrderAttachments(o)
+              }));
+              saveOrders();
+              renderAll();
+              showToast(`Backup restaurado (${orders.length} pedidos).`);
+            }
+          } catch (err) {
+            showToast('Arquivo de backup inválido.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Importação de PDFs (arquivo único/múltiplo e pasta)
+      document.getElementById('pdfFileInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar PDFs Importados'));
+      document.getElementById('pdfFolderInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar Pedidos da Pasta'));
+    }
+
+    // Helper para extrair texto de PDF usando PDF.js
+    async function extractTextFromPdfFile(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca PDF.js não carregada.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(it => it.str).join(' ') + '\n';
+      }
+      return fullText;
+    }
+
+    // Extrai todos os telefones encontrados no texto (mantendo o 1º como principal)
+    function extractAllPhones(text, excludeOrderNumber = '') {
+      const regex = /(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}/g;
+      const matches = text.match(regex) || [];
+      const orderDigits = String(excludeOrderNumber || '').replace(/\D/g, '');
+      const unique = [];
+      matches.forEach(m => {
+        const cleaned = m.trim().replace(/\s+/g, ' ');
+        const digits = cleaned.replace(/\D/g, '');
+        const hasPhoneMask = /[()-]/.test(cleaned);
+        // Ignora sequências puramente numéricas parecidas com nº de pedido (ex.: 0000006513)
+        if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) {
+          return;
+        }
+        if (orderDigits && digits === orderDigits) {
+          return;
+        }
+        if (cleaned && !unique.includes(cleaned)) unique.push(cleaned);
+      });
+      return unique.join(' / ');
+    }
+
+    function parseOrderFromPdfText(text, fileName) {
+      const orderMatch = text.match(/Pedido\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
+      const rawOrderNumber = orderMatch ? orderMatch[1] : String(Math.floor(1000 + Math.random() * 9000));
+      const orderNumber = rawOrderNumber.replace(/\D/g, '').slice(-5).padStart(5, '0');
+      const nfeMatch = text.match(/(?:NF-?e|Nota\s*Fiscal)\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
+
+      // 1. Cliente: Razão Social (sem dois-pontos obrigatório, parando antes de Vendedor / Fantasia / Fone)
+      let client = '';
+      const razaoMatch = text.match(/Raz[ãa]o\s*Social\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[cç]o|Cpf|Cnpj|$))/i);
+      if (razaoMatch) {
+        client = razaoMatch[1].trim();
+      } else {
+        const fantasiaMatch = text.match(/Fantasia\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Fone|Endere[cç]o|Bairro|Cpf|Cnpj|$))/i);
+        if (fantasiaMatch) client = fantasiaMatch[1].trim();
+      }
+
+      // 2. Fone: extrai SOMENTE do bloco do cliente (ignorando o nº do pedido)
+      let phones = '';
+      const foneSectionMatch = text.match(/Fone\s*[:\-]?\s*([\s\S]{1,120}?)(?=\s*(?:Endere[cç]o|Bairro|Munic[ií]pio|Cep|Tipo\s+de\s+Entrega|Cpf|Cnpj|Op\s+Comercial|Obs|Rela[cç][aã]o|$))/i);
+      if (foneSectionMatch) {
+        phones = extractAllPhones(foneSectionMatch[1], orderNumber);
+      }
+      if (!phones) {
+        // Fallback 1: busca diretamente após Fone/Telefone/Tel/Cel
+        const directFoneMatch = text.match(/(?:Fone|Telefone|Tel\.?|Cel\.?)\s*[:\-]?\s*((?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}(?:[\s\/,;]+(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4})*)/i);
+        if (directFoneMatch) {
+          phones = extractAllPhones(directFoneMatch[1], orderNumber);
+        }
+      }
+      if (!phones) {
+        // Fallback 2: recorta o bloco de dados do cliente (entre Fantasia/Razão Social e Cpf/Cnpj) caso o PDF.js separe "Fone:" do número
+        const clientBlockMatch = text.match(/(?:Raz[ãa]o\s*Social|Fantasia)[\s\S]{0,600}?(?=Cpf|Cnpj|Rela[cç][aã]o\s+de\s+Produtos|$)/i);
+        if (clientBlockMatch) {
+          phones = extractAllPhones(clientBlockMatch[0], orderNumber);
+        }
+      }
+      // 3. Obs: extrai somente no formato "TRANSP. <NOME>" conforme o modelo e nada a mais
+      let carrier = '';
+      const obsMatch = text.match(/Obs\s*[:\-]\s*([^\n\r]+)/i);
+      if (obsMatch) {
+        const obsText = obsMatch[1].trim();
+        const transpMatch = obsText.match(/Transp(?:ortadora)?\.?\s*[:\-]?\s*([^\n\r]+)/i);
+        if (transpMatch) {
+          const name = transpMatch[1].split(/\.{2,}|\s+[-–—]\s+|;/)[0].trim();
+          carrier = `TRANSP. ${name}`.trim();
+        } else {
+          carrier = obsText.split(/\.{2,}|;/)[0].trim();
+        }
+      } else {
+        const carrierMatch = text.match(/Transportadora\s*[:\-]\s*([^\n\r]{2,40})/i);
+        if (carrierMatch) {
+          carrier = `TRANSP. ${carrierMatch[1].trim()}`;
+        }
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+
+      return {
+        id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        client,
+        orderNumber,
+        nfe: nfeMatch ? nfeMatch[1] : '',
+        phone: phones,
+        status: 'Em separação',
+        shipDate: today,
+        etaDate: '',
+        carrier,
+        tracking: '',
+        notes: carrier ? `Transportadora: ${carrier}` : `Importado de ${fileName}`,
+        attachments: [],
+        attachment: null,
+        history: [{ date: new Date().toISOString(), status: 'Em separação', note: `Importado automaticamente de "${fileName}".`, auto: true }],
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function openPdfReviewModal(parsedList, title) {
+      pendingParsedOrders = parsedList;
+      document.getElementById('pdfReviewTitle').textContent = title || 'Revisar Pedidos Encontrados';
+      document.getElementById('pdfReviewSubtitle').textContent = `${parsedList.length} arquivo(s) lido(s). Confira antes de confirmar.`;
+      const body = document.getElementById('pdfReviewBody');
+      body.innerHTML = parsedList.length ? `
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="p-2.5">Pedido</th>
+                <th class="p-2.5">NF-e</th>
+                <th class="p-2.5">Cliente</th>
+                <th class="p-2.5">Telefone(s)</th>
+                <th class="p-2.5">Transportadora</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${parsedList.map(p => `
+                <tr>
+                  <td class="p-2.5 font-semibold">${escapeHtml(p.orderNumber)}</td>
+                  <td class="p-2.5">${escapeHtml(p.nfe || '—')}</td>
+                  <td class="p-2.5">${escapeHtml(p.client)}</td>
+                  <td class="p-2.5">${escapeHtml(p.phone || '—')}</td>
+                  <td class="p-2.5">${escapeHtml(p.carrier || '—')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '<p class="text-xs text-slate-500 text-center py-6">Nenhum dado encontrado nos arquivos selecionados.</p>';
+      document.getElementById('pdfReviewModal').classList.remove('hidden');
+    }
+
+    async function handlePdfBatchInput(e, label) {
+      const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+      e.target.value = '';
+      if (!files.length) return;
+      showToast(`Lendo ${files.length} PDF(s)...`);
+      const parsed = [];
+      for (const file of files) {
+        try {
+          const text = await extractTextFromPdfFile(file);
+          parsed.push(parseOrderFromPdfText(text, file.name));
+        } catch (err) {
+          console.warn('Erro ao ler PDF:', file.name, err);
+        }
+      }
+      if (parsed.length) {
+        openPdfReviewModal(parsed, label);
+      } else {
+        showToast('Não foi possível extrair dados dos PDFs.');
+      }
+    }
+
+    // Filtragem, Ordenação e Renderização Principal
+    function getFilteredSortedOrders() {
+      const q = (currentSearch || '').trim().toLowerCase();
+      let list = orders.filter(o => {
+        if (currentFilterStatus === 'Atrasados') {
+          if (!isOrderLate(o)) return false;
+        } else if (currentFilterStatus !== 'Todos') {
+          if (o.status !== currentFilterStatus) return false;
+        }
+        if (q) {
+          const hay = [
+            o.client, o.orderNumber, o.nfe, o.phone,
+            o.carrier, o.tracking, o.notes, o.status
+          ].map(v => String(v || '').toLowerCase()).join(' ');
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (currentSort === 'etaAsc') return (a.etaDate || '9999-99-99').localeCompare(b.etaDate || '9999-99-99');
+        if (currentSort === 'shipDesc') return (b.shipDate || '').localeCompare(a.shipDate || '');
+        if (currentSort === 'clientAsc') return (a.client || '').localeCompare(b.client || '');
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+      return list;
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkBar');
+      const countLbl = document.getElementById('bulkCountLabel');
+      const selAll = document.getElementById('selectAllCheckbox');
+      if (!bar || !countLbl) return;
+      if (selectedIds.size > 0) {
+        bar.classList.remove('hidden');
+        countLbl.textContent = `${selectedIds.size} selecionado(s)`;
+      } else {
+        bar.classList.add('hidden');
+      }
+      if (selAll) {
+        const visible = getFilteredSortedOrders();
+        selAll.checked = visible.length > 0 && visible.every(o => selectedIds.has(o.id));
+      }
+    }
+
+    function toggleSelectOrder(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkBar();
+    }
+
+    function toggleSelectAll(checked) {
+      const visible = getFilteredSortedOrders();
+      if (checked) visible.forEach(o => selectedIds.add(o.id));
+      else visible.forEach(o => selectedIds.delete(o.id));
+      renderOrders();
+    }
+
+    function changeOrderStatusInline(id, newStatus) {
+      const o = orders.find(x => x.id === id);
+      if (!o || o.status === newStatus) return;
+      const oldStatus = o.status;
+      o.status = newStatus;
+      o.history = Array.isArray(o.history) ? o.history : [];
+      o.history.push({
+        date: new Date().toISOString(),
+        status: newStatus,
+        note: `Status alterado de "${oldStatus}" para "${newStatus}".`,
+        auto: true
+      });
+      saveOrders();
+      renderAll();
+      showToast(`Pedido ${o.orderNumber}: status alterado para ${newStatus}.`);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode === 'list' ? 'list' : 'cards';
+      const cardsBtn = document.getElementById('viewCardsBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (cardsBtn && listBtn) {
+        const active = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
+        const inactive = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        cardsBtn.className = viewMode === 'cards' ? active : inactive;
+        listBtn.className = viewMode === 'list' ? active : inactive;
+      }
+      renderOrders();
+    }
+
+    function setStatusFilter(status) {
+      currentFilterStatus = status || 'Todos';
+      document.getElementById('statusMenuDropdown')?.classList.add('hidden');
+      renderAll();
+    }
+
+    function renderKpis() {
+      const grid = document.getElementById('kpiGrid');
+      if (!grid) return;
+      const counts = {
+        'Todos': orders.length,
+        'Em separação': orders.filter(o => o.status === 'Em separação').length,
+        'Despachado': orders.filter(o => o.status === 'Despachado').length,
+        'Atrasados': orders.filter(isOrderLate).length,
+        'Entregue': orders.filter(o => o.status === 'Entregue').length,
+        'Pós-venda concluído': orders.filter(o => o.status === 'Pós-venda concluído').length
+      };
+      const items = [
+        { key: 'Todos', label: 'Total', color: 'text-slate-900', ring: 'border-slate-300 bg-white' },
+        { key: 'Em separação', label: 'Em separação', color: 'text-amber-700', ring: 'border-amber-200 bg-amber-50/50' },
+        { key: 'Despachado', label: 'Despachado', color: 'text-blue-700', ring: 'border-blue-200 bg-blue-50/50' },
+        { key: 'Atrasados', label: 'Atrasados', color: 'text-rose-700', ring: 'border-rose-200 bg-rose-50/50' },
+        { key: 'Entregue', label: 'Entregue', color: 'text-emerald-700', ring: 'border-emerald-200 bg-emerald-50/50' },
+        { key: 'Pós-venda concluído', label: 'Pós-venda', color: 'text-purple-700', ring: 'border-purple-200 bg-purple-50/50' }
+      ];
+      grid.innerHTML = items.map(it => {
+        const active = currentFilterStatus === it.key;
+        return `
+          <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-3 rounded-xl border ${it.ring} ${active ? 'ring-2 ring-blue-500 shadow-xs' : 'hover:shadow-xs'} transition">
+            <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.label}</span>
+            <span class="block text-xl font-extrabold mt-0.5 ${it.color}">${counts[it.key]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStatusMenu() {
+      const dd = document.getElementById('statusMenuDropdown');
+      const lbl = document.getElementById('statusMenuLabel');
+      if (lbl) lbl.textContent = `Status: ${currentFilterStatus}`;
+      if (!dd) return;
+      const statuses = ['Todos', 'Em separação', 'Despachado', 'Atrasados', 'Entregue', 'Pós-venda concluído'];
+      dd.innerHTML = statuses.map(st => {
+        const count = st === 'Todos'
+          ? orders.length
+          : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
+        const active = currentFilterStatus === st;
+        return `
+          <button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
+            <span>${st}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersContainer');
+      if (!container) return;
+      const list = getFilteredSortedOrders();
+      updateBulkBar();
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+            <p class="text-sm font-semibold text-slate-700">Nenhum pedido encontrado</p>
+            <p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou clique em <strong>Novo Pedido</strong> para começar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (viewMode === 'list') {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+                <tr>
+                  <th class="p-3 w-8"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-blue-600" /></th>
+                  <th class="p-3">Pedido / NF-e</th>
+                  <th class="p-3">Cliente</th>
+                  <th class="p-3">Telefone</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Previsão</th>
+                  <th class="p-3">Transportadora</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(o => {
+                  const late = isOrderLate(o);
+                  const atts = getOrderAttachments(o);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
+                      <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
+                      <td class="p-3 font-medium text-slate-800">${escapeHtml(o.client)}</td>
+                      <td class="p-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
+                      <td class="p-3">
+                        <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
+                          ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="p-3 whitespace-nowrap ${late ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${formatDateBR(o.etaDate)}</td>
+                      <td class="p-3 text-slate-600">${escapeHtml(o.carrier || '—')}</td>
+                      <td class="p-3 text-right whitespace-nowrap space-x-1">
+                        <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Histórico</button>
+                        <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                        <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WhatsApp</button>
+                        <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>
+                        <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.map(o => {
+            const late = isOrderLate(o);
+            const atts = getOrderAttachments(o);
+            const hist = Array.isArray(o.history) ? o.history : [];
+            const last = hist.length ? hist[hist.length - 1] : null;
+            return `
+              <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-xs hover:shadow-md transition p-4 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
+                        ${o.nfe ? `<span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
+                        ${late ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">ATRASADO</span>` : ''}
+                      </div>
+                      <h3 class="text-sm font-bold text-slate-900 mt-1 truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <div>
+                    <span class="text-[10px] uppercase font-semibold text-slate-400 block">Saída</span>
+                    <span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase font-semibold text-slate-400 block">Previsão</span>
+                    <span class="font-medium ${late ? 'text-rose-600' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span>
+                  </div>
+                  <div class="col-span-2 truncate">
+                    <span class="text-[10px] uppercase font-semibold text-slate-400">Transportadora: </span>
+                    <span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span>
+                  </div>
+                  <div class="col-span-2 truncate">
+                    <span class="text-[10px] uppercase font-semibold text-slate-400">Telefone: </span>
+                    <span class="font-medium text-slate-800">${escapeHtml(o.phone || '—')}</span>
+                  </div>
+                </div>
+
+                ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última atualização:</span> ${escapeHtml(last.note)}</p>` : ''}
+
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-auto">
+                  <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">WhatsApp</button>
+                  <button type="button" onclick="openMsgModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Msg</button>
+                  <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Histórico</button>
+                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
+                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderStatusMenu();
+      renderOrders();
+    }
+
+    // Inicialização imediata e blindada contra erros de ambiente/iframe
+    function initApp() {
+      try {
+        loadOrders();
+      } catch (e) {
+        console.warn('Erro ao carregar pedidos:', e);
+        orders = (Array.isArray(SAMPLE_ORDERS) ? SAMPLE_ORDERS : []).map(o => ({ ...o, history: [...(o.history || [])], attachments: [...(o.attachments || [])] }));
+      }
+      try {
+        bindEvents();
+      } catch (e) {
+        console.error('Erro ao registrar eventos:', e);
+      }
+      try {
+        renderAll();
+      } catch (e) {
+        console.error('Erro ao renderizar tela:', e);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
