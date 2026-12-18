@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Rastreio" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +21,6 @@
   <style>
     body { font-family: 'Inter', sans-serif; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
-    /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -36,7 +35,7 @@
   <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
 
-  <!-- Tela de Login -->
+  <!-- Tela de Login (Firebase Authentication - E-mail e Senha) -->
   <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 overflow-hidden">
       <div class="bg-blue-600 px-6 py-5 text-white flex items-center gap-3">
@@ -48,14 +47,14 @@
         </div>
         <div>
           <h2 class="text-base font-bold leading-tight">Rastreio Pós-Venda</h2>
-          <p class="text-[11px] text-blue-100">Acesso restrito ao sistema</p>
+          <p class="text-[11px] text-blue-100">Acesso seguro na nuvem</p>
         </div>
       </div>
 
       <form id="loginForm" class="p-6 space-y-4">
         <div>
-          <label for="loginUser" class="block text-xs font-semibold text-slate-700 mb-1">Usuário</label>
-          <input id="loginUser" type="text" required autocomplete="username" placeholder="admin ou usuario" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="seuemail@empresa.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
         </div>
         <div>
           <label for="loginPass" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
@@ -63,10 +62,10 @@
         </div>
 
         <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-          Usuário ou senha inválidos.
+          E-mail ou senha inválidos.
         </p>
 
-        <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+        <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
           Entrar
         </button>
       </form>
@@ -90,7 +89,7 @@
             <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
             <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span>Iniciando...</span>
+              <span>Aguardando login</span>
             </span>
           </div>
         </div>
@@ -107,7 +106,7 @@
             <span>Menu</span>
           </button>
 
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
             <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Importar</p>
             <button id="btnImportPdf" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
@@ -139,19 +138,15 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
               <span>Importar Backup</span>
             </button>
-            <button id="btnManageUsers" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-              <span>Gerenciar Usuários</span>
-            </button>
 
             <div class="my-1.5 border-t border-slate-100"></div>
-            <div class="px-3.5 py-1.5 flex items-center justify-between text-[11px]">
-              <span class="text-slate-500">Perfil:</span>
-              <span id="currentUserBadge" class="font-bold text-slate-800">—</span>
+            <div class="px-3.5 py-1.5 text-[11px] space-y-0.5">
+              <span class="text-slate-400 block">Conectado como:</span>
+              <span id="currentUserBadge" class="font-bold text-slate-800 block truncate">—</span>
             </div>
             <button id="btnLogout" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 flex items-center gap-2.5 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>
-              <span>Sair (Trocar usuário)</span>
+              <span>Sair (Trocar conta)</span>
             </button>
           </div>
         </div>
@@ -185,7 +180,6 @@
 
         <!-- Filtros e Visualização -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <!-- Dropdown de Filtro por Status -->
           <div class="relative" id="statusMenuWrapper">
             <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
               <span id="statusMenuLabel">Status: Todos</span>
@@ -196,7 +190,6 @@
             <div id="statusMenuDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
           </div>
 
-          <!-- Ordenação -->
           <select id="sortSelect" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
             <option value="createdDesc">Mais recentes</option>
             <option value="etaAsc">Previsão mais próxima</option>
@@ -204,7 +197,6 @@
             <option value="clientAsc">Cliente (A–Z)</option>
           </select>
 
-          <!-- Alternar Cards / Lista -->
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
             <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
@@ -212,7 +204,6 @@
         </div>
       </div>
 
-      <!-- Barra de Ações em Lote (visível quando há selecionados) -->
       <div id="bulkBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <input id="selectAllCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
@@ -232,7 +223,6 @@
       </div>
     </section>
 
-    <!-- Container dos Pedidos (Cards ou Lista) -->
     <section id="ordersContainer"></section>
   </main>
 
@@ -320,8 +310,6 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-
-      <!-- Barra de ações do histórico (Copiar / WhatsApp + Filtros) -->
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="setHistoryFilter('all')" id="histFilterAll" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Todos</button>
@@ -341,11 +329,7 @@
           </button>
         </div>
       </div>
-
-      <!-- Linha do tempo -->
       <div id="historyTimeline" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
-
-      <!-- Formulário para adicionar nova etapa -->
       <form id="historyForm" class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl space-y-2.5 shrink-0">
         <div class="flex flex-col sm:flex-row gap-2">
           <select id="historyTemplateSelect" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
@@ -372,7 +356,7 @@
     </div>
   </div>
 
-  <!-- Modal: Anexos do Pedido (Lista e Cards) -->
+  <!-- Modal: Anexos do Pedido -->
   <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
@@ -437,65 +421,15 @@
     </div>
   </div>
 
-  <!-- Modal: Gerenciador de Usuários -->
-  <div id="usersModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Gerenciador de Usuários</h2>
-          <p class="text-xs text-slate-500">Cadastre, edite senhas ou altere permissões de acesso</p>
-        </div>
-        <button type="button" onclick="closeUsersModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <form id="userForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-          <input id="editUserOriginal" type="hidden" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Usuário (login) *</label>
-              <input id="userFormLogin" type="text" required placeholder="ex: joao" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nome / Exibição *</label>
-              <input id="userFormLabel" type="text" required placeholder="ex: João Silva" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Senha *</label>
-              <input id="userFormPass" type="password" required placeholder="••••••" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Perfil</label>
-              <select id="userFormRole" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-                <option value="user">Usuário Padrão (visualização/WhatsApp)</option>
-                <option value="admin">Admin (acesso total)</option>
-              </select>
-            </div>
-          </div>
-          <div class="flex items-center justify-end gap-2">
-            <button id="btnCancelUserEdit" type="button" onclick="resetUserForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar edição</button>
-            <button id="btnSaveUser" type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Adicionar Usuário</button>
-          </div>
-        </form>
-
-        <div id="usersListContainer" class="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast de Notificação -->
   <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
 
   <script>
-    // Configura PDF.js worker de forma segura
     try {
       if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
-    } catch (e) {
-      console.warn('PDF.js não disponível no momento:', e);
-    }
+    } catch (e) {}
 
     const STORAGE_KEY = 'rastreio_pos_venda_v2';
 
@@ -525,172 +459,23 @@
       }
     ];
 
-    // Estado global da aplicação
     let orders = [];
     let selectedIds = new Set();
     let currentFilterStatus = 'Todos';
     let currentSort = 'createdDesc';
     let currentSearch = '';
-    let viewMode = 'cards'; // 'cards' | 'list'
-    let historyFilterMode = 'all'; // 'all' | 'status' | 'auto'
+    let viewMode = 'cards';
+    let historyFilterMode = 'all';
     let currentHistoryOrderId = null;
     let selectedHistoryKeys = new Set();
     let currentAttachmentOrderId = null;
-    let attachmentViewMode = 'list'; // 'list' | 'cards'
+    let attachmentViewMode = 'list';
     let currentMsgOrderId = null;
     let pendingQuickAttachOrderId = null;
     let pendingParsedOrders = [];
     let toastTimer = null;
+    let currentUserEmail = null;
 
-    // Autenticação local (Admin e Usuário Padrão) com gerenciamento
-    const USERS_STORAGE_KEY = 'rastreio_pos_venda_users_v1';
-    const DEFAULT_USERS = [
-      { user: 'admin', pass: 'admin123', role: 'admin', label: 'Admin' },
-      { user: 'usuario', pass: '1234', role: 'user', label: 'Usuário Padrão' }
-    ];
-    let usersList = [];
-    let currentUser = null;
-
-    function loadUsers() {
-      try {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            usersList = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-      usersList = DEFAULT_USERS.map(u => ({ ...u }));
-    }
-
-    function saveUsers() {
-      try {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
-      } catch (e) {}
-    }
-
-    function isAdmin() {
-      return currentUser && currentUser.role === 'admin';
-    }
-
-    function applyUserPermissions() {
-      const admin = isAdmin();
-      const badge = document.getElementById('currentUserBadge');
-      if (badge) badge.textContent = currentUser ? currentUser.label : '—';
-
-      const newOrderBtn = document.getElementById('btnNewOrder');
-      if (newOrderBtn) newOrderBtn.classList.toggle('hidden', !admin);
-
-      const adminOnlyIds = ['btnImportPdf', 'btnImportFolder', 'btnImportBackup', 'btnManageUsers'];
-      adminOnlyIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', !admin);
-      });
-
-      const bulkBar = document.getElementById('bulkBar');
-      if (bulkBar && !admin) bulkBar.classList.add('hidden');
-
-      renderOrders();
-    }
-
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const u = (document.getElementById('loginUser')?.value || '').trim().toLowerCase();
-      const p = document.getElementById('loginPass')?.value || '';
-      const found = usersList.find(acc => acc.user.toLowerCase() === u && acc.pass === p);
-      const errEl = document.getElementById('loginError');
-
-      if (!found) {
-        if (errEl) errEl.classList.remove('hidden');
-        return;
-      }
-      if (errEl) errEl.classList.add('hidden');
-      currentUser = found;
-      document.getElementById('loginScreen')?.classList.add('hidden');
-      applyUserPermissions();
-      showToast(`Bem-vindo, ${found.label}!`);
-    }
-
-    function openUsersModal() {
-      if (!isAdmin()) return;
-      document.getElementById('topMenuDropdown')?.classList.add('hidden');
-      resetUserForm();
-      renderUsersList();
-      document.getElementById('usersModal')?.classList.remove('hidden');
-    }
-
-    function closeUsersModal() {
-      document.getElementById('usersModal')?.classList.add('hidden');
-    }
-
-    function resetUserForm() {
-      document.getElementById('userForm')?.reset();
-      document.getElementById('editUserOriginal').value = '';
-      document.getElementById('btnSaveUser').textContent = 'Adicionar Usuário';
-      document.getElementById('btnCancelUserEdit').classList.add('hidden');
-    }
-
-    function editUser(login) {
-      const u = usersList.find(x => x.user === login);
-      if (!u) return;
-      document.getElementById('editUserOriginal').value = u.user;
-      document.getElementById('userFormLogin').value = u.user;
-      document.getElementById('userFormLabel').value = u.label;
-      document.getElementById('userFormPass').value = u.pass;
-      document.getElementById('userFormRole').value = u.role;
-      document.getElementById('btnSaveUser').textContent = 'Salvar Alterações';
-      document.getElementById('btnCancelUserEdit').classList.remove('hidden');
-    }
-
-    function deleteUserAccount(login) {
-      if (currentUser && currentUser.user === login) {
-        showToast('Você não pode excluir o usuário logado.');
-        return;
-      }
-      const target = usersList.find(x => x.user === login);
-      if (!target) return;
-      if (target.role === 'admin' && usersList.filter(x => x.role === 'admin').length <= 1) {
-        showToast('O sistema precisa manter pelo menos 1 Admin.');
-        return;
-      }
-      usersList = usersList.filter(x => x.user !== login);
-      saveUsers();
-      renderUsersList();
-      showToast(`Usuário "${login}" removido.`);
-    }
-
-    function renderUsersList() {
-      const container = document.getElementById('usersListContainer');
-      if (!container) return;
-      container.innerHTML = usersList.map(u => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-900">${escapeHtml(u.label)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'}">
-                ${u.role === 'admin' ? 'Admin' : 'Padrão'}
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-500">Login: <strong>${escapeHtml(u.user)}</strong></p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editUser('${escapeHtml(u.user)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
-            <button type="button" onclick="deleteUserAccount('${escapeHtml(u.user)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function logoutUser() {
-      currentUser = null;
-      selectedIds.clear();
-      document.getElementById('loginForm')?.reset();
-      document.getElementById('loginError')?.classList.add('hidden');
-      document.getElementById('loginScreen')?.classList.remove('hidden');
-      document.getElementById('topMenuDropdown')?.classList.add('hidden');
-    }
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -789,9 +574,7 @@
             return;
           }
         }
-      } catch (e) {
-        console.warn('localStorage indisponível, usando dados de exemplo:', e);
-      }
+      } catch (e) {}
       orders = SAMPLE_ORDERS.map(o => ({
         ...o,
         history: [...(o.history || [])],
@@ -803,12 +586,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
       } catch (e) {
-        console.warn('Não foi possível salvar no localStorage:', e);
         showToast('Atenção: limite de armazenamento local atingido.');
       }
     }
 
-    // CRUD Pedidos
     function openNewOrderModal() {
       document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
       document.getElementById('orderForm').reset();
@@ -852,7 +633,6 @@
       showToast(`Pedido ${o.orderNumber} excluído.`);
     }
 
-    // Anexos (Múltiplos arquivos + Blob URL para PDF)
     function triggerQuickAttach(id) {
       if (!id) return;
       pendingQuickAttachOrderId = id;
@@ -1077,7 +857,6 @@
       }
     }
 
-    // Histórico de Etapas
     function getHistoryItemKey(h) {
       return `${h.date || ''}|${h.status || ''}|${h.note || ''}`;
     }
@@ -1249,7 +1028,6 @@
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    // WhatsApp Direto e Modal Mensagem
     function buildDefaultMessage(o) {
       return `Olá, *${o.client}*! Tudo bem?\n\nPassando para atualizar sobre o seu *Pedido ${o.orderNumber}*${o.nfe ? ` (NF-e ${o.nfe})` : ''}:\nStatus: *${o.status}*\nTransportadora: ${o.carrier || '—'}\nPrevisão de entrega: *${formatDateBR(o.etaDate)}*\n\nQualquer dúvida estamos à disposição!`;
     }
@@ -1291,7 +1069,6 @@
       window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     }
 
-    // Exportações (Excel, CSV, Backup JSON)
     function buildExportRows() {
       return orders.map(o => {
         const hist = Array.isArray(o.history) ? o.history : [];
@@ -1361,7 +1138,6 @@
       showToast('Backup JSON exportado!');
     }
 
-    // Revisão de PDF (Importação simplificada segura)
     function closePdfReviewModal() {
       document.getElementById('pdfReviewModal').classList.add('hidden');
       pendingParsedOrders = [];
@@ -1377,7 +1153,6 @@
       closePdfReviewModal();
     }
 
-    // Eventos
     function bindEvents() {
       const btnTopMenu = document.getElementById('btnTopMenu');
       const topMenuDropdown = document.getElementById('topMenuDropdown');
@@ -1407,46 +1182,12 @@
       document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
       document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
       document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
-      document.getElementById('btnManageUsers')?.addEventListener('click', openUsersModal);
       document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
       document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
-      document.getElementById('loginForm')?.addEventListener('submit', handleLoginSubmit);
-      document.getElementById('btnLogout')?.addEventListener('click', logoutUser);
 
-      document.getElementById('userForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const orig = document.getElementById('editUserOriginal').value;
-        const user = document.getElementById('userFormLogin').value.trim().toLowerCase();
-        const label = document.getElementById('userFormLabel').value.trim();
-        const pass = document.getElementById('userFormPass').value;
-        const role = document.getElementById('userFormRole').value;
-        if (!user || !label || !pass) return;
-
-        if (!orig && usersList.some(x => x.user.toLowerCase() === user)) {
-          showToast('Já existe um usuário com este login.');
-          return;
-        }
-        if (orig) {
-          const idx = usersList.findIndex(x => x.user === orig);
-          if (idx !== -1) {
-            if (orig !== user && usersList.some(x => x.user.toLowerCase() === user)) {
-              showToast('Este login já está em uso.');
-              return;
-            }
-            usersList[idx] = { user, pass, role, label };
-            if (currentUser && currentUser.user === orig) {
-              currentUser = usersList[idx];
-              applyUserPermissions();
-            }
-            showToast(`Usuário "${label}" atualizado!`);
-          }
-        } else {
-          usersList.push({ user, pass, role, label });
-          showToast(`Usuário "${label}" cadastrado!`);
-        }
-        saveUsers();
-        resetUserForm();
-        renderUsersList();
+      document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        currentSearch = e.target.value || '';
+        renderOrders();
       });
 
       document.getElementById('sortSelect')?.addEventListener('change', (e) => {
@@ -1600,9 +1341,7 @@
     }
 
     async function extractTextFromPdfFile(file) {
-      if (!window.pdfjsLib) {
-        throw new Error('Biblioteca PDF.js não carregada.');
-      }
+      if (!window.pdfjsLib) throw new Error('Biblioteca PDF.js não carregada.');
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
@@ -1623,12 +1362,8 @@
         const cleaned = m.trim().replace(/\s+/g, ' ');
         const digits = cleaned.replace(/\D/g, '');
         const hasPhoneMask = /[()-]/.test(cleaned);
-        if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) {
-          return;
-        }
-        if (orderDigits && digits === orderDigits) {
-          return;
-        }
+        if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) return;
+        if (orderDigits && digits === orderDigits) return;
         if (cleaned && !unique.includes(cleaned)) unique.push(cleaned);
       });
       return unique.join(' / ');
@@ -1651,20 +1386,14 @@
 
       let phones = '';
       const foneSectionMatch = text.match(/Fone\s*[:\-]?\s*([\s\S]{1,120}?)(?=\s*(?:Endere[cç]o|Bairro|Munic[ií]pio|Cep|Tipo\s+de\s+Entrega|Cpf|Cnpj|Op\s+Comercial|Obs|Rela[cç][aã]o|$))/i);
-      if (foneSectionMatch) {
-        phones = extractAllPhones(foneSectionMatch[1], orderNumber);
-      }
+      if (foneSectionMatch) phones = extractAllPhones(foneSectionMatch[1], orderNumber);
       if (!phones) {
         const directFoneMatch = text.match(/(?:Fone|Telefone|Tel\.?|Cel\.?)\s*[:\-]?\s*((?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}(?:[\s\/,;]+(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4})*)/i);
-        if (directFoneMatch) {
-          phones = extractAllPhones(directFoneMatch[1], orderNumber);
-        }
+        if (directFoneMatch) phones = extractAllPhones(directFoneMatch[1], orderNumber);
       }
       if (!phones) {
         const clientBlockMatch = text.match(/(?:Raz[ãa]o\s*Social|Fantasia)[\s\S]{0,600}?(?=Cpf|Cnpj|Rela[cç][aã]o\s+de\s+Produtos|$)/i);
-        if (clientBlockMatch) {
-          phones = extractAllPhones(clientBlockMatch[0], orderNumber);
-        }
+        if (clientBlockMatch) phones = extractAllPhones(clientBlockMatch[0], orderNumber);
       }
 
       let carrier = '';
@@ -1680,13 +1409,10 @@
         }
       } else {
         const carrierMatch = text.match(/Transportadora\s*[:\-]\s*([^\n\r]{2,40})/i);
-        if (carrierMatch) {
-          carrier = `TRANSP. ${carrierMatch[1].trim()}`;
-        }
+        if (carrierMatch) carrier = `TRANSP. ${carrierMatch[1].trim()}`;
       }
 
       const today = new Date().toISOString().slice(0, 10);
-
       return {
         id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         client,
@@ -1750,18 +1476,12 @@
         try {
           const text = await extractTextFromPdfFile(file);
           parsed.push(parseOrderFromPdfText(text, file.name));
-        } catch (err) {
-          console.warn('Erro ao ler PDF:', file.name, err);
-        }
+        } catch (err) {}
       }
-      if (parsed.length) {
-        openPdfReviewModal(parsed, label);
-      } else {
-        showToast('Não foi possível extrair dados dos PDFs.');
-      }
+      if (parsed.length) openPdfReviewModal(parsed, label);
+      else showToast('Não foi possível extrair dados dos PDFs.');
     }
 
-    // Filtragem, Ordenação e Renderização Principal
     function getFilteredSortedOrders() {
       const q = (currentSearch || '').trim().toLowerCase();
       let list = orders.filter(o => {
@@ -1771,15 +1491,11 @@
           if (o.status !== currentFilterStatus) return false;
         }
         if (q) {
-          const hay = [
-            o.client, o.orderNumber, o.nfe, o.phone,
-            o.carrier, o.tracking, o.notes, o.status
-          ].map(v => String(v || '').toLowerCase()).join(' ');
+          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status].map(v => String(v || '').toLowerCase()).join(' ');
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-
       list.sort((a, b) => {
         if (currentSort === 'etaAsc') return (a.etaDate || '9999-99-99').localeCompare(b.etaDate || '9999-99-99');
         if (currentSort === 'shipDesc') return (b.shipDate || '').localeCompare(a.shipDate || '');
@@ -1794,10 +1510,6 @@
       const countLbl = document.getElementById('bulkCountLabel');
       const selAll = document.getElementById('selectAllCheckbox');
       if (!bar || !countLbl) return;
-      if (!isAdmin()) {
-        bar.classList.add('hidden');
-        return;
-      }
       if (selectedIds.size > 0) {
         bar.classList.remove('hidden');
         countLbl.textContent = `${selectedIds.size} selecionado(s)`;
@@ -1829,12 +1541,7 @@
       const oldStatus = o.status;
       o.status = newStatus;
       o.history = Array.isArray(o.history) ? o.history : [];
-      o.history.push({
-        date: new Date().toISOString(),
-        status: newStatus,
-        note: `Status alterado de "${oldStatus}" para "${newStatus}".`,
-        auto: true
-      });
+      o.history.push({ date: new Date().toISOString(), status: newStatus, note: `Status alterado de "${oldStatus}" para "${newStatus}".`, auto: true });
       saveOrders();
       renderAll();
       showToast(`Pedido ${o.orderNumber}: status alterado para ${newStatus}.`);
@@ -1896,9 +1603,7 @@
       if (!dd) return;
       const statuses = ['Todos', 'Em separação', 'Despachado', 'Atrasados', 'Entregue', 'Pós-venda concluído'];
       dd.innerHTML = statuses.map(st => {
-        const count = st === 'Todos'
-          ? orders.length
-          : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
+        const count = st === 'Todos' ? orders.length : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
         const active = currentFilterStatus === st;
         return `
           <button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
@@ -1945,20 +1650,16 @@
                 ${list.map(o => {
                   const late = isOrderLate(o);
                   const atts = getOrderAttachments(o);
-                  const admin = isAdmin();
                   return `
                     <tr class="hover:bg-slate-50">
-                      <td class="p-3">${admin ? `<input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" />` : ''}</td>
+                      <td class="p-3"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
                       <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
                       <td class="p-3 font-medium text-slate-800">${escapeHtml(o.client)}</td>
                       <td class="p-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
                       <td class="p-3">
-                        ${admin
-                          ? `<select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
-                              ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                            </select>`
-                          : `<span class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>`
-                        }
+                        <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
+                          ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
                       </td>
                       <td class="p-3 whitespace-nowrap ${late ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${formatDateBR(o.etaDate)}</td>
                       <td class="p-3 text-slate-600">${escapeHtml(o.carrier || '—')}</td>
@@ -1966,8 +1667,8 @@
                         <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Histórico</button>
                         <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
                         <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WhatsApp</button>
-                        ${admin ? `<button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>` : ''}
-                        ${admin ? `<button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>` : ''}
+                        <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>
+                        <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>
                       </td>
                     </tr>
                   `;
@@ -1986,12 +1687,11 @@
             const atts = getOrderAttachments(o);
             const hist = Array.isArray(o.history) ? o.history : [];
             const last = hist.length ? hist[hist.length - 1] : null;
-            const admin = isAdmin();
             return `
               <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-xs hover:shadow-md transition p-4 flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-2.5 min-w-0">
-                    ${admin ? `<input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />` : ''}
+                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
@@ -2030,8 +1730,8 @@
                   <button type="button" onclick="openMsgModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Msg</button>
                   <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Histórico</button>
                   <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                  ${admin ? `<button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>` : ''}
-                  ${admin ? `<button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>` : ''}
+                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
+                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
                 </div>
               </article>
             `;
@@ -2047,23 +1747,9 @@
     }
 
     function initApp() {
-      try {
-        loadUsers();
-        loadOrders();
-      } catch (e) {
-        console.warn('Erro ao carregar pedidos:', e);
-        orders = (Array.isArray(SAMPLE_ORDERS) ? SAMPLE_ORDERS : []).map(o => ({ ...o, history: [...(o.history || [])], attachments: [...(o.attachments || [])] }));
-      }
-      try {
-        bindEvents();
-      } catch (e) {
-        console.error('Erro ao registrar eventos:', e);
-      }
-      try {
-        renderAll();
-      } catch (e) {
-        console.error('Erro ao renderizar tela:', e);
-      }
+      loadOrders();
+      bindEvents();
+      renderAll();
     }
 
     if (document.readyState === 'loading') {
@@ -2073,10 +1759,10 @@
     }
   </script>
 
-  <!-- Integração Firebase Firestore (Sincronização na Nuvem em Tempo Real) -->
+  <!-- Firebase Authentication (E-mail/Senha) + Firestore em Tempo Real -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -2089,6 +1775,16 @@
       measurementId: "G-GHNHJBE3W3"
     };
 
+    const appId = 'rastreio-pos-venda';
+    const app = initializeApp(DEFAULT_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+
+    let unsubscribeOrders = null;
+    const syncedIds = new Set();
+    let isApplyingRemote = false;
+
     function setCloudStatus(text, colorClass, dotClass) {
       const el = document.getElementById('cloudStatusBadge');
       if (!el) return;
@@ -2096,35 +1792,77 @@
       el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span><span>${text}</span>`;
     }
 
-    async function initCloudSync() {
+    async function syncOrdersToCloud() {
+      if (!auth.currentUser || isApplyingRemote) return;
       try {
-        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
-
-        if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
-          setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
-          return;
+        const currentIds = new Set(orders.map(o => o.id));
+        for (const o of orders) {
+          const payload = {
+            ...o,
+            history: Array.isArray(o.history) ? o.history : [],
+            attachments: getOrderAttachments(o)
+          };
+          await setDoc(doc(ordersCol, o.id), payload);
+          syncedIds.add(o.id);
         }
-
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rastreio-pos-venda';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        let userCred;
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          userCred = await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          userCred = await signInAnonymously(auth);
+        for (const oldId of Array.from(syncedIds)) {
+          if (!currentIds.has(oldId)) {
+            await deleteDoc(doc(ordersCol, oldId));
+            syncedIds.delete(oldId);
+          }
         }
-        const user = userCred.user;
-        if (!user) return;
+      } catch (err) {
+        console.warn('Falha ao enviar alterações para a nuvem:', err);
+      }
+    }
 
-        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-        const syncedIds = new Set();
-        let isApplyingRemote = false;
+    const originalSaveOrders = window.saveOrders;
+    window.saveOrders = function () {
+      if (typeof originalSaveOrders === 'function') originalSaveOrders();
+      syncOrdersToCloud();
+    };
 
-        onSnapshot(ordersCol, (snapshot) => {
+    // Login por E-mail e Senha (verificado nos servidores do Google)
+    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById('loginEmail')?.value || '').trim();
+      const pass = document.getElementById('loginPass')?.value || '';
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnLoginSubmit');
+      if (errEl) errEl.classList.add('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Entrando...'; }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        document.getElementById('loginForm')?.reset();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = 'E-mail ou senha inválidos.';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+      }
+    });
+
+    // Logout real
+    document.getElementById('btnLogout')?.addEventListener('click', async () => {
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+      await signOut(auth);
+    });
+
+    // Observa estado de autenticação
+    onAuthStateChanged(auth, (user) => {
+      const loginScreen = document.getElementById('loginScreen');
+      const badge = document.getElementById('currentUserBadge');
+
+      if (user) {
+        loginScreen?.classList.add('hidden');
+        if (badge) badge.textContent = user.email || 'Autenticado';
+        setCloudStatus('Nuvem ativa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500');
+
+        if (unsubscribeOrders) unsubscribeOrders();
+        unsubscribeOrders = onSnapshot(ordersCol, (snapshot) => {
           isApplyingRemote = true;
           const remoteList = [];
           syncedIds.clear();
@@ -2138,60 +1876,25 @@
             });
             syncedIds.add(docSnap.id);
           });
-
           if (remoteList.length === 0 && orders.length > 0) {
             isApplyingRemote = false;
             syncOrdersToCloud();
           } else {
             orders = remoteList;
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-            } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch (e) {}
             renderAll();
             isApplyingRemote = false;
           }
-          setCloudStatus('Nuvem ativa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500');
-        }, (err) => {
-          console.error('Erro na sincronização em tempo real:', err);
+        }, () => {
           setCloudStatus('Erro na nuvem', 'bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500');
         });
-
-        async function syncOrdersToCloud() {
-          if (!user || isApplyingRemote) return;
-          try {
-            const currentIds = new Set(orders.map(o => o.id));
-            for (const o of orders) {
-              const payload = {
-                ...o,
-                history: Array.isArray(o.history) ? o.history : [],
-                attachments: getOrderAttachments(o)
-              };
-              await setDoc(doc(ordersCol, o.id), payload);
-              syncedIds.add(o.id);
-            }
-            for (const oldId of Array.from(syncedIds)) {
-              if (!currentIds.has(oldId)) {
-                await deleteDoc(doc(ordersCol, oldId));
-                syncedIds.delete(oldId);
-              }
-            }
-          } catch (err) {
-            console.warn('Falha ao enviar alterações para a nuvem:', err);
-          }
-        }
-
-        const originalSaveOrders = window.saveOrders;
-        window.saveOrders = function () {
-          if (typeof originalSaveOrders === 'function') originalSaveOrders();
-          syncOrdersToCloud();
-        };
-      } catch (err) {
-        console.warn('Não foi possível iniciar o Firebase:', err);
-        setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
+      } else {
+        if (unsubscribeOrders) { unsubscribeOrders(); unsubscribeOrders = null; }
+        if (badge) badge.textContent = '—';
+        setCloudStatus('Aguardando login', 'bg-slate-100 text-slate-600 border-slate-200', 'bg-slate-400');
+        loginScreen?.classList.remove('hidden');
       }
-    }
-
-    initCloudSync();
+    });
   </script>
 </body>
 </html>
