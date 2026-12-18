@@ -266,38 +266,8 @@
             <input id="orderClient" type="text" required placeholder="Nome ou Razão Social" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº Pedido *</label>
-            <input id="orderNumber" type="text" required placeholder="Ex: 6513" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
-            <input id="orderNfe" type="text" placeholder="Ex: 4508" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="orderPhone" type="text" placeholder="(66) 99935-1545" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-            <p class="text-[11px] text-slate-400 mt-0.5">Se houver mais de um, separe com <code> / </code> (o 1º é usado no WhatsApp).</p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="orderStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Em separação">Em separação</option>
-              <option value="Despachado">Despachado</option>
-              <option value="Entregue">Entregue</option>
-              <option value="Pós-venda concluído">Pós-venda concluído</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
-            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
-            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
-            <input id="orderCarrier" type="text" placeholder="Ex: RIO NOVO" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora / Envio</label>
+            <input id="orderCarrier" type="text" placeholder="Ex: TRANSP. RIO NOVO, Cliente Retira" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
@@ -536,6 +506,25 @@
         .replace(/'/g, '&#39;');
     }
 
+    function sanitizeCarrier(rawText) {
+      const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return '';
+
+      // Rejeita lixo financeiro, totais ou rodapé de pedido
+      const junkPattern = /desc\.?\s*final|desconto|\btotal\b|subtotal|\bvalor\b|\bfrete\s*:|r\$|\bicms?\b|\bipi\b|\bbase\b|\bpeso\b|l[ií]quido|\bbruto\b/i;
+      if (junkPattern.test(cleaned)) return '';
+
+      // Rejeita textos compostos majoritariamente por números/valores monetários
+      const digitsAndMoney = (cleaned.match(/[\d.,]/g) || []).length;
+      if (digitsAndMoney / cleaned.length > 0.35) return '';
+
+      // Aceita apenas transportadoras conhecidas ou instruções válidas de envio/retirada
+      const validPattern = /\b(transp\.?|transportadora|expresso|rodonaves|braspress|rio\s*novo|jamef|tnt|correios|sedex|pac|retira(da|r)?|cliente\s*retira|vai\s*mandar\s*retirar|o\s*cliente\s*vai\s*retirar|retira\s*na\s*loja|pr[oó]prio|motoboy|coleta)\b/i;
+      if (!validPattern.test(cleaned)) return '';
+
+      return cleaned;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -661,7 +650,7 @@
       document.getElementById('orderStatus').value = o.status || 'Em separação';
       document.getElementById('orderShipDate').value = o.shipDate || '';
       document.getElementById('orderEtaDate').value = o.etaDate || '';
-      document.getElementById('orderCarrier').value = o.carrier || '';
+      document.getElementById('orderCarrier').value = sanitizeCarrier(o.carrier);
       document.getElementById('orderTracking').value = o.tracking || '';
       document.getElementById('orderNotes').value = o.notes || '';
       const atts = getOrderAttachments(o);
@@ -743,7 +732,7 @@
                 <td style="font-weight:600;">${escapeHtml(o.client || '—')}</td>
                 <td style="white-space:nowrap;">${formatDateBR(o.shipDate)}</td>
                 <td style="white-space:nowrap; ${late ? 'color:#be123c; font-weight:700;' : ''}">${formatDateBR(o.etaDate)}</td>
-                <td>${escapeHtml(o.carrier || '—')}</td>
+                <td>${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
                 <td style="white-space:nowrap;">${escapeHtml(o.phone || '—')}</td>
                 <td style="white-space:nowrap; ${late ? 'color:#be123c; font-weight:700;' : ''}">${escapeHtml(statusText)}</td>
                 <td>${escapeHtml(lastText)}</td>
@@ -777,7 +766,7 @@
                 <th>Cliente</th>
                 <th>Saída</th>
                 <th>Previsão</th>
-                <th>Transportadora</th>
+                <th>Transportadora / Envio</th>
                 <th>Telefone</th>
                 <th>Status</th>
                 <th>Última Atualização</th>
@@ -949,12 +938,21 @@
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
       const list = [...getOrderAttachments(o)];
-      list.splice(index, 1);
-      setOrderAttachments(o, list);
-      saveOrders();
-      renderAttachmentModalContent(orderId);
-      renderOrders();
-      showToast('Anexo removido.');
+      const att = list[index];
+      const attName = att && att.name ? att.name : 'este anexo';
+      openConfirmDeleteModal(
+        'Excluir Anexo?',
+        `Tem certeza que deseja excluir o anexo <strong>${escapeHtml(attName)}</strong> do pedido <strong>#${escapeHtml(o.orderNumber)}</strong>? Esta ação não poderá ser desfeita.`,
+        () => {
+          const updatedList = [...getOrderAttachments(o)];
+          updatedList.splice(index, 1);
+          setOrderAttachments(o, updatedList);
+          saveOrders();
+          renderAttachmentModalContent(orderId);
+          renderOrders();
+          showToast('Anexo removido.');
+        }
+      );
     }
 
     async function processAttachmentFilesForOrder(id, filesList) {
@@ -1147,7 +1145,7 @@
         `Histórico do Pedido ${o.orderNumber}${nfePart}`,
         `Cliente: ${o.client}`,
         `Status atual: ${o.status}`,
-        `Transportadora: ${o.carrier || '—'}`,
+        `Transportadora / Envio: ${sanitizeCarrier(o.carrier) || '—'}`,
         ''
       ];
       const allHist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (a.date || '').localeCompare(b.date || '')) : [];
@@ -1191,7 +1189,7 @@
     }
 
     function buildDefaultMessage(o) {
-      return `Olá, *${o.client}*! Tudo bem?\n\nPassando para atualizar sobre o seu *Pedido ${o.orderNumber}*${o.nfe ? ` (NF-e ${o.nfe})` : ''}:\nStatus: *${o.status}*\nTransportadora: ${o.carrier || '—'}\nPrevisão de entrega: *${formatDateBR(o.etaDate)}*\n\nQualquer dúvida estamos à disposição!`;
+      return `Olá, *${o.client}*! Tudo bem?\n\nPassando para atualizar sobre o seu *Pedido ${o.orderNumber}*${o.nfe ? ` (NF-e ${o.nfe})` : ''}:\nStatus: *${o.status}*\nTransportadora / Envio: ${sanitizeCarrier(o.carrier) || '—'}\nPrevisão de entrega: *${formatDateBR(o.etaDate)}*\n\nQualquer dúvida estamos à disposição!`;
     }
 
     function openWhatsAppDirect(id) {
@@ -1243,7 +1241,7 @@
           Status: isOrderLate(o) ? `${o.status} (ATRASADO)` : (o.status || ''),
           'Data Saída': formatDateBR(o.shipDate),
           'Previsão Entrega': formatDateBR(o.etaDate),
-          Transportadora: o.carrier || '',
+          'Transportadora / Envio': sanitizeCarrier(o.carrier),
           Rastreio: o.tracking || '',
           Observações: o.notes || '',
           Anexos: getOrderAttachments(o).length,
@@ -1616,13 +1614,18 @@
         const transpMatch = obsText.match(/Transp(?:ortadora)?\.?\s*[:\-]?\s*([^\n\r]+)/i);
         if (transpMatch) {
           const name = transpMatch[1].split(/\.{2,}|\s+[-–—]\s+|;/)[0].trim();
-          carrier = `TRANSP. ${name}`.trim();
+          carrier = sanitizeCarrier(`TRANSP. ${name}`);
         } else {
-          carrier = obsText.split(/\.{2,}|;/)[0].trim();
+          carrier = sanitizeCarrier(obsText.split(/\.{2,}|;/)[0].trim());
         }
       } else {
         const carrierMatch = text.match(/Transportadora\s*[:\-]\s*([^\n\r]{2,40})/i);
-        if (carrierMatch) carrier = `TRANSP. ${carrierMatch[1].trim()}`;
+        if (carrierMatch) carrier = sanitizeCarrier(`TRANSP. ${carrierMatch[1].trim()}`);
+      }
+
+      if (!carrier) {
+        const pickupMatch = text.match(/((?:o\s+)?cliente\s+vai\s+retirar|cliente\s+retira|vai\s+mandar\s+retirar|retira\s+na\s+loja|motoboy|correios|sedex|pac|rodonaves|braspress|rio\s*novo|jamef|tnt)/i);
+        if (pickupMatch) carrier = sanitizeCarrier(pickupMatch[1]);
       }
 
       const today = new Date().toISOString().slice(0, 10);
@@ -1637,7 +1640,7 @@
         etaDate: '',
         carrier,
         tracking: '',
-        notes: carrier ? `Transportadora: ${carrier}` : `Importado de ${fileName}`,
+        notes: carrier ? `Transportadora / Envio: ${carrier}` : `Importado de ${fileName}`,
         attachments: [],
         attachment: null,
         history: [{ date: new Date().toISOString(), status: 'Em separação', note: `Importado automaticamente de "${fileName}".`, auto: true }],
@@ -1659,7 +1662,7 @@
                 <th class="p-2.5">NF-e</th>
                 <th class="p-2.5">Cliente</th>
                 <th class="p-2.5">Telefone(s)</th>
-                <th class="p-2.5">Transportadora</th>
+                <th class="p-2.5">Transportadora / Envio</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -1669,7 +1672,7 @@
                   <td class="p-2.5">${escapeHtml(p.nfe || '—')}</td>
                   <td class="p-2.5">${escapeHtml(p.client)}</td>
                   <td class="p-2.5">${escapeHtml(p.phone || '—')}</td>
-                  <td class="p-2.5">${escapeHtml(p.carrier || '—')}</td>
+                  <td class="p-2.5">${escapeHtml(sanitizeCarrier(p.carrier) || '—')}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -1855,7 +1858,7 @@
                   <th class="p-3">Telefone</th>
                   <th class="p-3">Status</th>
                   <th class="p-3">Previsão</th>
-                  <th class="p-3">Transportadora</th>
+                  <th class="p-3">Transportadora / Envio</th>
                   <th class="p-3 text-right">Ações</th>
                 </tr>
               </thead>
@@ -1875,7 +1878,7 @@
                         </select>
                       </td>
                       <td class="p-3 whitespace-nowrap ${late ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${formatDateBR(o.etaDate)}</td>
-                      <td class="p-3 text-slate-600">${escapeHtml(o.carrier || '—')}</td>
+                      <td class="p-3 text-slate-600">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
                       <td class="p-3 text-right whitespace-nowrap space-x-1">
                         <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Histórico</button>
                         <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
@@ -1927,8 +1930,8 @@
                     <span class="font-medium ${late ? 'text-rose-600' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span>
                   </div>
                   <div class="col-span-2 truncate">
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400">Transp.: </span>
-                    <span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400">Transp. / Envio: </span>
+                    <span class="font-medium text-slate-800">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</span>
                   </div>
                   <div class="col-span-2 truncate">
                     <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400">Tel.: </span>
