@@ -1,16 +1,13 @@
 # Rastreio Pós-Venda — Saída e Chegada
 
-Aplicação web completa para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore**.
+Aplicação web completa para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore** e autenticação segura por **Firebase Authentication (E-mail e Senha)**.
 
 ## ✨ Funcionalidades
 
 - **Painel de KPIs em tempo real:** Total, Em separação, Despachado, Atrasados, Entregue e Pós-venda concluído.
 - **Visualização flexível:** Alterne entre **Cards** e **Lista**, com busca instantânea, filtros por status e ordenação.
-- **Sincronização na Nuvem (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
-- **Controle de Acesso (Login):**
-  - **Admin:** Acesso total (criar, editar, excluir, ações em lote, importar/exportar e gerenciar usuários).
-  - **Usuário Padrão:** Visualização, busca, filtros, histórico e envio de mensagens via WhatsApp.
-- **Gerenciador de Usuários:** Cadastro, edição de senhas/perfis e exclusão de contas (exclusivo para Admin).
+- **Autenticação Segura na Nuvem:** Login real por **E-mail e Senha** verificado diretamente pelo **Firebase Authentication** — nenhuma senha fica armazenada no código-fonte.
+- **Sincronização em Tempo Real (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
 - **WhatsApp Integrado:** Envio direto de status atualizado, edição de mensagem personalizada e envio do histórico selecionado.
 - **Histórico de Etapas:** Linha do tempo com modelos de mensagem rápidos, filtros (`Todos`, `Por Status`, `Automáticos`) e seleção de itens.
 - **Gestão de Anexos:** Upload por clique ou arrastar e soltar (imagens e PDFs de até 2 MB cada) com visualização em lista ou cards.
@@ -26,13 +23,24 @@ Aplicação web completa para controle de expedição, rastreio de entregas, not
 4. Aguarde cerca de 1 minuto e acesse o link gerado:  
    `https://<seu-usuario>.github.io/<nome-do-repositorio>/`
 
-## ☁️ Configuração do Firebase (Nuvem)
+## ☁️ Configuração do Firebase (Nuvem e Segurança)
 
 1. Acesse o [Firebase Console](https://console.firebase.google.com) e crie um projeto.
-2. Ative o **Firestore Database** (em modo de teste ou com as regras adequadas).
-3. Em **Authentication → Método de login**, ative **Anônimo**.
-4. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig`.
-5. No arquivo `index.html`, preencha o objeto `DEFAULT_FIREBASE_CONFIG` com as chaves do seu projeto.
+2. Ative o **Firestore Database** e configure a aba **Regras** para exigir autenticação (evita expiração de 30 dias e bloqueia acessos externos):
+   ```javascript
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /artifacts/{appId}/public/data/orders/{orderId} {
+         allow read, write: if request.auth != null;
+       }
+     }
+   }
+   ```
+3. Em **Authentication → Método de login**, ative **E-mail/senha** (e desative o provedor **Anônimo**).
+4. Em **Authentication → Usuários**, clique em **Adicionar usuário** para cadastrar o e-mail e a senha de cada membro da equipe.
+5. Em **Authentication → Configurações → Domínios autorizados**, mantenha apenas o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
+6. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig` e cole em `DEFAULT_FIREBASE_CONFIG` no arquivo `index.html`.
 
 ## 📱 Como Instalar como App
 
@@ -40,6 +48,8 @@ Aplicação web completa para controle de expedição, rastreio de entregas, not
 - **Android (Chrome):** Menu `⋮` → *Adicionar à tela inicial* / *Instalar app*.
 - **iPhone / iPad (Safari):** Botão *Compartilhar* → *Adicionar à Tela de Início*.
 
-## 🔐 Acesso Inicial
+## 🔐 Segurança
 
-> Por segurança, os dados de acesso padrão não são exibidos na tela de login. Após o primeiro acesso como **Admin**, utilize o **Menu → Gerenciar Usuários** para alterar senhas ou cadastrar novos colaboradores.
+- Nenhuma credencial de usuário fica salva no código HTML ou no `localStorage`.
+- O acesso aos dados no Firestore é liberado apenas para contas autenticadas via **Firebase Authentication**.
+- Toda a comunicação entre o navegador, o GitHub Pages e o Firebase trafega via **HTTPS**.
