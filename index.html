@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rastreio Pós-Venda — Saída e Chegada</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,12) scale(1.8)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' transform='translate(28,34) scale(5.1)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Rastreio" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +35,43 @@
   <input id="pdfFolderInput" type="file" webkitdirectory directory multiple accept="application/pdf" class="hidden" />
   <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
+
+  <!-- Tela de Login -->
+  <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 overflow-hidden">
+      <div class="bg-blue-600 px-6 py-5 text-white flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold leading-tight">Rastreio Pós-Venda</h2>
+          <p class="text-[11px] text-blue-100">Acesso restrito ao sistema</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label for="loginUser" class="block text-xs font-semibold text-slate-700 mb-1">Usuário</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="admin ou usuario" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+        </div>
+
+        <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+          Usuário ou senha inválidos.
+        </p>
+
+        <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Cabeçalho -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
@@ -97,9 +139,19 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
               <span>Importar Backup</span>
             </button>
-            <button id="btnLinkLocalFile" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-              <span id="btnLinkLocalFileLabel">Vincular Arquivo Local</span>
+            <button id="btnManageUsers" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <span>Gerenciar Usuários</span>
+            </button>
+
+            <div class="my-1.5 border-t border-slate-100"></div>
+            <div class="px-3.5 py-1.5 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Perfil:</span>
+              <span id="currentUserBadge" class="font-bold text-slate-800">—</span>
+            </div>
+            <button id="btnLogout" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>
+              <span>Sair (Trocar usuário)</span>
             </button>
           </div>
         </div>
@@ -385,6 +437,53 @@
     </div>
   </div>
 
+  <!-- Modal: Gerenciador de Usuários -->
+  <div id="usersModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Gerenciador de Usuários</h2>
+          <p class="text-xs text-slate-500">Cadastre, edite senhas ou altere permissões de acesso</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <form id="userForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <input id="editUserOriginal" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Usuário (login) *</label>
+              <input id="userFormLogin" type="text" required placeholder="ex: joao" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nome / Exibição *</label>
+              <input id="userFormLabel" type="text" required placeholder="ex: João Silva" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Senha *</label>
+              <input id="userFormPass" type="password" required placeholder="••••••" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Perfil</label>
+              <select id="userFormRole" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+                <option value="user">Usuário Padrão (visualização/WhatsApp)</option>
+                <option value="admin">Admin (acesso total)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button id="btnCancelUserEdit" type="button" onclick="resetUserForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar edição</button>
+            <button id="btnSaveUser" type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Adicionar Usuário</button>
+          </div>
+        </form>
+
+        <div id="usersListContainer" class="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast de Notificação -->
   <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
 
@@ -442,8 +541,156 @@
     let pendingQuickAttachOrderId = null;
     let pendingParsedOrders = [];
     let toastTimer = null;
-    let localFileHandle = null;
-    let localFileSaveTimer = null;
+
+    // Autenticação local (Admin e Usuário Padrão) com gerenciamento
+    const USERS_STORAGE_KEY = 'rastreio_pos_venda_users_v1';
+    const DEFAULT_USERS = [
+      { user: 'admin', pass: 'admin123', role: 'admin', label: 'Admin' },
+      { user: 'usuario', pass: '1234', role: 'user', label: 'Usuário Padrão' }
+    ];
+    let usersList = [];
+    let currentUser = null;
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            usersList = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      usersList = DEFAULT_USERS.map(u => ({ ...u }));
+    }
+
+    function saveUsers() {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+      } catch (e) {}
+    }
+
+    function isAdmin() {
+      return currentUser && currentUser.role === 'admin';
+    }
+
+    function applyUserPermissions() {
+      const admin = isAdmin();
+      const badge = document.getElementById('currentUserBadge');
+      if (badge) badge.textContent = currentUser ? currentUser.label : '—';
+
+      const newOrderBtn = document.getElementById('btnNewOrder');
+      if (newOrderBtn) newOrderBtn.classList.toggle('hidden', !admin);
+
+      const adminOnlyIds = ['btnImportPdf', 'btnImportFolder', 'btnImportBackup', 'btnManageUsers'];
+      adminOnlyIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !admin);
+      });
+
+      const bulkBar = document.getElementById('bulkBar');
+      if (bulkBar && !admin) bulkBar.classList.add('hidden');
+
+      renderOrders();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const u = (document.getElementById('loginUser')?.value || '').trim().toLowerCase();
+      const p = document.getElementById('loginPass')?.value || '';
+      const found = usersList.find(acc => acc.user.toLowerCase() === u && acc.pass === p);
+      const errEl = document.getElementById('loginError');
+
+      if (!found) {
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      currentUser = found;
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      applyUserPermissions();
+      showToast(`Bem-vindo, ${found.label}!`);
+    }
+
+    function openUsersModal() {
+      if (!isAdmin()) return;
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+      resetUserForm();
+      renderUsersList();
+      document.getElementById('usersModal')?.classList.remove('hidden');
+    }
+
+    function closeUsersModal() {
+      document.getElementById('usersModal')?.classList.add('hidden');
+    }
+
+    function resetUserForm() {
+      document.getElementById('userForm')?.reset();
+      document.getElementById('editUserOriginal').value = '';
+      document.getElementById('btnSaveUser').textContent = 'Adicionar Usuário';
+      document.getElementById('btnCancelUserEdit').classList.add('hidden');
+    }
+
+    function editUser(login) {
+      const u = usersList.find(x => x.user === login);
+      if (!u) return;
+      document.getElementById('editUserOriginal').value = u.user;
+      document.getElementById('userFormLogin').value = u.user;
+      document.getElementById('userFormLabel').value = u.label;
+      document.getElementById('userFormPass').value = u.pass;
+      document.getElementById('userFormRole').value = u.role;
+      document.getElementById('btnSaveUser').textContent = 'Salvar Alterações';
+      document.getElementById('btnCancelUserEdit').classList.remove('hidden');
+    }
+
+    function deleteUserAccount(login) {
+      if (currentUser && currentUser.user === login) {
+        showToast('Você não pode excluir o usuário logado.');
+        return;
+      }
+      const target = usersList.find(x => x.user === login);
+      if (!target) return;
+      if (target.role === 'admin' && usersList.filter(x => x.role === 'admin').length <= 1) {
+        showToast('O sistema precisa manter pelo menos 1 Admin.');
+        return;
+      }
+      usersList = usersList.filter(x => x.user !== login);
+      saveUsers();
+      renderUsersList();
+      showToast(`Usuário "${login}" removido.`);
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('usersListContainer');
+      if (!container) return;
+      container.innerHTML = usersList.map(u => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-900">${escapeHtml(u.label)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'}">
+                ${u.role === 'admin' ? 'Admin' : 'Padrão'}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500">Login: <strong>${escapeHtml(u.user)}</strong></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editUser('${escapeHtml(u.user)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
+            <button type="button" onclick="deleteUserAccount('${escapeHtml(u.user)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      selectedIds.clear();
+      document.getElementById('loginForm')?.reset();
+      document.getElementById('loginError')?.classList.add('hidden');
+      document.getElementById('loginScreen')?.classList.remove('hidden');
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+    }
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -558,86 +805,6 @@
       } catch (e) {
         console.warn('Não foi possível salvar no localStorage:', e);
         showToast('Atenção: limite de armazenamento local atingido.');
-      }
-      scheduleLocalFileSync();
-    }
-
-    // Sincronização automática com arquivo local (.json) — compartilhado entre navegadores
-    function scheduleLocalFileSync() {
-      if (!localFileHandle) return;
-      clearTimeout(localFileSaveTimer);
-      localFileSaveTimer = setTimeout(async () => {
-        try {
-          if (localFileHandle.queryPermission) {
-            const perm = await localFileHandle.queryPermission({ mode: 'readwrite' });
-            if (perm !== 'granted' && localFileHandle.requestPermission) {
-              const req = await localFileHandle.requestPermission({ mode: 'readwrite' });
-              if (req !== 'granted') throw new Error('Permissão de escrita negada.');
-            }
-          }
-          const writable = await localFileHandle.createWritable();
-          await writable.write(JSON.stringify(orders, null, 2));
-          await writable.close();
-        } catch (err) {
-          console.warn('Falha ao gravar no arquivo local:', err);
-          showToast('Permissão expirada no arquivo local. Vincule novamente no Menu.');
-          localFileHandle = null;
-          updateLocalFileButtonLabel();
-        }
-      }, 300);
-    }
-
-    function updateLocalFileButtonLabel() {
-      const lbl = document.getElementById('btnLinkLocalFileLabel');
-      if (!lbl) return;
-      lbl.textContent = localFileHandle
-        ? `Vinculado: ${localFileHandle.name}`
-        : 'Vincular Arquivo Local';
-    }
-
-    async function linkLocalDataFile() {
-      if (!window.showSaveFilePicker) {
-        showToast('Este navegador bloqueou a escrita direta. Use Exportar Backup para salvar.');
-        document.getElementById('backupFileInput')?.click();
-        return;
-      }
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: 'dados-rastreio.json',
-          types: [{ description: 'Banco Local (JSON)', accept: { 'application/json': ['.json'] } }]
-        });
-        if (handle.requestPermission) {
-          const perm = await handle.requestPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            showToast('Permissão de leitura/escrita não concedida para o arquivo.');
-            return;
-          }
-        }
-        const file = await handle.getFile();
-        if (file && file.size > 2) {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed)) {
-            orders = parsed.map(o => ({
-              ...o,
-              history: Array.isArray(o.history) ? o.history : [],
-              attachments: getOrderAttachments(o)
-            }));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-            renderAll();
-          }
-        }
-        const writable = await handle.createWritable();
-        await writable.write(JSON.stringify(orders, null, 2));
-        await writable.close();
-        localFileHandle = handle;
-        updateLocalFileButtonLabel();
-        showToast(`Arquivo "${handle.name}" vinculado (leitura e escrita ativas)!`);
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          console.warn('Erro ao vincular arquivo local (bloqueado por iframe/permissão):', err);
-          showToast('Abra o arquivo baixado no Chrome/Edge para vínculo automático, ou use Exportar/Importar Backup.');
-        }
       }
     }
 
@@ -1240,13 +1407,46 @@
       document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
       document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
       document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
-      document.getElementById('btnLinkLocalFile')?.addEventListener('click', linkLocalDataFile);
+      document.getElementById('btnManageUsers')?.addEventListener('click', openUsersModal);
       document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
       document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
+      document.getElementById('loginForm')?.addEventListener('submit', handleLoginSubmit);
+      document.getElementById('btnLogout')?.addEventListener('click', logoutUser);
 
-      document.getElementById('searchInput')?.addEventListener('input', (e) => {
-        currentSearch = e.target.value || '';
-        renderOrders();
+      document.getElementById('userForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const orig = document.getElementById('editUserOriginal').value;
+        const user = document.getElementById('userFormLogin').value.trim().toLowerCase();
+        const label = document.getElementById('userFormLabel').value.trim();
+        const pass = document.getElementById('userFormPass').value;
+        const role = document.getElementById('userFormRole').value;
+        if (!user || !label || !pass) return;
+
+        if (!orig && usersList.some(x => x.user.toLowerCase() === user)) {
+          showToast('Já existe um usuário com este login.');
+          return;
+        }
+        if (orig) {
+          const idx = usersList.findIndex(x => x.user === orig);
+          if (idx !== -1) {
+            if (orig !== user && usersList.some(x => x.user.toLowerCase() === user)) {
+              showToast('Este login já está em uso.');
+              return;
+            }
+            usersList[idx] = { user, pass, role, label };
+            if (currentUser && currentUser.user === orig) {
+              currentUser = usersList[idx];
+              applyUserPermissions();
+            }
+            showToast(`Usuário "${label}" atualizado!`);
+          }
+        } else {
+          usersList.push({ user, pass, role, label });
+          showToast(`Usuário "${label}" cadastrado!`);
+        }
+        saveUsers();
+        resetUserForm();
+        renderUsersList();
       });
 
       document.getElementById('sortSelect')?.addEventListener('change', (e) => {
@@ -1594,6 +1794,10 @@
       const countLbl = document.getElementById('bulkCountLabel');
       const selAll = document.getElementById('selectAllCheckbox');
       if (!bar || !countLbl) return;
+      if (!isAdmin()) {
+        bar.classList.add('hidden');
+        return;
+      }
       if (selectedIds.size > 0) {
         bar.classList.remove('hidden');
         countLbl.textContent = `${selectedIds.size} selecionado(s)`;
@@ -1741,16 +1945,20 @@
                 ${list.map(o => {
                   const late = isOrderLate(o);
                   const atts = getOrderAttachments(o);
+                  const admin = isAdmin();
                   return `
                     <tr class="hover:bg-slate-50">
-                      <td class="p-3"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
+                      <td class="p-3">${admin ? `<input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" />` : ''}</td>
                       <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
                       <td class="p-3 font-medium text-slate-800">${escapeHtml(o.client)}</td>
                       <td class="p-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
                       <td class="p-3">
-                        <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
-                          ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                        </select>
+                        ${admin
+                          ? `<select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
+                              ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                            </select>`
+                          : `<span class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>`
+                        }
                       </td>
                       <td class="p-3 whitespace-nowrap ${late ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${formatDateBR(o.etaDate)}</td>
                       <td class="p-3 text-slate-600">${escapeHtml(o.carrier || '—')}</td>
@@ -1758,8 +1966,8 @@
                         <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Histórico</button>
                         <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
                         <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WhatsApp</button>
-                        <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>
-                        <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>
+                        ${admin ? `<button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>` : ''}
+                        ${admin ? `<button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>` : ''}
                       </td>
                     </tr>
                   `;
@@ -1778,11 +1986,12 @@
             const atts = getOrderAttachments(o);
             const hist = Array.isArray(o.history) ? o.history : [];
             const last = hist.length ? hist[hist.length - 1] : null;
+            const admin = isAdmin();
             return `
               <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-xs hover:shadow-md transition p-4 flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-2.5 min-w-0">
-                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
+                    ${admin ? `<input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />` : ''}
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
@@ -1821,8 +2030,8 @@
                   <button type="button" onclick="openMsgModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Msg</button>
                   <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Histórico</button>
                   <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
+                  ${admin ? `<button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>` : ''}
+                  ${admin ? `<button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>` : ''}
                 </div>
               </article>
             `;
@@ -1839,6 +2048,7 @@
 
     function initApp() {
       try {
+        loadUsers();
         loadOrders();
       } catch (e) {
         console.warn('Erro ao carregar pedidos:', e);
