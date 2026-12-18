@@ -1,32 +1,34 @@
 # Rastreio Pós-Venda — Saída e Chegada
 
-Aplicação web completa para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore** e autenticação segura por **Firebase Authentication (E-mail e Senha)**.
+Sistema web leve e responsivo para controle de pedidos, despacho, entrega e pós-venda, hospedado no **GitHub Pages** com sincronização em tempo real via **Firebase (Authentication + Firestore)**.
 
-## ✨ Funcionalidades
+## Arquitetura e Stack
 
-- **Painel de KPIs em tempo real:** Total, Em separação, Despachado, Atrasados, Entregue e Pós-venda concluído.
-- **Visualização flexível:** Alterne entre **Cards** e **Lista**, com busca instantânea, filtros por status e ordenação.
-- **Autenticação Segura na Nuvem:** Login real por **E-mail e Senha** verificado diretamente pelo **Firebase Authentication** — nenhuma senha fica armazenada no código-fonte.
-- **Sincronização em Tempo Real (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
-- **WhatsApp Integrado:** Envio direto de status atualizado, edição de mensagem personalizada e envio do histórico selecionado.
-- **Histórico de Etapas:** Linha do tempo com modelos de mensagem rápidos, filtros (`Todos`, `Por Status`, `Automáticos`) e seleção de itens.
-- **Gestão de Anexos:** Upload por clique ou arrastar e soltar (imagens e PDFs de até 2 MB cada) com visualização em lista ou cards.
-- **Importação de PDFs:** Leitura automática de pedidos/NF-e em PDF (arquivo único, múltiplos ou pasta inteira) com tela de revisão.
-- **Exportações e Backup:** Exportação para **Excel (`.xlsx`)**, **CSV** e backup completo em **JSON**.
-- **Atalho como Aplicativo (PWA):** Ícone dedicado (`caminhãozinho azul`) para instalar no Windows, macOS, Android e iOS.
+- **Frontend:** HTML5, CSS (Tailwind CSS) e JavaScript (`index.html`), com suporte a PWA/atalho de aplicativo.
+- **Autenticação:** Firebase Authentication (**E-mail/Senha**), sem senhas fixas no código-fonte e com restrição de domínios autorizados no console.
+- **Banco de dados:** Cloud Firestore em modo de produção, com regras de segurança exigindo usuário autenticado.
+- **Hospedagem:** GitHub Pages (plano gratuito, HTTPS).
 
-## 🚀 Como Publicar no GitHub Pages
+## Principais Funcionalidades
 
-1. Faça upload do arquivo **`index.html`** para a branch **`main`** do repositório.
-2. No GitHub, acesse **Settings → Pages**.
-3. Em **Build and deployment → Branch**, selecione **`main`** e clique em **Save**.
-4. Aguarde cerca de 1 minuto e acesse o link gerado:  
-   `https://<seu-usuario>.github.io/<nome-do-repositorio>/`
+- **Gestão de pedidos:** Criação, edição, busca rápida, filtros por status e ordenação.
+- **Visualizações e impressão:**
+  - Modo **Cards** com borda lateral colorida por status.
+  - Modo **Lista (tabela)** com cabeçalho de alto contraste e linhas divisórias nítidas (`border-b-2 border-slate-300`).
+  - **Relatório de impressão** baseado nos filtros e ordenação ativos (`@media print`).
+- **Importação de PDF com deduplicação:** Extração de dados e validação por **Cliente + Nº do Pedido** (atualiza informações como NF-e, telefone e transportadora sem alterar o status ou o histórico).
+- **Campo `Transportadora / Envio`:** Higienização automática na leitura de PDF para filtrar ruídos financeiros (ex.: totais, descontos e valores), mantendo apenas transportadoras ou instruções de retirada.
+- **Anexos e histórico:** Registro de interações/mensagens, suporte a arquivos anexados e ações em lote (mudança de status e exclusão).
+- **Confirmação de exclusão:** Modal de confirmação (**Cancelar** / **Confirmar Exclusão**) para exclusão individual, em lote e de anexos.
+- **Mobile-first:** Layout compacto para celular (KPIs em grade reduzida, barra de filtros ajustada e botões otimizados).
 
-## ☁️ Configuração do Firebase (Nuvem e Segurança)
+## Segurança e Configuração (Firebase)
 
-1. Acesse o [Firebase Console](https://console.firebase.google.com) e crie um projeto.
-2. Ative o **Firestore Database** e configure a aba **Regras** para exigir autenticação (evita expiração de 30 dias e bloqueia acessos externos):
+1. **Authentication:**
+   - Habilite o provedor **E-mail/senha** e desative o acesso **Anônimo** (salvo necessidade específica de teste).
+   - Cadastre as contas da equipe na aba **Usuários**.
+   - Em **Configurações → Domínios autorizados**, mantenha apenas o domínio do GitHub Pages (e `localhost`, se aplicável).
+2. **Regras do Firestore:**
    ```javascript
    rules_version = '2';
    service cloud.firestore {
@@ -36,20 +38,3 @@ Aplicação web completa para controle de expedição, rastreio de entregas, not
        }
      }
    }
-   ```
-3. Em **Authentication → Método de login**, ative **E-mail/senha** (e desative o provedor **Anônimo**).
-4. Em **Authentication → Usuários**, clique em **Adicionar usuário** para cadastrar o e-mail e a senha de cada membro da equipe.
-5. Em **Authentication → Configurações → Domínios autorizados**, mantenha apenas o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
-6. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig` e cole em `DEFAULT_FIREBASE_CONFIG` no arquivo `index.html`.
-
-## 📱 Como Instalar como App
-
-- **Chrome / Edge (PC):** Abra o link do GitHub Pages → clique no ícone de instalação na barra de endereço (ou `⋮` → *Transmitir, salvar e compartilhar* → *Instalar página como aplicativo*).
-- **Android (Chrome):** Menu `⋮` → *Adicionar à tela inicial* / *Instalar app*.
-- **iPhone / iPad (Safari):** Botão *Compartilhar* → *Adicionar à Tela de Início*.
-
-## 🔐 Segurança
-
-- Nenhuma credencial de usuário fica salva no código HTML ou no `localStorage`.
-- O acesso aos dados no Firestore é liberado apenas para contas autenticadas via **Firebase Authentication**.
-- Toda a comunicação entre o navegador, o GitHub Pages e o Firebase trafega via **HTTPS**.

@@ -39,7 +39,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
+<body class="bg-[#DDE3EC] text-slate-900 min-h-screen overflow-x-hidden">
 
   <!-- Inputs ocultos para importações -->
   <input id="pdfFileInput" type="file" accept="application/pdf" multiple class="hidden" />
@@ -85,7 +85,7 @@
   </div>
 
   <!-- Cabeçalho -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-white border-b border-slate-300 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Marca -->
       <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -184,29 +184,29 @@
     <section id="kpiGrid" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></section>
 
     <!-- Barra de Filtros, Busca, Ordenação e Ações em Lote -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-4 shadow-xs">
+    <section class="bg-white rounded-2xl border border-slate-300 p-2.5 sm:p-4 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
         <!-- Busca -->
         <div class="relative flex-1 min-w-0">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
           </svg>
-          <input id="searchInput" type="search" placeholder="Buscar cliente, pedido, NF-e..." class="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+          <input id="searchInput" type="search" placeholder="Buscar cliente, pedido, NF-e..." class="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
         </div>
 
         <!-- Filtros e Visualização -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
           <div class="relative shrink-0" id="statusMenuWrapper">
-            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
+            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 transition whitespace-nowrap">
               <span id="statusMenuLabel">Status: Todos</span>
-              <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
               </svg>
             </button>
-            <div id="statusMenuDropdown" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50"></div>
+            <div id="statusMenuDropdown" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-300 shadow-xl py-1.5 z-50"></div>
           </div>
 
-          <select id="sortSelect" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none shrink-0">
+          <select id="sortSelect" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 focus:border-blue-500 focus:outline-none shrink-0">
             <option value="createdDesc">Mais recentes</option>
             <option value="etaAsc">Previsão</option>
             <option value="shipDesc">Saída</option>
@@ -563,13 +563,35 @@
     }
 
     function getStatusBadgeClasses(status, late) {
-      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
+      if (late) return 'bg-red-100 text-red-800 border-red-300';
       switch (status) {
-        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
-        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
-        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
-        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+        case 'Em separação': return 'bg-amber-100 text-amber-900 border-amber-300';
+        case 'Despachado': return 'bg-blue-100 text-blue-900 border-blue-300';
+        case 'Entregue': return 'bg-emerald-100 text-emerald-900 border-emerald-300';
+        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-900 border-purple-300';
+        default: return 'bg-slate-100 text-slate-800 border-slate-300';
+      }
+    }
+
+    function getStatusAccentBorder(status, late) {
+      if (late) return 'border-l-red-600';
+      switch (status) {
+        case 'Em separação': return 'border-l-amber-500';
+        case 'Despachado': return 'border-l-blue-600';
+        case 'Entregue': return 'border-l-emerald-600';
+        case 'Pós-venda concluído': return 'border-l-purple-600';
+        default: return 'border-l-slate-400';
+      }
+    }
+
+    function getStatusDotColor(status, late) {
+      if (late) return 'bg-red-600';
+      switch (status) {
+        case 'Em separação': return 'bg-amber-500';
+        case 'Despachado': return 'bg-blue-600';
+        case 'Entregue': return 'bg-emerald-600';
+        case 'Pós-venda concluído': return 'bg-purple-600';
+        default: return 'bg-slate-400';
       }
     }
 
@@ -1795,17 +1817,17 @@
       };
       const items = [
         { key: 'Todos', label: 'Total', color: 'text-slate-900', ring: 'border-slate-300 bg-white' },
-        { key: 'Em separação', label: 'Em separação', color: 'text-amber-700', ring: 'border-amber-200 bg-amber-50/50' },
-        { key: 'Despachado', label: 'Despachado', color: 'text-blue-700', ring: 'border-blue-200 bg-blue-50/50' },
-        { key: 'Atrasados', label: 'Atrasados', color: 'text-rose-700', ring: 'border-rose-200 bg-rose-50/50' },
-        { key: 'Entregue', label: 'Entregue', color: 'text-emerald-700', ring: 'border-emerald-200 bg-emerald-50/50' },
-        { key: 'Pós-venda concluído', label: 'Pós-venda', color: 'text-purple-700', ring: 'border-purple-200 bg-purple-50/50' }
+        { key: 'Em separação', label: 'Em separação', color: 'text-amber-700', ring: 'border-amber-300 bg-white' },
+        { key: 'Despachado', label: 'Despachado', color: 'text-blue-700', ring: 'border-blue-300 bg-white' },
+        { key: 'Atrasados', label: 'Atrasados', color: 'text-rose-700', ring: 'border-rose-300 bg-white' },
+        { key: 'Entregue', label: 'Entregue', color: 'text-emerald-700', ring: 'border-emerald-300 bg-white' },
+        { key: 'Pós-venda concluído', label: 'Pós-venda', color: 'text-purple-700', ring: 'border-purple-300 bg-white' }
       ];
       grid.innerHTML = items.map(it => {
         const active = currentFilterStatus === it.key;
         return `
-          <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-2 sm:p-3 rounded-xl border ${it.ring} ${active ? 'ring-2 ring-blue-500 shadow-xs' : 'hover:shadow-xs'} transition">
-            <span class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">${it.label}</span>
+          <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-2 sm:p-3 rounded-xl border shadow-sm ${it.ring} ${active ? 'ring-2 ring-blue-500' : 'hover:border-slate-400'} transition">
+            <span class="block text-[10px] sm:text-[11px] font-semibold text-slate-700 truncate">${it.label}</span>
             <span class="block text-base sm:text-xl font-extrabold mt-0.5 ${it.color} leading-none">${counts[it.key]}</span>
           </button>
         `;
@@ -1838,9 +1860,9 @@
 
       if (!list.length) {
         container.innerHTML = `
-          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
-            <p class="text-sm font-semibold text-slate-700">Nenhum pedido encontrado</p>
-            <p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou clique em <strong>Novo Pedido</strong> para começar.</p>
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center shadow-sm">
+            <p class="text-sm font-semibold text-slate-800">Nenhum pedido encontrado</p>
+            <p class="text-xs text-slate-600 mt-1">Ajuste os filtros ou clique em <strong>Novo Pedido</strong> para começar.</p>
           </div>
         `;
         return;
@@ -1848,43 +1870,60 @@
 
       if (viewMode === 'list') {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+          <div class="bg-white rounded-xl border border-slate-300 overflow-x-auto shadow-sm">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th class="p-3 w-8"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-blue-600" /></th>
-                  <th class="p-3">Pedido / NF-e</th>
+                  <th class="p-3 w-9 text-center"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-500 text-blue-500 focus:ring-blue-400 cursor-pointer" /></th>
+                  <th class="p-3 whitespace-nowrap">Pedido / NF-e</th>
                   <th class="p-3">Cliente</th>
-                  <th class="p-3">Telefone</th>
-                  <th class="p-3">Status</th>
-                  <th class="p-3">Previsão</th>
+                  <th class="p-3 whitespace-nowrap">Saída / Previsão</th>
                   <th class="p-3">Transportadora / Envio</th>
+                  <th class="p-3 whitespace-nowrap">Telefone</th>
+                  <th class="p-3">Status</th>
                   <th class="p-3 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-300">
                 ${list.map(o => {
                   const late = isOrderLate(o);
                   const atts = getOrderAttachments(o);
+                  const dotColor = getStatusDotColor(o.status, late);
                   return `
-                    <tr class="hover:bg-slate-50">
-                      <td class="p-3"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
-                      <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
-                      <td class="p-3 font-medium text-slate-800">${escapeHtml(o.client)}</td>
-                      <td class="p-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
-                      <td class="p-3">
-                        <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
-                          ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                        </select>
+                    <tr class="odd:bg-white even:bg-slate-50/90 hover:bg-blue-50/70 border-b-2 border-slate-300/90 last:border-b-0 transition">
+                      <td class="p-3 text-center">
+                        <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-400 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                       </td>
-                      <td class="p-3 whitespace-nowrap ${late ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${formatDateBR(o.etaDate)}</td>
-                      <td class="p-3 text-slate-600">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
-                      <td class="p-3 text-right whitespace-nowrap space-x-1">
-                        <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Histórico</button>
-                        <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                        <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WhatsApp</button>
-                        <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Editar</button>
-                        <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Excluir</button>
+                      <td class="p-3 whitespace-nowrap">
+                        <span class="inline-block bg-slate-900 text-white font-bold text-[11px] px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
+                        ${o.nfe ? `<div class="text-[10px] font-semibold text-slate-600 mt-1">NF-e ${escapeHtml(o.nfe)}</div>` : ''}
+                      </td>
+                      <td class="p-3">
+                        <div class="font-bold text-slate-900 text-[13px] leading-snug">${escapeHtml(o.client)}</div>
+                        ${late ? `<span class="inline-block mt-0.5 text-[9px] font-bold text-red-700 bg-red-100 border border-red-200 px-1.5 py-0.5 rounded-full">ATRASADO</span>` : ''}
+                      </td>
+                      <td class="p-3 whitespace-nowrap">
+                        <div class="text-[11px] text-slate-500 font-semibold">S: <span class="text-slate-900">${formatDateBR(o.shipDate)}</span></div>
+                        <div class="text-[11px] text-slate-500 font-semibold mt-0.5">P: <span class="${late ? 'text-red-700 font-bold' : 'text-slate-900'}">${formatDateBR(o.etaDate)}</span></div>
+                      </td>
+                      <td class="p-3 text-slate-800 font-medium">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
+                      <td class="p-3 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
+                      <td class="p-3 whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+                          <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-bold border ${getStatusBadgeClasses(o.status, late)} cursor-pointer focus:outline-none">
+                            ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                          </select>
+                        </div>
+                      </td>
+                      <td class="p-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                          <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shadow-xs transition">WhatsApp</button>
+                          <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Histórico</button>
+                          <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                          <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition">Editar</button>
+                          <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition">Excluir</button>
+                        </div>
                       </td>
                     </tr>
                   `;
@@ -1897,57 +1936,57 @@
       }
 
       container.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           ${list.map(o => {
             const late = isOrderLate(o);
             const atts = getOrderAttachments(o);
             const hist = Array.isArray(o.history) ? o.history : [];
             const last = hist.length ? hist[hist.length - 1] : null;
+            const accentBorder = getStatusAccentBorder(o.status, late);
             return `
-              <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-xs hover:shadow-md transition p-3 sm:p-4 flex flex-col gap-2 sm:gap-3">
+              <article class="bg-white rounded-xl border border-slate-300 border-l-4 ${accentBorder} shadow-sm hover:shadow-md transition p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-start gap-2 min-w-0">
-                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-0.5 sm:mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1">
-                        <span class="text-[11px] sm:text-xs font-bold text-blue-700 bg-blue-50 px-1.5 sm:px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
-                        ${o.nfe ? `<span class="text-[10px] sm:text-[11px] font-medium text-slate-600 bg-slate-100 px-1.5 sm:px-2 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
-                        ${late ? `<span class="text-[9px] sm:text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 sm:px-2 py-0.5 rounded-full">ATRASADO</span>` : ''}
-                      </div>
-                      <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="w-4 h-4 rounded border-slate-400 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer" />
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span class="text-[11px] sm:text-xs font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
+                      ${o.nfe ? `<span class="text-[10px] sm:text-[11px] font-semibold text-slate-700 bg-slate-200/80 border border-slate-300/70 px-1.5 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
+                      ${late ? `<span class="text-[9px] sm:text-[10px] font-bold text-red-800 bg-red-100 px-1.5 py-0.5 rounded-full border border-red-300">ATRASADO</span>` : ''}
                     </div>
                   </div>
-                  <span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>
+                  <span class="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] sm:text-xs text-slate-600 bg-slate-50 rounded-xl p-2 sm:p-2.5 border border-slate-100">
+                <h3 class="text-[15px] sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
+
+                <div class="grid grid-cols-2 gap-x-3 gap-y-2 bg-slate-50 border border-slate-200/90 rounded-lg p-2.5">
                   <div>
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400 block leading-tight">Saída</span>
-                    <span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">Saída</span>
+                    <span class="text-xs sm:text-[13px] font-semibold text-slate-900">${formatDateBR(o.shipDate)}</span>
                   </div>
                   <div>
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400 block leading-tight">Previsão</span>
-                    <span class="font-medium ${late ? 'text-rose-600' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">Previsão</span>
+                    <span class="text-xs sm:text-[13px] font-semibold ${late ? 'text-red-700 font-bold' : 'text-slate-900'}">${formatDateBR(o.etaDate)}</span>
                   </div>
                   <div class="col-span-2 truncate">
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400">Transp. / Envio: </span>
-                    <span class="font-medium text-slate-800">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">Transportadora / Envio</span>
+                    <span class="text-xs sm:text-[13px] font-semibold text-slate-900">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</span>
                   </div>
                   <div class="col-span-2 truncate">
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold text-slate-400">Tel.: </span>
-                    <span class="font-medium text-slate-800">${escapeHtml(o.phone || '—')}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">Telefone</span>
+                    <span class="text-xs sm:text-[13px] font-semibold text-slate-900">${escapeHtml(o.phone || '—')}</span>
                   </div>
                 </div>
 
-                ${last ? `<p class="text-[10px] sm:text-[11px] text-slate-500 line-clamp-1 sm:line-clamp-2"><span class="font-semibold text-slate-700">Última:</span> ${escapeHtml(last.note)}</p>` : ''}
+                ${last ? `<p class="text-xs text-slate-600 line-clamp-2 leading-relaxed"><span class="font-bold text-slate-800">Última atualização:</span> ${escapeHtml(last.note)}</p>` : ''}
 
-                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-auto">
-                  <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="sm:flex-1 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">WhatsApp</button>
-                  <button type="button" onclick="openMsgModal('${o.id}')" class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Msg</button>
-                  <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Histórico</button>
-                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
+                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-200 mt-auto">
+                  <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="sm:flex-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">WhatsApp</button>
+                  <button type="button" onclick="openMsgModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">Msg</button>
+                  <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">Histórico</button>
+                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Editar</button>
+                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">Excluir</button>
                 </div>
               </article>
             `;
