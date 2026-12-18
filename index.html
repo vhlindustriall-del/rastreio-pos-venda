@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Rastreio" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%3E%253C%2Fsvg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -266,6 +266,35 @@
             <input id="orderClient" type="text" required placeholder="Nome ou Razão Social" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº do Pedido *</label>
+            <input id="orderNumber" type="text" required placeholder="Ex: 06513" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
+            <input id="orderNfe" type="text" placeholder="Ex: 4508" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="orderPhone" type="text" placeholder="Ex: (66) 99935-1545" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="orderStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
+            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
+            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora / Envio</label>
             <input id="orderCarrier" type="text" placeholder="Ex: TRANSP. RIO NOVO, Cliente Retira" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
@@ -497,6 +526,7 @@
     let toastTimer = null;
     let currentUserEmail = null;
     let pendingDeleteAction = null;
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -506,19 +536,21 @@
         .replace(/'/g, '&#39;');
     }
 
+    function setFieldValue(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.value = value ?? '';
+    }
+
     function sanitizeCarrier(rawText) {
       const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
       if (!cleaned) return '';
 
-      // Rejeita lixo financeiro, totais ou rodapé de pedido
       const junkPattern = /desc\.?\s*final|desconto|\btotal\b|subtotal|\bvalor\b|\bfrete\s*:|r\$|\bicms?\b|\bipi\b|\bbase\b|\bpeso\b|l[ií]quido|\bbruto\b/i;
       if (junkPattern.test(cleaned)) return '';
 
-      // Rejeita textos compostos majoritariamente por números/valores monetários
       const digitsAndMoney = (cleaned.match(/[\d.,]/g) || []).length;
       if (digitsAndMoney / cleaned.length > 0.35) return '';
 
-      // Aceita apenas transportadoras conhecidas ou instruções válidas de envio/retirada
       const validPattern = /\b(transp\.?|transportadora|expresso|rodonaves|braspress|rio\s*novo|jamef|tnt|correios|sedex|pac|retira(da|r)?|cliente\s*retira|vai\s*mandar\s*retirar|o\s*cliente\s*vai\s*retirar|retira\s*na\s*loja|pr[oó]prio|motoboy|coleta)\b/i;
       if (!validPattern.test(cleaned)) return '';
 
@@ -653,31 +685,36 @@
     }
 
     function openNewOrderModal() {
+      setFieldValue('orderId', '');
       document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
       document.getElementById('orderForm').reset();
-      document.getElementById('orderId').value = '';
-      document.getElementById('orderAttachmentInfo').textContent = '';
+      setFieldValue('orderId', '');
+      setFieldValue('orderStatus', 'Em separação');
+      const infoEl = document.getElementById('orderAttachmentInfo');
+      if (infoEl) infoEl.textContent = '';
       document.getElementById('orderModal').classList.remove('hidden');
     }
 
     function openEditModal(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      document.getElementById('orderModalTitle').textContent = `Editar Pedido ${o.orderNumber}`;
-      document.getElementById('orderId').value = o.id;
-      document.getElementById('orderClient').value = o.client || '';
-      document.getElementById('orderNumber').value = o.orderNumber || '';
-      document.getElementById('orderNfe').value = o.nfe || '';
-      document.getElementById('orderPhone').value = o.phone || '';
-      document.getElementById('orderStatus').value = o.status || 'Em separação';
-      document.getElementById('orderShipDate').value = o.shipDate || '';
-      document.getElementById('orderEtaDate').value = o.etaDate || '';
-      document.getElementById('orderCarrier').value = sanitizeCarrier(o.carrier);
-      document.getElementById('orderTracking').value = o.tracking || '';
-      document.getElementById('orderNotes').value = o.notes || '';
+      const titleEl = document.getElementById('orderModalTitle');
+      if (titleEl) titleEl.textContent = `Editar Pedido ${o.orderNumber || ''}`.trim();
+      setFieldValue('orderId', o.id);
+      setFieldValue('orderClient', o.client || '');
+      setFieldValue('orderNumber', o.orderNumber || '');
+      setFieldValue('orderNfe', o.nfe || '');
+      setFieldValue('orderPhone', o.phone || '');
+      setFieldValue('orderStatus', o.status || 'Em separação');
+      setFieldValue('orderShipDate', o.shipDate || '');
+      setFieldValue('orderEtaDate', o.etaDate || '');
+      setFieldValue('orderCarrier', sanitizeCarrier(o.carrier) || o.carrier || '');
+      setFieldValue('orderTracking', o.tracking || '');
+      setFieldValue('orderNotes', o.notes || '');
       const atts = getOrderAttachments(o);
-      document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) já vinculado(s).` : '';
-      document.getElementById('orderAttachmentInput').value = '';
+      const infoEl = document.getElementById('orderAttachmentInfo');
+      if (infoEl) infoEl.textContent = atts.length ? `${atts.length} anexo(s) já vinculado(s).` : '';
+      setFieldValue('orderAttachmentInput', '');
       document.getElementById('orderModal').classList.remove('hidden');
     }
 
@@ -754,7 +791,7 @@
                 <td style="font-weight:600;">${escapeHtml(o.client || '—')}</td>
                 <td style="white-space:nowrap;">${formatDateBR(o.shipDate)}</td>
                 <td style="white-space:nowrap; ${late ? 'color:#be123c; font-weight:700;' : ''}">${formatDateBR(o.etaDate)}</td>
-                <td>${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
+                <td>${escapeHtml(sanitizeCarrier(o.carrier) || o.carrier || '—')}</td>
                 <td style="white-space:nowrap;">${escapeHtml(o.phone || '—')}</td>
                 <td style="white-space:nowrap; ${late ? 'color:#be123c; font-weight:700;' : ''}">${escapeHtml(statusText)}</td>
                 <td>${escapeHtml(lastText)}</td>
@@ -1344,7 +1381,6 @@
           );
 
           if (existing) {
-            // Atualiza os dados sem alterar o status atual
             if (p.nfe) existing.nfe = p.nfe;
             if (p.phone) existing.phone = p.phone;
             if (p.carrier) existing.carrier = p.carrier;
@@ -1454,7 +1490,7 @@
 
       document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const id = document.getElementById('orderId').value;
+        const id = document.getElementById('orderId')?.value || '';
         const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
         const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
           if (file.size > 2 * 1024 * 1024) {
@@ -1469,28 +1505,27 @@
         })));
         const validNewAtts = readFiles.filter(Boolean);
 
+        const existingOrder = id ? orders.find(x => x.id === id) : null;
         const data = {
-          client: document.getElementById('orderClient').value.trim(),
-          orderNumber: document.getElementById('orderNumber').value.trim(),
-          nfe: document.getElementById('orderNfe').value.trim(),
-          phone: document.getElementById('orderPhone').value.trim(),
-          status: document.getElementById('orderStatus').value,
-          shipDate: document.getElementById('orderShipDate').value,
-          etaDate: document.getElementById('orderEtaDate').value,
-          carrier: document.getElementById('orderCarrier').value.trim(),
-          tracking: document.getElementById('orderTracking').value.trim(),
-          notes: document.getElementById('orderNotes').value.trim()
+          client: (document.getElementById('orderClient')?.value || '').trim(),
+          orderNumber: (document.getElementById('orderNumber')?.value ?? existingOrder?.orderNumber ?? '').trim(),
+          nfe: (document.getElementById('orderNfe')?.value ?? existingOrder?.nfe ?? '').trim(),
+          phone: (document.getElementById('orderPhone')?.value ?? existingOrder?.phone ?? '').trim(),
+          status: document.getElementById('orderStatus')?.value || existingOrder?.status || 'Em separação',
+          shipDate: document.getElementById('orderShipDate')?.value ?? existingOrder?.shipDate ?? '',
+          etaDate: document.getElementById('orderEtaDate')?.value ?? existingOrder?.etaDate ?? '',
+          carrier: (document.getElementById('orderCarrier')?.value || '').trim(),
+          tracking: (document.getElementById('orderTracking')?.value || '').trim(),
+          notes: (document.getElementById('orderNotes')?.value || '').trim()
         };
 
-        if (id) {
-          const o = orders.find(x => x.id === id);
-          if (o) {
-            const oldStatus = o.status;
-            Object.assign(o, data);
-            if (validNewAtts.length) setOrderAttachments(o, [...getOrderAttachments(o), ...validNewAtts]);
-            if (oldStatus !== data.status) {
-              o.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
-            }
+        if (existingOrder) {
+          const oldStatus = existingOrder.status;
+          Object.assign(existingOrder, data);
+          if (validNewAtts.length) setOrderAttachments(existingOrder, [...getOrderAttachments(existingOrder), ...validNewAtts]);
+          if (oldStatus !== data.status) {
+            existingOrder.history = Array.isArray(existingOrder.history) ? existingOrder.history : [];
+            existingOrder.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
           }
           showToast('Pedido atualizado!');
         } else {
@@ -1919,8 +1954,8 @@
                       <td class="p-3 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
                           <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shadow-xs transition">WhatsApp</button>
-                          <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Histórico</button>
-                          <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                          <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Histórico</button>
+                          <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
                           <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition">Editar</button>
                           <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition">Excluir</button>
                         </div>
@@ -2076,12 +2111,6 @@
       if (typeof originalSaveOrders === 'function') originalSaveOrders();
       syncOrdersToCloud();
     };
-
-    // Garante que as ações que usam window.saveOrders também sincronizem na nuvem
-    const oldBindEvents = window.bindEvents;
-    if (typeof oldBindEvents === 'function') {
-      // Sincronização já vinculada automaticamente via window.saveOrders
-    }
 
     // Login por E-mail e Senha (verificado nos servidores do Google)
     document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
