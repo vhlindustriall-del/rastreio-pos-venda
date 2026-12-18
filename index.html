@@ -44,7 +44,13 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
-          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
+          <div class="flex items-center gap-2">
+            <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span>Iniciando...</span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -590,7 +596,6 @@
     }
 
     async function linkLocalDataFile() {
-      // Dentro do Preview (iframe) ou em navegadores sem File System Access API (como Brave com flag padrão), usa importação JSON como fallback
       if (!window.showSaveFilePicker) {
         showToast('Este navegador bloqueou a escrita direta. Use Exportar Backup para salvar.');
         document.getElementById('backupFileInput')?.click();
@@ -608,7 +613,6 @@
             return;
           }
         }
-        // Se o arquivo já tiver dados, carrega automaticamente
         const file = await handle.getFile();
         if (file && file.size > 2) {
           const text = await file.text();
@@ -623,7 +627,6 @@
             renderAll();
           }
         }
-        // Grava de volta imediatamente para confirmar que tanto leitura quanto escrita estão ativas
         const writable = await handle.createWritable();
         await writable.write(JSON.stringify(orders, null, 2));
         await writable.close();
@@ -1209,7 +1212,6 @@
 
     // Eventos
     function bindEvents() {
-      // Menus dropdown
       const btnTopMenu = document.getElementById('btnTopMenu');
       const topMenuDropdown = document.getElementById('topMenuDropdown');
       if (btnTopMenu && topMenuDropdown) {
@@ -1233,7 +1235,6 @@
         if (statusMenuDropdown) statusMenuDropdown.classList.add('hidden');
       });
 
-      // Botões do topo
       document.getElementById('btnNewOrder')?.addEventListener('click', openNewOrderModal);
       document.getElementById('btnExportExcel')?.addEventListener('click', exportExcel);
       document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
@@ -1243,7 +1244,6 @@
       document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
       document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
 
-      // Busca e Ordenação
       document.getElementById('searchInput')?.addEventListener('input', (e) => {
         currentSearch = e.target.value || '';
         renderOrders();
@@ -1254,7 +1254,6 @@
         renderOrders();
       });
 
-      // Ações em lote
       document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
       document.getElementById('btnBulkApply')?.addEventListener('click', () => {
         const st = document.getElementById('bulkStatusSelect')?.value;
@@ -1279,7 +1278,6 @@
         showToast('Pedidos selecionados excluídos.');
       });
 
-      // Formulário de Pedido
       document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('orderId').value;
@@ -1338,7 +1336,6 @@
         renderAll();
       });
 
-      // Template de Histórico
       document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
         const val = e.target.value;
         if (!val) return;
@@ -1347,7 +1344,6 @@
         if (note) document.getElementById('historyNewNote').value = note;
       });
 
-      // Formulário de Histórico
       document.getElementById('historyForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const o = orders.find(x => x.id === currentHistoryOrderId);
@@ -1367,7 +1363,6 @@
         showToast('Etapa registrada no histórico!');
       });
 
-      // Anexo rápido (a partir do modal de Anexos)
       document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
         const id = pendingQuickAttachOrderId;
         const files = Array.from(e.target.files || []);
@@ -1375,7 +1370,6 @@
         await processAttachmentFilesForOrder(id, files);
       });
 
-      // Restaurar Backup JSON
       document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
@@ -1401,12 +1395,10 @@
         reader.readAsText(file);
       });
 
-      // Importação de PDFs (arquivo único/múltiplo e pasta)
       document.getElementById('pdfFileInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar PDFs Importados'));
       document.getElementById('pdfFolderInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar Pedidos da Pasta'));
     }
 
-    // Helper para extrair texto de PDF usando PDF.js
     async function extractTextFromPdfFile(file) {
       if (!window.pdfjsLib) {
         throw new Error('Biblioteca PDF.js não carregada.');
@@ -1422,7 +1414,6 @@
       return fullText;
     }
 
-    // Extrai todos os telefones encontrados no texto (mantendo o 1º como principal)
     function extractAllPhones(text, excludeOrderNumber = '') {
       const regex = /(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}/g;
       const matches = text.match(regex) || [];
@@ -1432,7 +1423,6 @@
         const cleaned = m.trim().replace(/\s+/g, ' ');
         const digits = cleaned.replace(/\D/g, '');
         const hasPhoneMask = /[()-]/.test(cleaned);
-        // Ignora sequências puramente numéricas parecidas com nº de pedido (ex.: 0000006513)
         if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) {
           return;
         }
@@ -1450,7 +1440,6 @@
       const orderNumber = rawOrderNumber.replace(/\D/g, '').slice(-5).padStart(5, '0');
       const nfeMatch = text.match(/(?:NF-?e|Nota\s*Fiscal)\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
 
-      // 1. Cliente: Razão Social (sem dois-pontos obrigatório, parando antes de Vendedor / Fantasia / Fone)
       let client = '';
       const razaoMatch = text.match(/Raz[ãa]o\s*Social\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[cç]o|Cpf|Cnpj|$))/i);
       if (razaoMatch) {
@@ -1460,27 +1449,24 @@
         if (fantasiaMatch) client = fantasiaMatch[1].trim();
       }
 
-      // 2. Fone: extrai SOMENTE do bloco do cliente (ignorando o nº do pedido)
       let phones = '';
       const foneSectionMatch = text.match(/Fone\s*[:\-]?\s*([\s\S]{1,120}?)(?=\s*(?:Endere[cç]o|Bairro|Munic[ií]pio|Cep|Tipo\s+de\s+Entrega|Cpf|Cnpj|Op\s+Comercial|Obs|Rela[cç][aã]o|$))/i);
       if (foneSectionMatch) {
         phones = extractAllPhones(foneSectionMatch[1], orderNumber);
       }
       if (!phones) {
-        // Fallback 1: busca diretamente após Fone/Telefone/Tel/Cel
         const directFoneMatch = text.match(/(?:Fone|Telefone|Tel\.?|Cel\.?)\s*[:\-]?\s*((?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}(?:[\s\/,;]+(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4})*)/i);
         if (directFoneMatch) {
           phones = extractAllPhones(directFoneMatch[1], orderNumber);
         }
       }
       if (!phones) {
-        // Fallback 2: recorta o bloco de dados do cliente (entre Fantasia/Razão Social e Cpf/Cnpj) caso o PDF.js separe "Fone:" do número
         const clientBlockMatch = text.match(/(?:Raz[ãa]o\s*Social|Fantasia)[\s\S]{0,600}?(?=Cpf|Cnpj|Rela[cç][aã]o\s+de\s+Produtos|$)/i);
         if (clientBlockMatch) {
           phones = extractAllPhones(clientBlockMatch[0], orderNumber);
         }
       }
-      // 3. Obs: extrai somente no formato "TRANSP. <NOME>" conforme o modelo e nada a mais
+
       let carrier = '';
       const obsMatch = text.match(/Obs\s*[:\-]\s*([^\n\r]+)/i);
       if (obsMatch) {
@@ -1851,7 +1837,6 @@
       renderOrders();
     }
 
-    // Inicialização imediata e blindada contra erros de ambiente/iframe
     function initApp() {
       try {
         loadOrders();
@@ -1876,6 +1861,127 @@
     } else {
       initApp();
     }
+  </script>
+
+  <!-- Integração Firebase Firestore (Sincronização na Nuvem em Tempo Real) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
+      authDomain: "rastreio-s-c.firebaseapp.com",
+      projectId: "rastreio-s-c",
+      storageBucket: "rastreio-s-c.firebasestorage.app",
+      messagingSenderId: "165763461415",
+      appId: "1:165763461415:web:0f6a9d8d4b1b0570917902",
+      measurementId: "G-GHNHJBE3W3"
+    };
+
+    function setCloudStatus(text, colorClass, dotClass) {
+      const el = document.getElementById('cloudStatusBadge');
+      if (!el) return;
+      el.className = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${colorClass}`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span><span>${text}</span>`;
+    }
+
+    async function initCloudSync() {
+      try {
+        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
+
+        if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
+          setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
+          return;
+        }
+
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rastreio-pos-venda';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let userCred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          userCred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          userCred = await signInAnonymously(auth);
+        }
+        const user = userCred.user;
+        if (!user) return;
+
+        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+        const syncedIds = new Set();
+        let isApplyingRemote = false;
+
+        onSnapshot(ordersCol, (snapshot) => {
+          isApplyingRemote = true;
+          const remoteList = [];
+          syncedIds.clear();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            remoteList.push({
+              ...data,
+              id: docSnap.id,
+              history: Array.isArray(data.history) ? data.history : [],
+              attachments: getOrderAttachments(data)
+            });
+            syncedIds.add(docSnap.id);
+          });
+
+          if (remoteList.length === 0 && orders.length > 0) {
+            isApplyingRemote = false;
+            syncOrdersToCloud();
+          } else {
+            orders = remoteList;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            } catch (e) {}
+            renderAll();
+            isApplyingRemote = false;
+          }
+          setCloudStatus('Nuvem ativa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500');
+        }, (err) => {
+          console.error('Erro na sincronização em tempo real:', err);
+          setCloudStatus('Erro na nuvem', 'bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500');
+        });
+
+        async function syncOrdersToCloud() {
+          if (!user || isApplyingRemote) return;
+          try {
+            const currentIds = new Set(orders.map(o => o.id));
+            for (const o of orders) {
+              const payload = {
+                ...o,
+                history: Array.isArray(o.history) ? o.history : [],
+                attachments: getOrderAttachments(o)
+              };
+              await setDoc(doc(ordersCol, o.id), payload);
+              syncedIds.add(o.id);
+            }
+            for (const oldId of Array.from(syncedIds)) {
+              if (!currentIds.has(oldId)) {
+                await deleteDoc(doc(ordersCol, oldId));
+                syncedIds.delete(oldId);
+              }
+            }
+          } catch (err) {
+            console.warn('Falha ao enviar alterações para a nuvem:', err);
+          }
+        }
+
+        const originalSaveOrders = window.saveOrders;
+        window.saveOrders = function () {
+          if (typeof originalSaveOrders === 'function') originalSaveOrders();
+          syncOrdersToCloud();
+        };
+      } catch (err) {
+        console.warn('Não foi possível iniciar o Firebase:', err);
+        setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
