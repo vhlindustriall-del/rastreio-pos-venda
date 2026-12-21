@@ -725,7 +725,18 @@
       const action = pendingDeleteAction;
       closeConfirmDeleteModal();
       if (typeof action === 'function') {
-        action();
+        try {
+          const result = action();
+          if (result && typeof result.catch === 'function') {
+            result.catch(err => {
+              console.error('Erro ao confirmar exclusão:', err);
+              showToast('Erro ao excluir: ' + (err.message || 'verifique o console'));
+            });
+          }
+        } catch (err) {
+          console.error('Erro ao executar exclusão:', err);
+          showToast('Erro ao excluir item.');
+        }
       }
     }
 
@@ -2079,7 +2090,7 @@
     window.syncSingleOrderToCloud = async function (orderObj) {
       if (!auth.currentUser || !orderObj?.id) return;
       try {
-        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj), { merge: true });
+        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj));
         syncedIds.add(orderObj.id);
       } catch (err) {
         console.error('Erro ao salvar pedido no Firestore:', err);
