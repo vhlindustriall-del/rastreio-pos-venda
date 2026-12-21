@@ -2079,16 +2079,16 @@
         container.innerHTML = `
           <div class="bg-white rounded-xl border border-slate-300 overflow-x-auto shadow-sm">
             <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] font-bold tracking-wider">
+              <thead class="bg-slate-800 text-slate-100 uppercase text-[10px] font-bold tracking-wider">
                 <tr>
-                  <th class="p-3 w-9 text-center"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-500 text-blue-500 focus:ring-blue-400 cursor-pointer" /></th>
-                  <th class="p-3 whitespace-nowrap">Pedido / NF-e</th>
-                  <th class="p-3">Cliente</th>
-                  <th class="p-3 whitespace-nowrap">Saída / Previsão</th>
-                  <th class="p-3">Transportadora / Envio</th>
-                  <th class="p-3 whitespace-nowrap">Telefone</th>
-                  <th class="p-3">Status</th>
-                  <th class="p-3 text-right">Ações</th>
+                  <th class="px-2 py-2.5 w-8 text-center"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-500 text-blue-500 focus:ring-blue-400 cursor-pointer" /></th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap">Pedido / NF-e</th>
+                  <th class="px-2.5 py-2.5">Cliente</th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap">Saída / Previsão</th>
+                  <th class="px-2.5 py-2.5">Transportadora / Envio</th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap">Telefone</th>
+                  <th class="px-2.5 py-2.5">Status</th>
+                  <th class="px-2.5 py-2.5 text-center w-36">Ações</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-300">
@@ -2098,24 +2098,24 @@
                   const dotColor = getStatusDotColor(o.status, late);
                   return `
                     <tr class="odd:bg-white even:bg-slate-50/90 hover:bg-blue-50/70 border-b-2 border-slate-300/90 last:border-b-0 transition">
-                      <td class="p-3 text-center">
+                      <td class="px-2 py-2.5 text-center">
                         <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-400 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                       </td>
-                      <td class="p-3 whitespace-nowrap">
+                      <td class="px-2.5 py-2.5 whitespace-nowrap">
                         <span class="inline-block bg-slate-900 text-white font-bold text-[11px] px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
                         ${o.nfe ? `<div class="text-[10px] font-semibold text-slate-600 mt-1">NF-e ${escapeHtml(o.nfe)}</div>` : ''}
                       </td>
-                      <td class="p-3">
-                        <div class="font-bold text-slate-900 text-[13px] leading-snug">${escapeHtml(o.client)}</div>
+                      <td class="px-2.5 py-2.5 max-w-[200px]">
+                        <div class="font-bold text-slate-900 text-[12px] leading-snug break-words">${escapeHtml(o.client)}</div>
                         ${late ? `<span class="inline-block mt-0.5 text-[9px] font-bold text-red-700 bg-red-100 border border-red-200 px-1.5 py-0.5 rounded-full">ATRASADO</span>` : ''}
                       </td>
-                      <td class="p-3 whitespace-nowrap">
+                      <td class="px-2.5 py-2.5 whitespace-nowrap">
                         <div class="text-[11px] text-slate-500 font-semibold">S: <span class="text-slate-900">${formatDateBR(o.shipDate)}</span></div>
                         <div class="text-[11px] text-slate-500 font-semibold mt-0.5">P: <span class="${late ? 'text-red-700 font-bold' : 'text-slate-900'}">${formatDateBR(o.etaDate)}</span></div>
                       </td>
-                      <td class="p-3 text-slate-800 font-medium">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
-                      <td class="p-3 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
-                      <td class="p-3 whitespace-nowrap">
+                      <td class="px-2.5 py-2.5 text-slate-800 font-medium max-w-[160px] break-words">${escapeHtml(sanitizeCarrier(o.carrier) || '—')}</td>
+                      <td class="px-2.5 py-2.5 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
+                      <td class="px-2.5 py-2.5 whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5">
                           <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
                           <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-bold border ${getStatusBadgeClasses(o.status, late)} cursor-pointer focus:outline-none">
@@ -2123,13 +2123,17 @@
                           </select>
                         </div>
                       </td>
-                      <td class="p-3 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                          <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shadow-xs transition">WhatsApp</button>
-                          <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Histórico</button>
-                          <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                          <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition">Editar</button>
-                          <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition">Excluir</button>
+                      <td class="px-2.5 py-2.5">
+                        <div class="flex flex-col gap-1 min-w-[130px]">
+                          <div class="grid grid-cols-2 gap-1">
+                            <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold shadow-xs transition text-center">WhatsApp</button>
+                            <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-semibold transition text-center">Histórico</button>
+                          </div>
+                          <div class="grid grid-cols-3 gap-1">
+                            <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-semibold transition text-center whitespace-nowrap">Anex.${atts.length ? `(${atts.length})` : ''}</button>
+                            <button type="button" onclick="openEditModal('${o.id}')" class="px-1.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-semibold transition text-center">Editar</button>
+                            <button type="button" onclick="deleteOrder('${o.id}')" class="px-1.5 py-1 rounded-md bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold transition text-center">Excl.</button>
+                          </div>
                         </div>
                       </td>
                     </tr>
