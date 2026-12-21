@@ -974,10 +974,12 @@
         async () => {
           const targetOrder = orders.find(x => x.id === orderId);
           if (!targetOrder) return;
-          const updatedList = [...getOrderAttachments(targetOrder)];
-          updatedList.splice(index, 1);
-          setOrderAttachments(targetOrder, updatedList);
-          saveOrders();
+          const updatedList = getOrderAttachments(targetOrder).filter((_, i) => i !== index);
+          targetOrder.attachments = updatedList;
+          targetOrder.attachment = updatedList.length > 0 ? updatedList[0] : null;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+          } catch (e) {}
           if (typeof window.syncSingleOrderToCloud === 'function') {
             await window.syncSingleOrderToCloud(targetOrder);
           }
@@ -2077,7 +2079,7 @@
     window.syncSingleOrderToCloud = async function (orderObj) {
       if (!auth.currentUser || !orderObj?.id) return;
       try {
-        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj));
+        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj), { merge: true });
         syncedIds.add(orderObj.id);
       } catch (err) {
         console.error('Erro ao salvar pedido no Firestore:', err);
