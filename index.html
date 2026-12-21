@@ -214,6 +214,8 @@
 
           <select id="sortSelect" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 focus:border-blue-500 focus:outline-none shrink-0">
             <option value="createdDesc">Mais recentes</option>
+            <option value="todayMove">Movimento do Dia</option>
+            <option value="custom">Personalizado</option>
             <option value="etaAsc">Previsão</option>
             <option value="shipDesc">Saída</option>
             <option value="clientAsc">A–Z</option>
@@ -231,6 +233,21 @@
             <span class="hidden sm:inline">Imprimir</span>
           </button>
         </div>
+      </div>
+
+      <!-- Barra de Período Personalizado (visível ao selecionar "Personalizado") -->
+      <div id="customDateBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-600">Período:</span>
+        <div class="flex items-center gap-1.5">
+          <label for="dateFromInput" class="text-[11px] font-medium text-slate-500">De</label>
+          <input id="dateFromInput" type="date" class="px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label for="dateToInput" class="text-[11px] font-medium text-slate-500">Até</label>
+          <input id="dateToInput" type="date" class="px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <button id="btnDateToday" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Hoje</button>
+        <button id="btnDateClear" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Limpar</button>
       </div>
 
       <div id="bulkBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
@@ -490,6 +507,8 @@
     let selectedIds = new Set();
     let currentFilterStatus = 'Todos';
     let currentSort = 'createdDesc';
+    let customDateFrom = '';
+    let customDateTo = '';
     let currentSearch = '';
     let viewMode = 'cards';
     let historyFilterMode = 'all';
@@ -819,6 +838,8 @@
         : 'Busca: Todas';
       const sortLabels = {
         createdDesc: 'Mais recentes',
+        todayMove: 'Movimento do Dia',
+        custom: `Personalizado (${customDateFrom ? formatDateBR(customDateFrom) : '...'} até ${customDateTo ? formatDateBR(customDateTo) : '...'})`,
         etaAsc: 'Previsão mais próxima',
         shipDesc: 'Saída mais recente',
         clientAsc: 'Cliente (A–Z)'
@@ -1530,6 +1551,41 @@
 
       document.getElementById('sortSelect')?.addEventListener('change', (e) => {
         currentSort = e.target.value;
+        const customBar = document.getElementById('customDateBar');
+        if (customBar) {
+          customBar.classList.toggle('hidden', currentSort !== 'custom');
+        }
+        renderOrders();
+      });
+
+      document.getElementById('dateFromInput')?.addEventListener('change', (e) => {
+        customDateFrom = e.target.value || '';
+        renderOrders();
+      });
+
+      document.getElementById('dateToInput')?.addEventListener('change', (e) => {
+        customDateTo = e.target.value || '';
+        renderOrders();
+      });
+
+      document.getElementById('btnDateToday')?.addEventListener('click', () => {
+        const today = new Date().toISOString().slice(0, 10);
+        customDateFrom = today;
+        customDateTo = today;
+        const fromEl = document.getElementById('dateFromInput');
+        const toEl = document.getElementById('dateToInput');
+        if (fromEl) fromEl.value = today;
+        if (toEl) toEl.value = today;
+        renderOrders();
+      });
+
+      document.getElementById('btnDateClear')?.addEventListener('click', () => {
+        customDateFrom = '';
+        customDateTo = '';
+        const fromEl = document.getElementById('dateFromInput');
+        const toEl = document.getElementById('dateToInput');
+        if (fromEl) fromEl.value = '';
+        if (toEl) toEl.value = '';
         renderOrders();
       });
 
@@ -1831,19 +1887,49 @@
         try {
           const text = await extractTextFromPdfFile(file);
           parsed.push(parseOrderFromPdfText(text, file.name));
-        } catch (err) {}
+        } catch (err) {
+          console.warn('Erro ao ler PDF:', file.name, err);
+        }
       }
-      if (parsed.length) openPdfReviewModal(parsed, label);
-      else showToast('Não foi possível extrair dados dos PDFs.');
+      if (parsed.length) {
+        openPdfReviewModal(parsed, label);
+      } else {
+        showToast('Não foi possível extrair dados dos PDFs.');
+      }
+    }
+
+    function getOrderActivityDates(o) {
+      const dates = [];
+      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
+      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
+      if (Array.isArray(o.history)) {
+        o.history.forEach(h => {
+          if (h && h.date) dates.push(String(h.date).slice(0, 10));
+        });
+      }
+      return dates;
     }
 
     function getFilteredSortedOrders() {
       const q = (currentSearch || '').trim().toLowerCase();
+      const today = new Date().toISOString().slice(0, 10);
       let list = orders.filter(o => {
         if (currentFilterStatus === 'Atrasados') {
           if (!isOrderLate(o)) return false;
         } else if (currentFilterStatus !== 'Todos') {
           if (o.status !== currentFilterStatus) return false;
+        }
+        if (currentSort === 'todayMove') {
+          const dates = getOrderActivityDates(o);
+          if (!dates.includes(today)) return false;
+        } else if (currentSort === 'custom' && (customDateFrom || customDateTo)) {
+          const dates = getOrderActivityDates(o);
+          const inRange = dates.some(d => {
+            if (customDateFrom && d < customDateFrom) return false;
+            if (customDateTo && d > customDateTo) return false;
+            return true;
+          });
+          if (!inRange) return false;
         }
         if (q) {
           const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status].map(v => String(v || '').toLowerCase()).join(' ');
