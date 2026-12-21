@@ -2046,7 +2046,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
@@ -2083,18 +2083,30 @@
         ...orderObj,
         history: Array.isArray(orderObj.history) ? orderObj.history : [],
         attachments: cleanAtts,
-        attachment: cleanAtts.length ? cleanAtts[0] : null
+        attachment: null
       };
     }
 
     window.syncSingleOrderToCloud = async function (orderObj) {
       if (!auth.currentUser || !orderObj?.id) return;
+      const cleanAtts = Array.isArray(orderObj.attachments)
+        ? orderObj.attachments.filter(Boolean)
+        : [];
       try {
-        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj));
+        await updateDoc(doc(ordersCol, orderObj.id), {
+          attachments: cleanAtts,
+          attachment: null
+        });
         syncedIds.add(orderObj.id);
       } catch (err) {
-        console.error('Erro ao salvar pedido no Firestore:', err);
-        showToast('Erro ao gravar na nuvem: ' + (err.message || 'verifique o console'));
+        console.warn('updateDoc falhou, tentando setDoc completo:', err);
+        try {
+          await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj));
+          syncedIds.add(orderObj.id);
+        } catch (err2) {
+          console.error('Erro ao salvar pedido no Firestore:', err2);
+          showToast('Erro ao gravar na nuvem: ' + (err2.message || 'limite de 1 MB excedido'));
+        }
       }
     };
 
