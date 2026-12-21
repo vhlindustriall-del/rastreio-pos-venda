@@ -500,9 +500,9 @@
     let currentMsgOrderId = null;
     let pendingQuickAttachOrderId = null;
     let pendingParsedOrders = [];
-    let toastTimer = null;
-    let currentUserEmail = null;
     let pendingDeleteAction = null;
+    let toastTimer = null;
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -510,25 +510,6 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-    }
-
-    function sanitizeCarrier(rawText) {
-      const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
-      if (!cleaned) return '';
-
-      // Rejeita lixo financeiro, totais ou rodapé de pedido
-      const junkPattern = /desc\.?\s*final|desconto|\btotal\b|subtotal|\bvalor\b|\bfrete\s*:|r\$|\bicms?\b|\bipi\b|\bbase\b|\bpeso\b|l[ií]quido|\bbruto\b/i;
-      if (junkPattern.test(cleaned)) return '';
-
-      // Rejeita textos compostos majoritariamente por números/valores monetários
-      const digitsAndMoney = (cleaned.match(/[\d.,]/g) || []).length;
-      if (digitsAndMoney / cleaned.length > 0.35) return '';
-
-      // Aceita apenas transportadoras conhecidas ou instruções válidas de envio/retirada
-      const validPattern = /\b(transp\.?|transportadora|expresso|rodonaves|braspress|rio\s*novo|jamef|tnt|correios|sedex|pac|retira(da|r)?|cliente\s*retira|vai\s*mandar\s*retirar|o\s*cliente\s*vai\s*retirar|retira\s*na\s*loja|pr[oó]prio|motoboy|coleta)\b/i;
-      if (!validPattern.test(cleaned)) return '';
-
-      return cleaned;
     }
 
     function showToast(msg) {
@@ -569,13 +550,100 @@
     }
 
     function getStatusBadgeClasses(status, late) {
-      if (late) return 'bg-red-100 text-red-800 border-red-300';
+      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
       switch (status) {
-        case 'Em separação': return 'bg-amber-100 text-amber-900 border-amber-300';
-        case 'Despachado': return 'bg-blue-100 text-blue-900 border-blue-300';
-        case 'Entregue': return 'bg-emerald-100 text-emerald-900 border-emerald-300';
-        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-900 border-purple-300';
-        default: return 'bg-slate-100 text-slate-800 border-slate-300';
+        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function sanitizeCarrier(str) {
+      return String(str ?? '')
+        .replace(/R\$\s*[\d.,]+/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    async function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file || !(file.type || '').startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+              const baseName = file.name.replace(/\.[^.]+$/, '') || 'imagem';
+              resolve({
+                name: baseName + '.jpg',
+                type: 'image/jpeg',
+                dataUrl: compressedDataUrl
+              });
+            } catch (err) {
+              resolve({ name: file.name, type: file.type, dataUrl: e.target.result });
+            }
+          };
+          img.onerror = () => resolve({ name: file.name, type: file.type, dataUrl: e.target.result });
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processAttachmentFilesForOrder(id, filesList) {
+      const o = orders.find(x => x.id === id);
+      const files = Array.from(filesList || []).filter(file =>
+        (file.type || '').startsWith('image/') ||
+        (file.type || '') === 'application/pdf' ||
+        file.name.toLowerCase().endsWith('.pdf')
+      );
+      if (!o || !files.length) {
+        if (filesList && filesList.length) showToast('Selecione apenas imagens ou arquivos PDF.');
+        return;
+      }
+      const readFiles = await Promise.all(files.map(file => {
+        if ((file.type || '') === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          if (file.size > 2 * 1024 * 1024) {
+            showToast(`PDF "${file.name}" excede 2 MB.`);
+            return Promise.resolve(null);
+          }
+          return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          });
+        }
+        return compressImageFile(file, 1280, 0.72);
+      }));
+      const valid = readFiles.filter(Boolean);
+      if (valid.length) {
+        setOrderAttachments(o, [...getOrderAttachments(o), ...valid]);
+        saveOrders();
+        if (currentAttachmentOrderId === id) renderAttachmentModalContent(id);
+        renderOrders();
+        showToast(`${valid.length} anexo(s) compactado(s) e adicionado(s)!`);
       }
     }
 
@@ -866,6 +934,19 @@
       if (!o || !container) return;
       const atts = getOrderAttachments(o);
 
+      function getAttachmentSizeLabel(att) {
+        let bytes = Number(att && att.size) || 0;
+        if (!bytes && att && att.dataUrl) {
+          const commaIdx = String(att.dataUrl).indexOf(',');
+          const b64 = commaIdx >= 0 ? att.dataUrl.slice(commaIdx + 1) : String(att.dataUrl);
+          const padding = (b64.endsWith('==') ? 2 : (b64.endsWith('=') ? 1 : 0));
+          bytes = Math.max(0, Math.round((b64.length * 3) / 4) - padding);
+        }
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
       const dropZoneHtml = `
         <div id="attachmentDropZone"
           ondragover="handleAttachmentDragOver(event)"
@@ -897,6 +978,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             ${atts.map((att, idx) => {
               const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+              const sizeLabel = getAttachmentSizeLabel(att);
               return `
                 <div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2 bg-slate-50">
                   <div class="h-28 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
@@ -904,7 +986,10 @@
                       ? `<span class="text-xs font-bold text-rose-600 px-2 py-1 rounded bg-rose-50">PDF</span>`
                       : `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />`}
                   </div>
-                  <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
+                    <p class="text-[10px] font-medium text-slate-500 mt-0.5">${sizeLabel}</p>
+                  </div>
                   <div class="flex items-center gap-1.5">
                     <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
                     <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Baixar</button>
@@ -922,11 +1007,15 @@
         <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
           ${atts.map((att, idx) => {
             const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+            const sizeLabel = getAttachmentSizeLabel(att);
             return `
               <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="px-2 py-1 rounded-md text-[10px] font-bold ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isPdf ? 'PDF' : 'IMG'}</span>
-                  <span class="text-xs font-semibold text-slate-800 truncate max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-semibold text-slate-800 truncate max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
+                    <span class="block text-[10px] font-medium text-slate-500">${sizeLabel}</span>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
@@ -1480,17 +1569,21 @@
         e.preventDefault();
         const id = document.getElementById('orderId').value;
         const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
-        const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
-          if (file.size > 2 * 1024 * 1024) {
-            showToast(`Arquivo "${file.name}" excede 2 MB e foi ignorado.`);
-            resolve(null);
-            return;
+        const readFiles = await Promise.all(files.map(file => {
+          if ((file.type || '') === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            if (file.size > 2 * 1024 * 1024) {
+              showToast(`PDF "${file.name}" excede 2 MB e foi ignorado.`);
+              return Promise.resolve(null);
+            }
+            return new Promise(resolve => {
+              const reader = new FileReader();
+              reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+              reader.onerror = () => resolve(null);
+              reader.readAsDataURL(file);
+            });
           }
-          const reader = new FileReader();
-          reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        })));
+          return compressImageFile(file, 1280, 0.72);
+        }));
         const validNewAtts = readFiles.filter(Boolean);
 
         const data = {
