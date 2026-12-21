@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Rastreio" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%25232563eb'%2F%253E%253Cg%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%253E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%253E%253C%2Fg%253E%253C%2Fsvg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Rastreio%20P%C3%B3s-Venda%22%2C%22short_name%22%3A%22Rastreio%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'100'%2520fill%3D'%232563eb'%2F%3E%253Cg%2520fill%3D'none'%2520stroke%3D'%23ffffff'%2520stroke-width%3D'24'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2520transform%3D'translate(80%2C96)%2520scale(14.6)'%253E%253Cpath%2520d%3D'M9%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200zM19%252017a2%25202%25200%252011-4%25200%25202%25202%25200%2520014%25200z'%2F%3E%253Cpath%2520d%3D'M13%252016V6a1%25201%25200%252000-1-1H4a1%25201%25200%252000-1%25201v10a1%25201%25200%2520001%25201h1m8-1a1%25201%25200%252001-1%25201H9m4-1V8a1%25201%25200%2520011-1h2.586a1%25201%25200%252001.707.293l3.414%25203.414a1%25201%25200%252001.293.707V16a1%25201%25200%252001-1%25201h-1'%2F%3E%3C/g%3E%3C/svg%3E'%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,7 +87,6 @@
   <!-- Cabeçalho -->
   <header class="bg-white border-b border-slate-300 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-      <!-- Marca -->
       <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -110,9 +109,7 @@
         </div>
       </div>
 
-      <!-- Ações do Topo: Menu Sanduíche + Novo Pedido -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Menu Sanduíche de Ações -->
         <div class="relative" id="topMenuWrapper">
           <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-xs transition">
             <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -166,7 +163,6 @@
           </div>
         </div>
 
-        <!-- Botão Novo Pedido -->
         <button id="btnNewOrder" type="button" class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -180,13 +176,10 @@
 
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-2.5 sm:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4">
-    <!-- Cards de Resumo (KPIs) -->
     <section id="kpiGrid" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></section>
 
-    <!-- Barra de Filtros, Busca, Ordenação e Ações em Lote -->
     <section class="bg-white rounded-2xl border border-slate-300 p-2.5 sm:p-4 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
-        <!-- Busca -->
         <div class="relative flex-1 min-w-0">
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
@@ -194,7 +187,6 @@
           <input id="searchInput" type="search" placeholder="Buscar cliente, pedido, NF-e..." class="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
         </div>
 
-        <!-- Filtros e Visualização -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
           <div class="relative shrink-0" id="statusMenuWrapper">
             <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 transition whitespace-nowrap">
@@ -208,6 +200,8 @@
 
           <select id="sortSelect" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-300 focus:border-blue-500 focus:outline-none shrink-0">
             <option value="createdDesc">Mais recentes</option>
+            <option value="todayMove">Movimento do dia</option>
+            <option value="customRange">Personalizado</option>
             <option value="etaAsc">Previsão</option>
             <option value="shipDesc">Saída</option>
             <option value="clientAsc">A–Z</option>
@@ -225,6 +219,21 @@
             <span class="hidden sm:inline">Imprimir</span>
           </button>
         </div>
+      </div>
+
+      <!-- Barra de Período Personalizado -->
+      <div id="customDateBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-700">Período:</span>
+        <label class="flex items-center gap-1 text-slate-600">
+          <span>De</span>
+          <input id="dateFromInput" type="date" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 focus:border-blue-500 focus:outline-none" />
+        </label>
+        <label class="flex items-center gap-1 text-slate-600">
+          <span>Até</span>
+          <input id="dateToInput" type="date" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 focus:border-blue-500 focus:outline-none" />
+        </label>
+        <button type="button" onclick="setTodayFilter()" class="px-2.5 py-1 rounded-lg font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Hoje</button>
+        <button type="button" onclick="clearCustomDateFilter()" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Limpar</button>
       </div>
 
       <div id="bulkBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
@@ -513,6 +522,8 @@
     let selectedIds = new Set();
     let currentFilterStatus = 'Todos';
     let currentSort = 'createdDesc';
+    let customDateFrom = '';
+    let customDateTo = '';
     let currentSearch = '';
     let viewMode = 'cards';
     let historyFilterMode = 'all';
@@ -539,6 +550,64 @@
     function setFieldValue(id, value) {
       const el = document.getElementById(id);
       if (el) el.value = value ?? '';
+    }
+
+    function getLocalDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOrderMovementDates(o) {
+      const dates = new Set();
+      if (o.shipDate) dates.add(String(o.shipDate).slice(0, 10));
+      if (o.createdAt) {
+        const d = new Date(o.createdAt);
+        if (!isNaN(d.getTime())) dates.add(getLocalDateISO(d));
+      }
+      if (Array.isArray(o.history)) {
+        o.history.forEach(h => {
+          if (!h?.date) return;
+          const d = new Date(h.date);
+          if (!isNaN(d.getTime())) dates.add(getLocalDateISO(d));
+          else dates.add(String(h.date).slice(0, 10));
+        });
+      }
+      return Array.from(dates);
+    }
+
+    function matchesDateRange(o, fromStr, toStr) {
+      const dates = getOrderMovementDates(o);
+      return dates.some(d => {
+        if (fromStr && d < fromStr) return false;
+        if (toStr && d > toStr) return false;
+        return true;
+      });
+    }
+
+    function toggleCustomDateBar() {
+      const bar = document.getElementById('customDateBar');
+      if (!bar) return;
+      if (currentSort === 'customRange') bar.classList.remove('hidden');
+      else bar.classList.add('hidden');
+    }
+
+    function setTodayFilter() {
+      const today = getLocalDateISO();
+      customDateFrom = today;
+      customDateTo = today;
+      setFieldValue('dateFromInput', today);
+      setFieldValue('dateToInput', today);
+      renderOrders();
+    }
+
+    function clearCustomDateFilter() {
+      customDateFrom = '';
+      customDateTo = '';
+      setFieldValue('dateFromInput', '');
+      setFieldValue('dateToInput', '');
+      renderOrders();
     }
 
     function sanitizeCarrier(rawText) {
@@ -649,9 +718,13 @@
 
     function setOrderAttachments(o, list) {
       if (!o) return;
-      const clean = Array.isArray(list) ? list : [];
+      const clean = Array.isArray(list) ? list.filter(Boolean) : [];
       o.attachments = clean;
-      o.attachment = clean.length ? clean[0] : null;
+      if (clean.length) {
+        o.attachment = clean[0];
+      } else {
+        delete o.attachment;
+      }
     }
 
     function loadOrders() {
@@ -752,11 +825,11 @@
       document.getElementById('confirmDeleteModal')?.classList.add('hidden');
     }
 
-    function executeConfirmedDelete() {
+    async function executeConfirmedDelete() {
       const action = pendingDeleteAction;
       closeConfirmDeleteModal();
       if (typeof action === 'function') {
-        action();
+        await action();
       }
     }
 
@@ -771,6 +844,8 @@
         : 'Busca: Todas';
       const sortLabels = {
         createdDesc: 'Mais recentes',
+        todayMove: 'Movimento do dia',
+        customRange: `Personalizado (${customDateFrom || 'início'} até ${customDateTo || 'fim'})`,
         etaAsc: 'Previsão mais próxima',
         shipDesc: 'Saída mais recente',
         clientAsc: 'Cliente (A–Z)'
@@ -808,7 +883,7 @@
               <p style="font-size:10px; color:#475569; margin:3px 0 0 0;">
                 Status: <strong>${escapeHtml(currentFilterStatus)}</strong> &nbsp;|&nbsp;
                 ${searchSummary} &nbsp;|&nbsp;
-                Ordem: <strong>${escapeHtml(sortLabel)}</strong> &nbsp;|&nbsp;
+                Filtro/Ordem: <strong>${escapeHtml(sortLabel)}</strong> &nbsp;|&nbsp;
                 Total: <strong>${list.length} registro(s)</strong>
               </p>
             </div>
@@ -996,18 +1071,23 @@
     function deleteAttachmentFile(orderId, index) {
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
-      const list = [...getOrderAttachments(o)];
-      const att = list[index];
-      const attName = att && att.name ? att.name : 'este anexo';
+      const currentList = getOrderAttachments(o);
+      const att = currentList[index];
+      if (!att) return;
+      const attName = att.name || 'este anexo';
       openConfirmDeleteModal(
         'Excluir Anexo?',
         `Tem certeza que deseja excluir o anexo <strong>${escapeHtml(attName)}</strong> do pedido <strong>#${escapeHtml(o.orderNumber)}</strong>? Esta ação não poderá ser desfeita.`,
-        () => {
-          const updatedList = [...getOrderAttachments(o)];
-          updatedList.splice(index, 1);
-          setOrderAttachments(o, updatedList);
+        async () => {
+          const targetOrder = orders.find(x => x.id === orderId);
+          if (!targetOrder) return;
+          const updatedList = getOrderAttachments(targetOrder).filter((_, i) => i !== index);
+          setOrderAttachments(targetOrder, updatedList);
           saveOrders();
-          renderAttachmentModalContent(orderId);
+          if (typeof window.syncSingleOrderToCloud === 'function') {
+            await window.syncSingleOrderToCloud(targetOrder);
+          }
+          if (currentAttachmentOrderId === orderId) renderAttachmentModalContent(orderId);
           renderOrders();
           showToast('Anexo removido.');
         }
@@ -1040,6 +1120,9 @@
       if (valid.length) {
         setOrderAttachments(o, [...getOrderAttachments(o), ...valid]);
         saveOrders();
+        if (typeof window.syncSingleOrderToCloud === 'function') {
+          await window.syncSingleOrderToCloud(o);
+        }
         if (currentAttachmentOrderId === id) renderAttachmentModalContent(id);
         renderOrders();
         showToast(`${valid.length} anexo(s) adicionado(s)!`);
@@ -1453,6 +1536,17 @@
 
       document.getElementById('sortSelect')?.addEventListener('change', (e) => {
         currentSort = e.target.value;
+        toggleCustomDateBar();
+        renderOrders();
+      });
+
+      document.getElementById('dateFromInput')?.addEventListener('change', (e) => {
+        customDateFrom = e.target.value || '';
+        renderOrders();
+      });
+
+      document.getElementById('dateToInput')?.addEventListener('change', (e) => {
+        customDateTo = e.target.value || '';
         renderOrders();
       });
 
@@ -1533,10 +1627,10 @@
             id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             ...data,
             attachments: validNewAtts,
-            attachment: validNewAtts[0] || null,
             history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.', auto: true }],
             createdAt: new Date().toISOString()
           };
+          setOrderAttachments(newOrder, validNewAtts);
           orders.unshift(newOrder);
           showToast('Pedido cadastrado!');
         }
@@ -1685,7 +1779,7 @@
         if (pickupMatch) carrier = sanitizeCarrier(pickupMatch[1]);
       }
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateISO();
       return {
         id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         client,
@@ -1699,7 +1793,6 @@
         tracking: '',
         notes: carrier ? `Transportadora / Envio: ${carrier}` : `Importado de ${fileName}`,
         attachments: [],
-        attachment: null,
         history: [{ date: new Date().toISOString(), status: 'Em separação', note: `Importado automaticamente de "${fileName}".`, auto: true }],
         createdAt: new Date().toISOString()
       };
@@ -1766,6 +1859,12 @@
         if (q) {
           const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status].map(v => String(v || '').toLowerCase()).join(' ');
           if (!hay.includes(q)) return false;
+        }
+        if (currentSort === 'todayMove') {
+          const today = getLocalDateISO();
+          if (!matchesDateRange(o, today, today)) return false;
+        } else if (currentSort === 'customRange' && (customDateFrom || customDateTo)) {
+          if (!matchesDateRange(o, customDateFrom, customDateTo)) return false;
         }
         return true;
       });
@@ -2039,6 +2138,7 @@
     function initApp() {
       loadOrders();
       bindEvents();
+      toggleCustomDateBar();
       renderAll();
     }
 
@@ -2053,7 +2153,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, deleteField, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
@@ -2082,17 +2182,33 @@
       el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span><span>${text}</span>`;
     }
 
+    function buildFirestorePayload(orderObj) {
+      const cleanAtts = getOrderAttachments(orderObj);
+      return {
+        ...orderObj,
+        history: Array.isArray(orderObj.history) ? orderObj.history : [],
+        attachments: cleanAtts,
+        attachment: cleanAtts.length ? cleanAtts[0] : deleteField()
+      };
+    }
+
+    window.syncSingleOrderToCloud = async function (orderObj) {
+      if (!auth.currentUser || !orderObj?.id || isApplyingRemote) return;
+      try {
+        await setDoc(doc(ordersCol, orderObj.id), buildFirestorePayload(orderObj));
+        syncedIds.add(orderObj.id);
+      } catch (err) {
+        console.warn('Falha ao sincronizar pedido na nuvem:', err);
+        showToast('Aviso: falha ao sincronizar exclusão na nuvem.');
+      }
+    };
+
     async function syncOrdersToCloud() {
       if (!auth.currentUser || isApplyingRemote) return;
       try {
         const currentIds = new Set(orders.map(o => o.id));
         for (const o of orders) {
-          const payload = {
-            ...o,
-            history: Array.isArray(o.history) ? o.history : [],
-            attachments: getOrderAttachments(o)
-          };
-          await setDoc(doc(ordersCol, o.id), payload);
+          await setDoc(doc(ordersCol, o.id), buildFirestorePayload(o));
           syncedIds.add(o.id);
         }
         for (const oldId of Array.from(syncedIds)) {
@@ -2112,7 +2228,6 @@
       syncOrdersToCloud();
     };
 
-    // Login por E-mail e Senha (verificado nos servidores do Google)
     document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = (document.getElementById('loginEmail')?.value || '').trim();
@@ -2135,13 +2250,11 @@
       }
     });
 
-    // Logout real
     document.getElementById('btnLogout')?.addEventListener('click', async () => {
       document.getElementById('topMenuDropdown')?.classList.add('hidden');
       await signOut(auth);
     });
 
-    // Observa estado de autenticação
     onAuthStateChanged(auth, (user) => {
       const loginScreen = document.getElementById('loginScreen');
       const badge = document.getElementById('currentUserBadge');
@@ -2158,12 +2271,16 @@
           syncedIds.clear();
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
-            remoteList.push({
+            const item = {
               ...data,
               id: docSnap.id,
               history: Array.isArray(data.history) ? data.history : [],
-              attachments: getOrderAttachments(data)
-            });
+              attachments: Array.isArray(data.attachments)
+                ? data.attachments
+                : (data.attachment && data.attachment.dataUrl ? [data.attachment] : [])
+            };
+            delete item.attachment;
+            remoteList.push(item);
             syncedIds.add(docSnap.id);
           });
           if (remoteList.length === 0 && orders.length > 0) {
@@ -2173,6 +2290,11 @@
             orders = remoteList;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch (e) {}
             renderAll();
+            if (currentAttachmentOrderId) {
+              const stillExists = orders.some(o => o.id === currentAttachmentOrderId);
+              if (stillExists) renderAttachmentModalContent(currentAttachmentOrderId);
+              else closeAttachmentModal();
+            }
             isApplyingRemote = false;
           }
         }, () => {
