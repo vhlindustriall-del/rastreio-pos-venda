@@ -8,7 +8,7 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
 - **Filtros e visualização avançada:**
   - Contador no topo da barra de filtros (**Exibindo X de Y pedido(s)**) atualizado em tempo real.
   - Filtros por período: **Movimento do Dia** (saída, criação ou histórico na data atual) e **Personalizado** (intervalo **De / Até** com atalhos **Hoje** e **Limpar**).
-  - Alterne entre **Cards** (com borda lateral colorida por status) e **Lista (tabela)** de alto contraste.
+  - Alterne entre **Cards** (com borda lateral colorida por status) e **Lista (tabela)** de alto contraste e layout compacto — com botões de **Ações** empilhados em duas linhas para caber na tela sem rolagem horizontal.
   - **Relatório de impressão (`@media print`)** baseado nos filtros, período e ordenação ativos.
 - **Autenticação Segura na Nuvem:** Login real por **E-mail e Senha** verificado diretamente pelo **Firebase Authentication** — nenhuma senha fica armazenada no código-fonte.
 - **Sincronização em Tempo Real (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
