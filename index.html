@@ -25,6 +25,325 @@
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
 
   <!-- =========================================================
+       MODAL: TELA DE LOGIN (SEM MODO DEMO / SEM LOGIN ANÔNIMO)
+       ========================================================= -->
+  <div id="authModal" class="fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-6 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900">Rastreio Pós-Venda</h1>
+          <p class="text-xs text-slate-500">VHL Perfuração — Acesso ao sistema</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="seu@email.com.br" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+          <input id="authPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div id="authErrorMsg" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <div id="authSuccessMsg" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">Entrar</button>
+        <button id="btnForgotPassword" type="button" class="w-full text-center text-xs font-semibold text-blue-600 hover:text-blue-800 py-1">Esqueci minha senha / Recuperar acesso</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CABEÇALHO PRINCIPAL
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Rastreio Pós-Venda</h1>
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="text-[11px] text-slate-500 hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>Conectando...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Menu dropdown -->
+        <div class="relative">
+          <button id="btnTopMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Menu</span>
+          </button>
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-40">
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Usuário conectado</p>
+              <p id="menuUserName" class="text-xs font-bold text-slate-800 truncate mt-0.5">—</p>
+              <p id="menuUserEmail" class="text-[11px] text-slate-500 truncate">Não conectado</p>
+              <span id="menuUserRole" class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Operador</span>
+            </div>
+            <div class="py-1 border-b border-slate-100">
+              <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Configurações</p>
+              <button type="button" onclick="closeTopMenu(); openTemplatesModal();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Modelos de Mensagens</button>
+              <button type="button" onclick="closeTopMenu(); openUsersModal();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Gerenciar Usuários</button>
+            </div>
+            <div class="py-1 border-b border-slate-100">
+              <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Dados e Backup</p>
+              <button type="button" onclick="closeTopMenu(); exportCsv();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Exportar CSV</button>
+              <button type="button" onclick="closeTopMenu(); exportBackupJson();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Baixar Backup JSON</button>
+              <button type="button" onclick="closeTopMenu(); document.getElementById('backupFileInput').click();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Restaurar Backup JSON</button>
+            </div>
+            <div class="pt-1">
+              <button id="btnSignOut" type="button" class="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50">Sair da conta</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="openNewOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+          <span>+ Novo Pedido</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL
+       ========================================================= -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <!-- Cards de KPIs -->
+    <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
+
+    <!-- Barra de busca e filtros -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+      <div class="flex flex-col lg:flex-row gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, transportadora ou histórico..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filtro Status -->
+          <div class="relative">
+            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+              <span id="statusMenuLabel">Status: Todos</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="statusMenuDropdown" class="hidden absolute right-0 mt-1 w-52 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-30"></div>
+          </div>
+
+          <!-- Filtro de Mensagens pesquisável -->
+          <div class="relative">
+            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 max-w-[200px]">
+              <span id="msgFilterLabel" class="truncate">Mensagem: Todas</span>
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="msgFilterDropdown" class="hidden absolute right-0 mt-1 w-64 bg-white rounded-xl shadow-lg border border-slate-200 p-2 z-30 space-y-1.5">
+              <input id="msgFilterSearchInput" type="search" placeholder="Filtrar mensagem..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+              <div id="msgFilterOptionsList" class="max-h-56 overflow-y-auto space-y-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Ordenação / Período -->
+          <select id="sortSelect" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none">
+            <option value="createdDesc">Mais recentes</option>
+            <option value="createdAsc">Mais antigos</option>
+            <option value="todayMove">Movimento do dia</option>
+            <option value="custom">Período personalizado</option>
+          </select>
+
+          <!-- Botão Limpar Filtros -->
+          <button id="btnClearAllFilters" type="button" onclick="clearAllFilters()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Limpar filtros</button>
+
+          <!-- Alternar Cards / Lista -->
+          <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
+            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de período personalizado -->
+      <div id="customDateBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500">Período:</span>
+        <input id="customDateFrom" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
+        <span class="text-slate-400">até</span>
+        <input id="customDateTo" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
+        <button id="btnCustomDateToday" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">Hoje</button>
+        <button id="btnCustomDateClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200">Limpar datas</button>
+      </div>
+    </section>
+
+    <!-- Lista de Pedidos -->
+    <section id="ordersContainer"></section>
+  </main>
+
+  <!-- =========================================================
+       MODAL: NOVO / EDITAR PEDIDO
+       ========================================================= -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
+        <button type="button" onclick="closeOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="orderForm" class="p-5 overflow-y-auto flex-1 space-y-3">
+        <input id="orderId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
+            <input id="orderClient" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº do Pedido *</label>
+            <input id="orderNumber" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
+            <input id="orderNfe" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="orderPhone" type="text" placeholder="(62) 99999-9999" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="orderStatus" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
+            <input id="orderCarrier" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
+            <input id="orderTracking" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
+            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
+            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
+            <textarea id="orderNotes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar arquivos (imagens ou PDF)</label>
+            <input id="orderAttachmentInput" type="file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            <p id="orderAttachmentInfo" class="text-[11px] text-slate-500 mt-1"></p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Salvar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: HISTÓRICO E WHATSAPP
+       ========================================================= -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Histórico e WhatsApp</h2>
+          <p id="historyModalSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="historyForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="historyNewStatus" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+          <select id="historyTemplateSelect" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></select>
+        </div>
+        <textarea id="historyNewNote" rows="2" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onclick="copyHistoryMessage()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">Copiar</button>
+          <button type="button" onclick="openHistoryWhatsApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Enviar WhatsApp</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Registrar Etapa</button>
+        </div>
+      </form>
+      <div id="historyTimeline" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ANEXOS DO PEDIDO
+       ========================================================= -->
+  <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
+          <p id="attachmentModalSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+        <p class="text-[11px] text-slate-500">Imagens compactadas automaticamente (máx. 1280px, JPEG 0.72)</p>
+        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shrink-0">+ Adicionar Anexo</button>
+      </div>
+      <div id="attachmentModalContent" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PRÉ-VISUALIZAÇÃO DE ANEXO
+       ========================================================= -->
+  <div id="attachmentPreviewModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[88vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100 shrink-0">
+        <div class="min-w-0">
+          <h3 id="previewFileName" class="text-sm font-bold text-slate-900 truncate">Anexo</h3>
+          <p id="previewFileMeta" class="text-[11px] text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewDownloadBtn" href="#" download class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Baixar</a>
+          <button type="button" onclick="closeAttachmentPreview()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="previewContentArea" class="flex-1 bg-slate-100 p-4 flex items-center justify-center overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        MODAL: GERENCIADOR DE MODELOS DE MENSAGENS
        ========================================================= -->
   <div id="templatesModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
