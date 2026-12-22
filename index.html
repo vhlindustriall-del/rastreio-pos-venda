@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rastreio Pós-Venda — Saída e Chegada</title>
+  <title>Rastreio Pós-Venda — VHL Perfuração</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,12) scale(1.8)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- PDF.js para leitura de PDFs de Pedido e NF-e -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- SheetJS para Exportar Excel (.xlsx) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -24,14 +20,60 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
 
-  <!-- Inputs ocultos para importações -->
-  <input id="pdfFileInput" type="file" accept="application/pdf" multiple class="hidden" />
-  <input id="pdfFolderInput" type="file" webkitdirectory directory multiple accept="application/pdf" class="hidden" />
+  <!-- Input oculto para restaurar backup JSON -->
   <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
 
-  <!-- Cabeçalho -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <!-- =========================================================
+       MODAL DE LOGIN (E-MAIL E SENHA — SEM LOGIN ANÔNIMO)
+       ========================================================= -->
+  <div id="authModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 px-6 py-5 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-white leading-tight">Rastreio Pós-Venda</h2>
+          <p class="text-[11px] text-slate-300">VHL Perfuração • Goiânia - GO</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+          <input id="authEmail" type="email" required placeholder="seu@vhlperfuracao.com.br" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+        </div>
+
+        <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <p id="authSuccessMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></p>
+
+        <button id="btnAuthSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Entrar no Sistema</button>
+
+        <div class="flex items-center justify-between pt-1">
+          <button id="btnForgotPassword" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline transition">Esqueci minha senha / Recuperar acesso</button>
+        </div>
+
+        <!-- Credenciais discretas para teste no modo local/demo -->
+        <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
+          <span>Modo local/demo: <strong class="text-slate-700">admin@vhlperfuracao.com.br</strong> / <strong class="text-slate-700">123456</strong></span>
+          <button type="button" onclick="fillDemoLogin()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 transition">Preencher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CABEÇALHO PRINCIPAL
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -44,70 +86,65 @@
           <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
           <div class="flex items-center gap-2">
             <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
-            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span>Iniciando...</span>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>Modo local</span>
             </span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Menu Suspenso -->
         <div class="relative" id="topMenuWrapper">
-          <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-xs transition">
+          <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition">
             <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
             <span>Menu</span>
           </button>
 
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
-            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Importar</p>
-            <button id="btnImportPdf" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-              <span>Importar PDF</span>
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
+            <!-- Seção Usuário Conectado -->
+            <div class="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/70 rounded-t-xl">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Usuário Conectado</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <p id="menuUserName" class="text-xs font-bold text-slate-900 truncate">—</p>
+                <span id="menuUserRole" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 shrink-0">Admin</span>
+              </div>
+              <p id="menuUserEmail" class="text-[11px] text-slate-500 truncate">Não conectado</p>
+              <button id="btnSignOut" type="button" class="mt-2 w-full px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition text-center">Sair da conta</button>
+            </div>
+
+            <!-- Configurações -->
+            <p class="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Configurações</p>
+            <button type="button" onclick="openTemplatesModal(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              <span>Modelos de Mensagens (18)</span>
             </button>
-            <button id="btnImportFolder" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
-              <span>Pasta pedidos</span>
+            <button type="button" onclick="openUsersModal(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <span>Gerenciar Usuários</span>
             </button>
 
             <div class="my-1.5 border-t border-slate-100"></div>
-            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Exportar</p>
-            <button id="btnExportExcel" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition">
+            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Exportação e Backup</p>
+            <button type="button" onclick="exportCsv(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M5 20h14a2 2 0 002-2V8l-6-6H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              <span>Exportar Excel (.xlsx)</span>
+              <span>Exportar CSV / Excel</span>
             </button>
-            <button id="btnExportCsv" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-teal-700 hover:bg-teal-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
-              <span>Exportar CSV</span>
-            </button>
-
-            <div class="my-1.5 border-t border-slate-100"></div>
-            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Backup (JSON)</p>
-            <button id="btnExportBackup" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+            <button type="button" onclick="exportBackupJson(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-              <span>Exportar Backup</span>
+              <span>Backup JSON</span>
             </button>
-            <button id="btnImportBackup" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+            <button type="button" onclick="document.getElementById('backupFileInput').click(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
-              <span>Importar Backup</span>
-            </button>
-            <button id="btnLinkLocalFile" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-              <span id="btnLinkLocalFileLabel">Vincular Arquivo Local</span>
-            </button>
-
-            <div class="my-1.5 border-t border-slate-100"></div>
-            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Configurações</p>
-            <button id="btnManageTemplates" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-              <span>Modelos de Mensagens</span>
+              <span>Restaurar Backup JSON</span>
             </button>
           </div>
         </div>
 
-        <button id="btnNewOrder" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+        <button id="btnNewOrder" type="button" onclick="openNewOrderModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
@@ -117,60 +154,71 @@
     </div>
   </header>
 
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL
+       ========================================================= -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <!-- 6 Cards de KPIs -->
     <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
+    <!-- Barra de Busca e Filtros Avançados -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="relative flex-1 min-w-0">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
           </svg>
-          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone ou transportadora..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, rastreio, histórico..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Filtro Status -->
           <div class="relative" id="statusMenuWrapper">
             <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
               <span id="statusMenuLabel">Status: Todos</span>
-              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-              </svg>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div id="statusMenuDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
+            <div id="statusMenuDropdown" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
           </div>
 
+          <!-- Ordenação / Período -->
           <select id="sortSelect" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
             <option value="createdDesc">Mais recentes</option>
-            <option value="etaAsc">Previsão</option>
-            <option value="shipDesc">Saída</option>
-            <option value="clientAsc">A–Z</option>
+            <option value="createdAsc">Mais antigos</option>
             <option value="todayMove">Movimento do Dia</option>
             <option value="custom">Personalizado</option>
           </select>
 
-          <!-- Filtro de Mensagens (Dropdown com busca) -->
+          <!-- Filtro de Mensagens Pesquisável (Custom Dropdown) -->
           <div class="relative" id="msgFilterWrapper">
-            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition max-w-[200px]">
+            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition max-w-[210px]">
               <span id="msgFilterLabel" class="truncate">Mensagem: Todas</span>
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-              </svg>
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div id="msgFilterDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-40">
-              <input id="msgFilterSearchInput" type="search" placeholder="Buscar mensagem..." class="w-full px-2.5 py-1.5 mb-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+              <div class="relative mb-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                <input id="msgFilterSearchInput" type="search" placeholder="Buscar mensagem por título, texto ou status..." class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+              </div>
               <div id="msgFilterOptionsList" class="max-h-60 overflow-y-auto space-y-0.5"></div>
             </div>
           </div>
 
+          <!-- Alternador Cards / Lista -->
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
             <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
           </div>
+
+          <!-- Botão Limpar Filtros -->
+          <button id="btnClearAllFilters" type="button" onclick="clearAllFilters()" class="hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span>Limpar filtros</span>
+          </button>
         </div>
       </div>
 
-      <!-- Barra de datas (Período Personalizado) -->
+      <!-- Barra de Período Personalizado -->
       <div id="customDateBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
         <span class="font-semibold text-slate-600">Período:</span>
         <label class="inline-flex items-center gap-1 text-slate-600">De:
@@ -182,33 +230,18 @@
         <button id="btnCustomDateToday" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100 transition">Hoje</button>
         <button id="btnCustomDateClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition">Limpar</button>
       </div>
-
-      <div id="bulkBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <input id="selectAllCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-          <span id="bulkCountLabel" class="text-xs font-semibold text-slate-700">0 selecionado(s)</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <select id="bulkStatusSelect" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
-            <option value="">Mudar status em lote...</option>
-            <option value="Em separação">Em separação</option>
-            <option value="Despachado">Despachado</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Pós-venda concluído">Pós-venda concluído</option>
-          </select>
-          <button id="btnBulkApply" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Aplicar</button>
-          <button id="btnBulkDelete" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Excluir</button>
-        </div>
-      </div>
     </section>
 
+    <!-- Container de Pedidos -->
     <section id="ordersContainer"></section>
   </main>
 
-  <!-- Modal: Novo / Editar Pedido -->
+  <!-- =========================================================
+       MODAL: NOVO / EDITAR PEDIDO
+       ========================================================= -->
   <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
         <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
         <button type="button" onclick="closeOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -223,16 +256,15 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nº Pedido *</label>
-            <input id="orderNumber" type="text" required placeholder="Ex: 6513" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderNumber" type="text" required placeholder="Ex: 7041" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
-            <input id="orderNfe" type="text" placeholder="Ex: 4508" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderNfe" type="text" placeholder="Ex: 5120" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="orderPhone" type="text" placeholder="(66) 99935-1545" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-            <p class="text-[11px] text-slate-400 mt-0.5">Se houver mais de um, separe com <code> / </code> (o 1º é usado no WhatsApp).</p>
+            <input id="orderPhone" type="text" placeholder="(62) 99999-0000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
@@ -244,6 +276,14 @@
             </select>
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
+            <input id="orderCarrier" type="text" placeholder="Ex: Expresso Goiânia" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
+            <input id="orderTracking" type="text" placeholder="Opcional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
             <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
@@ -251,20 +291,12 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
             <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
-            <input id="orderCarrier" type="text" placeholder="Ex: RIO NOVO" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
-            <input id="orderTracking" type="text" placeholder="Opcional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
-            <textarea id="orderNotes" rows="2" placeholder="Anotações internas sobre o pedido..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+            <textarea id="orderNotes" rows="2" placeholder="Ex: Martelo DTH M60, Bits PDC..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar Canhoto / Comprovante (Imagem ou PDF — máx. 2 MB cada)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar Comprovante / Canhoto (Imagens são compactadas automaticamente)</label>
             <input id="orderAttachmentInput" type="file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
             <div id="orderAttachmentInfo" class="text-[11px] text-slate-500 mt-1"></div>
           </div>
@@ -277,12 +309,14 @@
     </div>
   </div>
 
-  <!-- Modal: Histórico de Etapas -->
+  <!-- =========================================================
+       MODAL: HISTÓRICO DE ETAPAS E WHATSAPP
+       ========================================================= -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <div class="min-w-0">
-          <h2 class="text-base font-bold text-slate-900 truncate">Histórico de Etapas</h2>
+          <h2 class="text-base font-bold text-slate-900 truncate">Histórico de Etapas & WhatsApp</h2>
           <p id="historyModalSubtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
         <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
@@ -290,123 +324,68 @@
         </button>
       </div>
 
-      <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="setHistoryFilter('all')" id="histFilterAll" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Todos</button>
-          <button type="button" onclick="setHistoryFilter('status')" id="histFilterStatus" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Por Status</button>
-          <button type="button" onclick="setHistoryFilter('auto')" id="histFilterAuto" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Automáticos</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 cursor-pointer select-none">
-            <input id="historySelectAll" type="checkbox" checked onchange="toggleSelectAllHistory(this.checked)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-            <span>Marcar todos</span>
-          </label>
-          <button type="button" onclick="copyFullHistory()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span>Copiar Histórico</span>
-          </button>
-          <button type="button" onclick="sendFullHistoryWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            <span>WhatsApp Histórico</span>
-          </button>
-        </div>
-      </div>
+      <div id="historyTimeline" class="p-5 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50"></div>
 
-      <div id="historyTimeline" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
-
-      <form id="historyForm" class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl space-y-2.5 shrink-0">
+      <form id="historyForm" class="p-4 border-t border-slate-200 bg-white rounded-b-2xl space-y-3 shrink-0">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="flex flex-1 gap-1.5">
-            <select id="historyTemplateSelect" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
-              <option value="">Usar mensagem modelo...</option>
+            <select id="historyTemplateSelect" class="flex-1 px-2.5 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
+              <option value="">Selecionar mensagem modelo (18 prontas)...</option>
             </select>
-            <button type="button" onclick="openTemplatesModal()" title="Gerenciar modelos de mensagens" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shrink-0">Editar</button>
+            <button type="button" onclick="openTemplatesModal()" title="Gerenciar modelos" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 shrink-0">Editar</button>
           </div>
-          <select id="historyNewStatus" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
+          <select id="historyNewStatus" class="px-2.5 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
         </div>
-        <div class="flex gap-2">
-          <input id="historyNewNote" type="text" required placeholder="Descreva a atualização da etapa..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shrink-0">Registrar</button>
+
+        <textarea id="historyNewNote" rows="3" required placeholder="Digite ou selecione uma mensagem modelo acima..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="copyHistoryMessage()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Copiar mensagem</button>
+            <button type="button" onclick="openHistoryWhatsApp()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Abrir WhatsApp</button>
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Registrar no Histórico</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Anexos do Pedido (Lista e Cards) -->
+  <!-- =========================================================
+       MODAL: ANEXOS
+       ========================================================= -->
   <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <div class="min-w-0">
-          <h2 class="text-base font-bold text-slate-900">Anexos</h2>
+          <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
           <p id="attachmentModalSubtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
-        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-          <button id="attViewListBtn" type="button" onclick="setAttachmentViewMode('list')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Lista</button>
-          <button id="attViewCardsBtn" type="button" onclick="setAttachmentViewMode('cards')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Cards</button>
-        </div>
-        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
-          <span>+ Adicionar Anexo</span>
-        </button>
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Imagens compactadas automaticamente (máx. 1280px, JPEG 0.72)</span>
+        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">+ Adicionar Anexo</button>
       </div>
-      <div id="attachmentModalContent" class="p-5 overflow-y-auto flex-1"></div>
+      <div id="attachmentModalContent" class="p-5 overflow-y-auto flex-1 space-y-2.5"></div>
     </div>
   </div>
 
-  <!-- Modal: Editar Mensagem WhatsApp -->
-  <div id="msgModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h2 class="text-base font-bold text-slate-900">Mensagem WhatsApp</h2>
-        <button type="button" onclick="closeMsgModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="p-5 space-y-3">
-        <p id="msgModalSubtitle" class="text-xs text-slate-500"></p>
-        <textarea id="msgModalText" rows="6" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" onclick="copyMsgModalText()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Copiar</button>
-          <button type="button" onclick="sendMsgModalWhatsApp()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Abrir WhatsApp</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Revisão de Importação de PDF -->
-  <div id="pdfReviewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 id="pdfReviewTitle" class="text-base font-bold text-slate-900">Revisar Pedidos Encontrados</h2>
-          <p id="pdfReviewSubtitle" class="text-xs text-slate-500"></p>
-        </div>
-        <button type="button" onclick="closePdfReviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="pdfReviewBody" class="p-4 overflow-auto flex-1"></div>
-      <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0 bg-slate-50 rounded-b-2xl">
-        <button type="button" onclick="closePdfReviewModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
-        <button type="button" onclick="confirmImportParsedOrders()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Confirmar Importação</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Gerenciador de Modelos de Mensagens -->
-  <div id="templatesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+  <!-- =========================================================
+       MODAL: GERENCIADOR DE MODELOS DE MENSAGENS (18)
+       ========================================================= -->
+  <div id="templatesModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <div>
           <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
-          <p class="text-xs text-slate-500">Crie, edite ou exclua as mensagens rápidas do histórico</p>
+          <p class="text-xs text-slate-500">Crie, edite ou exclua as mensagens rápidas de pós-venda</p>
         </div>
         <button type="button" onclick="closeTemplatesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -415,7 +394,7 @@
       <form id="templateForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
         <input id="templateEditIndex" type="hidden" value="-1" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="templateTitle" type="text" required placeholder="Título do modelo (ex: Aviso de atraso)" class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <input id="templateTitle" type="text" required placeholder="Título do modelo..." class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
           <select id="templateStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
@@ -425,13 +404,13 @@
         </div>
         <textarea id="templateText" rows="2" required placeholder="Texto da mensagem..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
         <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelTemplateEdit" type="button" onclick="resetTemplateForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar edição</button>
+          <button id="btnCancelTemplateEdit" type="button" onclick="resetTemplateForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
           <button id="btnSaveTemplate" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Adicionar Modelo</button>
         </div>
       </form>
       <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2 shrink-0">
         <input id="templateSearchInput" type="search" placeholder="Buscar modelo por título ou texto..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
+        <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700">
           <option value="Todos">Todos os status</option>
           <option value="Em separação">Em separação</option>
           <option value="Despachado">Despachado</option>
@@ -443,8 +422,50 @@
     </div>
   </div>
 
-  <!-- Modal: Confirmação de Exclusão -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+  <!-- =========================================================
+       MODAL: GERENCIADOR DE USUÁRIOS
+       ========================================================= -->
+  <div id="usersModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Gerenciador de Usuários</h2>
+          <p class="text-xs text-slate-500">Manutenção de cadastro, perfis e redefinição de acesso</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="userForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
+        <input id="userEditIndex" type="hidden" value="-1" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="userNameInput" type="text" required placeholder="Nome completo" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <input id="userEmailInput" type="email" required placeholder="email@vhlperfuracao.com.br" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <input id="userPasswordInput" type="password" placeholder="Senha inicial (mín. 6 caracteres)" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="userRoleInput" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Operador">Operador</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <select id="userStatusInput" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnCancelUserEdit" type="button" onclick="resetUserForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
+          <button id="btnSaveUser" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Cadastrar Usuário</button>
+        </div>
+      </form>
+      <div id="usersListContainer" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMAÇÃO GENÉRICA (SEM alert/confirm)
+       ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
       <div>
         <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
@@ -457,35 +478,33 @@
     </div>
   </div>
 
-  <!-- Toast de Notificação -->
-  <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-[110] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
 
+  <!-- =========================================================
+       LÓGICA DA APLICAÇÃO (MODO LOCAL COMPLETO + HOOKS FIREBASE)
+       ========================================================= -->
   <script>
-    try {
-      if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
-    } catch (e) {
-      console.warn('PDF.js não disponível no momento:', e);
-    }
+    const STORAGE_KEY_ORDERS = 'vhl_rastreio_orders_v3';
+    const STORAGE_KEY_TEMPLATES = 'vhl_rastreio_templates_v3';
+    const STORAGE_KEY_USERS = 'vhl_rastreio_users_v3';
+    const STORAGE_KEY_SESSION = 'vhl_rastreio_session_v3';
 
-    const STORAGE_KEY = 'rastreio_pos_venda_v2';
-    const TEMPLATES_STORAGE_KEY = 'rastreio_msg_templates_v2';
-
+    // Os 18 modelos prontos de pós-venda
     const DEFAULT_TEMPLATES = [
-      { title: 'Confirmação de pedido recebido', status: 'Em separação', text: 'Olá! Seu pedido já está em nossa fila de separação e conferência na expedição. Assim que for despachado, avisaremos por aqui!' },
+      { title: 'Confirmação de pedido recebido', status: 'Em separação', text: 'Olá! Seu pedido na VHL Perfuração já foi recebido e está em fila de separação e conferência. Assim que for despachado, avisaremos por aqui!' },
       { title: 'Separação e conferência', status: 'Em separação', text: 'Pedido em fase de separação, embalagem e conferência dos itens na expedição.' },
-      { title: 'Aguardando coleta / retirada', status: 'Em separação', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora (ou sua retirada).' },
-      { title: 'Lembrete de retirada na loja', status: 'Em separação', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
+      { title: 'Aguardando coleta / retirada', status: 'Em separação', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
+      { title: 'Lembrete de retirada na loja', status: 'Em separação', text: 'Olá! Seu pedido já está pronto e disponível para retirada na VHL Perfuração (Goiânia - GO). Qualquer dúvida, estamos à disposição!' },
       { title: 'Coletado pela transportadora', status: 'Despachado', text: 'Pedido coletado pela transportadora e já está em trânsito para o seu destino.' },
       { title: 'NF-e emitida e despacho realizado', status: 'Despachado', text: 'Sua Nota Fiscal foi emitida e o pedido já seguiu viagem pela transportadora. Em breve atualizaremos o andamento!' },
       { title: 'Em rota de entrega', status: 'Despachado', text: 'Ótima notícia! Seu pedido saiu para entrega e deve chegar ao seu endereço em breve.' },
       { title: 'Aviso de pequeno atraso', status: 'Despachado', text: 'Identificamos um pequeno atraso na rota de entrega. Já estamos acompanhando junto à transportadora para agilizar a chegada do seu pedido.' },
-      { title: 'Tentativa de entrega / ausência', status: 'Despachado', text: 'A transportadora informou que houve uma tentativa de entrega, mas não foi possível concluir. Poderia confirmar o melhor horário ou contato para nova tentativa?' },
+      { title: 'Tentativa de entrega / ausência', status: 'Despachado', text: 'A transportadora informou que houve uma tentativa de entrega, mas não foi possível concluir. Poderia confirmar o melhor horário ou contato?' },
       { title: 'Atualização de código de rastreio', status: 'Despachado', text: 'Seu pedido está em trânsito e já temos o código de rastreio disponível para acompanhamento junto à transportadora.' },
       { title: 'Entrega confirmada', status: 'Entregue', text: 'Entrega confirmada no destino! Esperamos que esteja tudo certo com o seu pedido. Obrigado pela confiança!' },
       { title: 'Retirado na loja (pelo cliente)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja. Obrigado pela preferência e conte conosco sempre que precisar!' },
-      { title: 'Retirado na loja (por terceiro autorizado)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja pela pessoa autorizada. Esperamos que esteja tudo certo com os itens. Qualquer dúvida, estamos à disposição!' },
+      { title: 'Retirado na loja (por terceiro autorizado)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja pela pessoa autorizada. Esperamos que esteja tudo certo com os itens!' },
       { title: 'Confirmação de recebimento', status: 'Entregue', text: 'Olá! Consta aqui que seu pedido foi entregue. Você recebeu tudo certinho e sem avarias?' },
       { title: 'Canhoto assinado recebido', status: 'Entregue', text: 'Recebemos a confirmação de entrega com canhoto assinado. Qualquer dúvida ou necessidade, conte conosco!' },
       { title: 'Pós-venda finalizado com sucesso', status: 'Pós-venda concluído', text: 'Contato de pós-venda realizado com sucesso! Ficamos felizes que tenha dado tudo certo com o pedido. Seguimos à disposição!' },
@@ -493,35 +512,80 @@
       { title: 'Encerramento após suporte/troca', status: 'Pós-venda concluído', text: 'Atendimento de pós-venda concluído com a situação resolvida. Obrigado pela parceria e até a próxima!' }
     ];
 
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const yesterdayIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const threeDaysAgoIso = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+    const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+    // 3 pedidos realistas da VHL Perfuração
     const SAMPLE_ORDERS = [
       {
-        id: 'sample-1',
-        client: 'C.G. VARGAS EIRELLI - CLEBER',
-        orderNumber: '6513',
-        nfe: '4508',
-        phone: '(66) 99935-1545',
+        id: 'vhl-101',
+        client: 'HidroSolo Poços Artesianos Ltda',
+        orderNumber: '7041',
+        nfe: '5120',
+        phone: '(62) 99912-3344',
+        carrier: 'Expresso Goiânia',
+        tracking: 'EG984512BR',
         status: 'Despachado',
-        shipDate: '2026-12-17',
-        etaDate: '2026-12-22',
-        carrier: 'RIO NOVO',
-        tracking: '',
-        notes: '',
+        shipDate: todayIso,
+        etaDate: tomorrowIso,
+        notes: 'Martelo DTH M60 + 2 camisas de desgaste.',
         attachments: [],
         history: [
-          {
-            date: '2026-12-17T14:37:00',
-            status: 'Despachado',
-            note: 'Pedido coletado pela transportadora RIO NOVO.',
-            auto: true
-          }
+          { date: new Date(Date.now() - 3600000 * 5).toISOString(), status: 'Em separação', note: 'Confirmação de pedido recebido: itens separados na expedição.' },
+          { date: new Date(Date.now() - 3600000 * 2).toISOString(), status: 'Despachado', note: 'NF-e emitida e despacho realizado pela transportadora Expresso Goiânia.' }
         ],
-        createdAt: '2026-12-17T14:37:00'
+        createdAt: new Date(Date.now() - 3600000 * 6).toISOString()
+      },
+      {
+        id: 'vhl-102',
+        client: 'GeoPerfurações Centro-Oeste',
+        orderNumber: '7038',
+        nfe: '5114',
+        phone: '(64) 99877-5501',
+        carrier: 'TransBrasil Cargas',
+        tracking: 'TB442019GO',
+        status: 'Despachado',
+        shipDate: threeDaysAgoIso,
+        etaDate: yesterdayIso, // Atrasado propositalmente para teste do KPI
+        notes: 'Bits PDC 6.1/4" corpo aço (3 unidades).',
+        attachments: [],
+        history: [
+          { date: new Date(Date.now() - 86400000 * 3).toISOString(), status: 'Despachado', note: 'Coletado pela transportadora TransBrasil Cargas.' },
+          { date: new Date(Date.now() - 86400000 * 1).toISOString(), status: 'Despachado', note: 'Aviso de pequeno atraso na rota de entrega. Acompanhando com a base.' }
+        ],
+        createdAt: new Date(Date.now() - 86400000 * 3).toISOString()
+      },
+      {
+        id: 'vhl-103',
+        client: 'Água Viva Perfurações — Anápolis',
+        orderNumber: '7045',
+        nfe: '5126',
+        phone: '(62) 99104-8820',
+        carrier: 'Retirada na loja',
+        tracking: '',
+        status: 'Em separação',
+        shipDate: todayIso,
+        etaDate: todayIso,
+        notes: 'Polímero AMC (6 baldes 20kg) + bentonita.',
+        attachments: [],
+        history: [
+          { date: new Date().toISOString(), status: 'Em separação', note: 'Lembrete de retirada na loja enviado ao cliente.' }
+        ],
+        createdAt: new Date().toISOString()
       }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'usr-admin', name: 'Administrador VHL', email: 'admin@vhlperfuracao.com.br', password: '123456', role: 'Admin', status: 'Ativo' },
+      { id: 'usr-op1', name: 'Carlos Expedição', email: 'expedicao@vhlperfuracao.com.br', password: '123456', role: 'Operador', status: 'Ativo' }
     ];
 
     let orders = [];
     let msgTemplates = [];
-    let selectedIds = new Set();
+    let users = [];
+    let currentUser = null;
     let currentFilterStatus = 'Todos';
     let currentMsgFilter = '';
     let currentSort = 'createdDesc';
@@ -529,50 +593,115 @@
     let customDateTo = '';
     let currentSearch = '';
     let viewMode = 'cards';
-    let historyFilterMode = 'all';
     let currentHistoryOrderId = null;
-    let selectedHistoryKeys = new Set();
     let currentAttachmentOrderId = null;
-    let attachmentViewMode = 'list';
-    let currentMsgOrderId = null;
     let pendingQuickAttachOrderId = null;
-    let pendingParsedOrders = [];
-    let toastTimer = null;
-    let localFileHandle = null;
-    let localFileSaveTimer = null;
     let confirmCallback = null;
+    let toastTimer = null;
 
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirmModalTitle').textContent = title || 'Confirmar exclusão';
-      document.getElementById('confirmModalMessage').textContent = message || 'Tem certeza?';
-      confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
+    // ---------------------------------------------------------
+    // UTILITÁRIOS
+    // ---------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      confirmCallback = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '—';
+      const p = String(dateStr).slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : dateStr;
+    }
+
+    function formatDateTimeBR(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
     function formatFileSize(bytes) {
-      if (!bytes || bytes <= 0) return '';
+      if (!bytes || bytes <= 0) return '0 B';
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    function getAttachmentSizeBytes(att) {
-      if (att && att.size) return att.size;
-      if (att && att.dataUrl) {
-        const idx = String(att.dataUrl).indexOf(',');
-        if (idx !== -1) {
-          const b64 = String(att.dataUrl).slice(idx + 1);
-          return Math.round((b64.length * 3) / 4);
-        }
-      }
-      return 0;
+    function isSafeDataUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      return url.startsWith('data:image/') || url.startsWith('data:application/pdf');
     }
 
+    function isOrderLate(o) {
+      if (!o || o.status === 'Entregue' || o.status === 'Pós-venda concluído' || !o.etaDate) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const eta = new Date(o.etaDate + 'T00:00:00');
+      return !isNaN(eta.getTime()) && eta < today;
+    }
+
+    function getStatusBadgeClasses(status, late) {
+      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
+      switch (status) {
+        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function normalizePhone(phoneStr) {
+      const digits = String(phoneStr || '').split('/')[0].replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('55') && digits.length >= 12) return digits;
+      return (digits.length === 10 || digits.length === 11) ? '55' + digits : digits;
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Mensagem copiada!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Mensagem copiada!');
+      } catch (e) {
+        showToast('Não foi possível copiar.');
+      }
+      ta.remove();
+    }
+
+    function getOrderActivityDates(o) {
+      const dates = [];
+      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
+      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
+      if (Array.isArray(o.history)) o.history.forEach(h => { if (h.date) dates.push(String(h.date).slice(0, 10)); });
+      return Array.from(new Set(dates));
+    }
+
+    function getTotalAttachmentsSize(o) {
+      const atts = Array.isArray(o.attachments) ? o.attachments : [];
+      return atts.reduce((sum, a) => sum + (a.size || 0), 0);
+    }
+
+    // Compactação automática de imagens via canvas (máx 1280px, JPEG 0.72)
     function compressImageFile(file, maxDim = 1280, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -581,19 +710,13 @@
           img.onload = () => {
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
             }
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
             const b64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
             resolve({
@@ -611,32 +734,177 @@
       });
     }
 
-    function loadTemplates() {
+    // ---------------------------------------------------------
+    // MODAL DE CONFIRMAÇÃO
+    // ---------------------------------------------------------
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title || 'Confirmar';
+      document.getElementById('confirmModalMessage').textContent = message || 'Tem certeza?';
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function closeTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // PERSISTÊNCIA LOCAL (COM FALLBACK AUTOMÁTICO)
+    // ---------------------------------------------------------
+    function loadAllData() {
       try {
-        const raw = localStorage.getItem(TEMPLATES_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            msgTemplates = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-      msgTemplates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+        const rawT = localStorage.getItem(STORAGE_KEY_TEMPLATES);
+        msgTemplates = rawT ? JSON.parse(rawT) : DEFAULT_TEMPLATES.map(t => ({ ...t }));
+      } catch (e) { msgTemplates = DEFAULT_TEMPLATES.map(t => ({ ...t })); }
+
+      try {
+        const rawU = localStorage.getItem(STORAGE_KEY_USERS);
+        users = rawU ? JSON.parse(rawU) : DEFAULT_USERS.map(u => ({ ...u }));
+      } catch (e) { users = DEFAULT_USERS.map(u => ({ ...u })); }
+
+      try {
+        const rawO = localStorage.getItem(STORAGE_KEY_ORDERS);
+        orders = rawO ? JSON.parse(rawO) : SAMPLE_ORDERS.map(o => ({ ...o, history: [...o.history], attachments: [...(o.attachments || [])] }));
+      } catch (e) { orders = SAMPLE_ORDERS.map(o => ({ ...o, history: [...o.history], attachments: [...(o.attachments || [])] })); }
+    }
+
+    function saveOrders() {
+      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) { showToast('Armazenamento local cheio.'); }
+      if (typeof window.syncOrdersToCloud === 'function') window.syncOrdersToCloud();
     }
 
     function saveTemplates() {
-      try {
-        localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(msgTemplates));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(msgTemplates)); } catch (e) {}
       renderHistoryTemplateOptions();
-      renderMsgFilterOptions();
+      renderMsgFilterOptions(document.getElementById('msgFilterSearchInput')?.value || '');
     }
 
+    function saveUsers() {
+      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); } catch (e) {}
+    }
+
+    // ---------------------------------------------------------
+    // AUTENTICAÇÃO (LOCAL + PRONTO PARA FIREBASE AUTH)
+    // ---------------------------------------------------------
+    function fillDemoLogin() {
+      document.getElementById('authEmail').value = 'admin@vhlperfuracao.com.br';
+      document.getElementById('authPassword').value = '123456';
+    }
+
+    function applySession(user) {
+      currentUser = user;
+      if (user) {
+        try { localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(user)); } catch (e) {}
+        document.getElementById('authModal').classList.add('hidden');
+        document.getElementById('menuUserName').textContent = user.name || 'Usuário';
+        document.getElementById('menuUserEmail').textContent = user.email || '';
+        document.getElementById('menuUserRole').textContent = user.role || 'Operador';
+        renderAll();
+      } else {
+        try { localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
+        document.getElementById('menuUserName').textContent = '—';
+        document.getElementById('menuUserEmail').textContent = 'Não conectado';
+        document.getElementById('ordersContainer').innerHTML = '';
+        document.getElementById('authModal').classList.remove('hidden');
+      }
+    }
+
+    function checkInitialSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (raw) {
+          applySession(JSON.parse(raw));
+          return;
+        }
+      } catch (e) {}
+      applySession(null);
+    }
+
+    // ---------------------------------------------------------
+    // GERENCIADOR DE USUÁRIOS
+    // ---------------------------------------------------------
+    function openUsersModal() {
+      resetUserForm();
+      renderUsersList();
+      document.getElementById('usersModal').classList.remove('hidden');
+    }
+
+    function closeUsersModal() {
+      document.getElementById('usersModal').classList.add('hidden');
+    }
+
+    function resetUserForm() {
+      document.getElementById('userForm').reset();
+      document.getElementById('userEditIndex').value = '-1';
+      document.getElementById('btnCancelUserEdit').classList.add('hidden');
+      document.getElementById('btnSaveUser').textContent = 'Cadastrar Usuário';
+    }
+
+    function editUser(idx) {
+      const u = users[idx];
+      if (!u) return;
+      document.getElementById('userEditIndex').value = String(idx);
+      document.getElementById('userNameInput').value = u.name;
+      document.getElementById('userEmailInput').value = u.email;
+      document.getElementById('userPasswordInput').value = '';
+      document.getElementById('userRoleInput').value = u.role;
+      document.getElementById('userStatusInput').value = u.status;
+      document.getElementById('btnCancelUserEdit').classList.remove('hidden');
+      document.getElementById('btnSaveUser').textContent = 'Salvar Alterações';
+    }
+
+    function deleteUser(idx) {
+      const u = users[idx];
+      if (!u) return;
+      openConfirmModal('Excluir Usuário', `Deseja excluir o usuário "${u.name}" (${u.email})?`, () => {
+        users.splice(idx, 1);
+        saveUsers();
+        renderUsersList();
+        showToast('Usuário excluído.');
+      });
+    }
+
+    function sendUserResetEmail(email) {
+      showToast(`E-mail de redefinição enviado para ${email} (simulação local).`);
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('usersListContainer');
+      if (!users.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum usuário cadastrado.</p>`;
+        return;
+      }
+      container.innerHTML = users.map((u, idx) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(u.name)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'Admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(u.role)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.status === 'Ativo' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(u.status)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.email)}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="sendUserResetEmail('${escapeHtml(u.email)}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Redefinir senha</button>
+            <button type="button" onclick="editUser(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
+            <button type="button" onclick="deleteUser(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------
+    // MODELOS DE MENSAGENS & FILTRO PESQUISÁVEL
+    // ---------------------------------------------------------
     function renderHistoryTemplateOptions() {
       const sel = document.getElementById('historyTemplateSelect');
       if (!sel) return;
-      sel.innerHTML = `<option value="">Usar mensagem modelo...</option>` + msgTemplates.map(t => {
+      sel.innerHTML = `<option value="">Selecionar mensagem modelo (${msgTemplates.length} prontas)...</option>` + msgTemplates.map(t => {
         const val = `${t.status}|${t.text}`;
         return `<option value="${escapeHtml(val)}">${escapeHtml(t.title)}</option>`;
       }).join('');
@@ -663,45 +931,43 @@
       currentMsgFilter = val || '';
       document.getElementById('msgFilterDropdown')?.classList.add('hidden');
       renderMsgFilterOptions(document.getElementById('msgFilterSearchInput')?.value || '');
+      updateClearFiltersButton();
       renderOrders();
     }
 
     function openTemplatesModal() {
       resetTemplateForm();
       renderTemplatesList();
-      document.getElementById('templatesModal')?.classList.remove('hidden');
+      document.getElementById('templatesModal').classList.remove('hidden');
     }
 
     function closeTemplatesModal() {
-      document.getElementById('templatesModal')?.classList.add('hidden');
+      document.getElementById('templatesModal').classList.add('hidden');
     }
 
     function resetTemplateForm() {
-      document.getElementById('templateForm')?.reset();
-      const idx = document.getElementById('templateEditIndex');
-      if (idx) idx.value = '-1';
-      document.getElementById('btnCancelTemplateEdit')?.classList.add('hidden');
-      const saveBtn = document.getElementById('btnSaveTemplate');
-      if (saveBtn) saveBtn.textContent = 'Adicionar Modelo';
+      document.getElementById('templateForm').reset();
+      document.getElementById('templateEditIndex').value = '-1';
+      document.getElementById('btnCancelTemplateEdit').classList.add('hidden');
+      document.getElementById('btnSaveTemplate').textContent = 'Adicionar Modelo';
     }
 
-    function editTemplate(index) {
-      const t = msgTemplates[index];
+    function editTemplate(idx) {
+      const t = msgTemplates[idx];
       if (!t) return;
-      document.getElementById('templateEditIndex').value = String(index);
-      document.getElementById('templateTitle').value = t.title || '';
-      document.getElementById('templateStatus').value = t.status || 'Em separação';
-      document.getElementById('templateText').value = t.text || '';
-      document.getElementById('btnCancelTemplateEdit')?.classList.remove('hidden');
+      document.getElementById('templateEditIndex').value = String(idx);
+      document.getElementById('templateTitle').value = t.title;
+      document.getElementById('templateStatus').value = t.status;
+      document.getElementById('templateText').value = t.text;
+      document.getElementById('btnCancelTemplateEdit').classList.remove('hidden');
       document.getElementById('btnSaveTemplate').textContent = 'Salvar Alterações';
-      document.getElementById('templateTitle')?.focus();
     }
 
-    function deleteTemplate(index) {
-      const t = msgTemplates[index];
+    function deleteTemplate(idx) {
+      const t = msgTemplates[idx];
       if (!t) return;
       openConfirmModal('Excluir Modelo', `Deseja excluir o modelo "${t.title}"?`, () => {
-        msgTemplates.splice(index, 1);
+        msgTemplates.splice(idx, 1);
         saveTemplates();
         renderTemplatesList();
         showToast('Modelo excluído.');
@@ -710,22 +976,15 @@
 
     function renderTemplatesList() {
       const container = document.getElementById('templatesListContainer');
-      if (!container) return;
       const q = (document.getElementById('templateSearchInput')?.value || '').trim().toLowerCase();
-      const stFilter = document.getElementById('templateFilterStatus')?.value || 'Todos';
-      const items = msgTemplates
-        .map((t, idx) => ({ t, idx }))
-        .filter(({ t }) => {
-          if (stFilter !== 'Todos' && t.status !== stFilter) return false;
-          if (q && !`${t.title || ''} ${t.text || ''} ${t.status || ''}`.toLowerCase().includes(q)) return false;
-          return true;
-        });
-      if (!items.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum modelo encontrado.</p>`;
-        return;
-      }
-      container.innerHTML = items.map(({ t, idx }) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      const st = document.getElementById('templateFilterStatus')?.value || 'Todos';
+      const items = msgTemplates.map((t, idx) => ({ t, idx })).filter(({ t }) => {
+        if (st !== 'Todos' && t.status !== st) return false;
+        if (q && !`${t.title} ${t.text} ${t.status}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      container.innerHTML = items.length ? items.map(({ t, idx }) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</span>
@@ -738,219 +997,17 @@
             <button type="button" onclick="deleteTemplate(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
           </div>
         </div>
-      `).join('');
+      `).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum modelo encontrado.</p>`;
     }
 
-    function getOrderActivityDates(o) {
-      const dates = [];
-      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
-      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
-      if (Array.isArray(o.history)) {
-        o.history.forEach(h => { if (h && h.date) dates.push(String(h.date).slice(0, 10)); });
-      }
-      return Array.from(new Set(dates));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
-    }
-
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '—';
-      const parts = String(dateStr).slice(0, 10).split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function formatDateTimeBR(isoStr) {
-      if (!isoStr) return '—';
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const min = String(d.getMinutes()).padStart(2, '0');
-      return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
-    }
-
-    function isOrderLate(o) {
-      if (!o || o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
-      if (!o.etaDate) return false;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const eta = new Date(o.etaDate + 'T00:00:00');
-      return !isNaN(eta.getTime()) && eta < today;
-    }
-
-    function getStatusBadgeClasses(status, late) {
-      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
-      switch (status) {
-        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
-        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
-        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
-        default: return 'bg-slate-100 text-slate-700 border-slate-200';
-      }
-    }
-
-    function getPrimaryPhone(phoneStr) {
-      if (!phoneStr) return '';
-      return String(phoneStr).split('/')[0].trim();
-    }
-
-    function normalizePhone(phoneStr) {
-      const digits = getPrimaryPhone(phoneStr).replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('55') && digits.length >= 12) return digits;
-      if (digits.length === 10 || digits.length === 11) return '55' + digits;
-      return digits;
-    }
-
-    function getOrderAttachments(o) {
-      if (!o) return [];
-      if (Array.isArray(o.attachments)) return o.attachments;
-      if (o.attachment && o.attachment.dataUrl) return [o.attachment];
-      return [];
-    }
-
-    function setOrderAttachments(o, list) {
-      if (!o) return;
-      const clean = Array.isArray(list) ? list : [];
-      o.attachments = clean;
-      o.attachment = clean.length ? clean[0] : null;
-    }
-
-    function loadOrders() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            orders = parsed.map(o => ({
-              ...o,
-              history: Array.isArray(o.history) ? o.history : [],
-              attachments: getOrderAttachments(o)
-            }));
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('localStorage indisponível, usando dados de exemplo:', e);
-      }
-      orders = SAMPLE_ORDERS.map(o => ({
-        ...o,
-        history: [...(o.history || [])],
-        attachments: [...(o.attachments || [])]
-      }));
-    }
-
-    function saveOrders() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-      } catch (e) {
-        console.warn('Não foi possível salvar no localStorage:', e);
-        showToast('Atenção: limite de armazenamento local atingido.');
-      }
-      scheduleLocalFileSync();
-    }
-
-    function scheduleLocalFileSync() {
-      if (!localFileHandle) return;
-      clearTimeout(localFileSaveTimer);
-      localFileSaveTimer = setTimeout(async () => {
-        try {
-          if (localFileHandle.queryPermission) {
-            const perm = await localFileHandle.queryPermission({ mode: 'readwrite' });
-            if (perm !== 'granted' && localFileHandle.requestPermission) {
-              const req = await localFileHandle.requestPermission({ mode: 'readwrite' });
-              if (req !== 'granted') throw new Error('Permissão de escrita negada.');
-            }
-          }
-          const writable = await localFileHandle.createWritable();
-          await writable.write(JSON.stringify(orders, null, 2));
-          await writable.close();
-        } catch (err) {
-          console.warn('Falha ao gravar no arquivo local:', err);
-          showToast('Permissão expirada no arquivo local. Vincule novamente no Menu.');
-          localFileHandle = null;
-          updateLocalFileButtonLabel();
-        }
-      }, 300);
-    }
-
-    function updateLocalFileButtonLabel() {
-      const lbl = document.getElementById('btnLinkLocalFileLabel');
-      if (!lbl) return;
-      lbl.textContent = localFileHandle
-        ? `Vinculado: ${localFileHandle.name}`
-        : 'Vincular Arquivo Local';
-    }
-
-    async function linkLocalDataFile() {
-      if (!window.showSaveFilePicker) {
-        showToast('Este navegador bloqueou a escrita direta. Use Exportar Backup para salvar.');
-        document.getElementById('backupFileInput')?.click();
-        return;
-      }
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: 'dados-rastreio.json',
-          types: [{ description: 'Banco Local (JSON)', accept: { 'application/json': ['.json'] } }]
-        });
-        if (handle.requestPermission) {
-          const perm = await handle.requestPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            showToast('Permissão de leitura/escrita não concedida para o arquivo.');
-            return;
-          }
-        }
-        const file = await handle.getFile();
-        if (file && file.size > 2) {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed)) {
-            orders = parsed.map(o => ({
-              ...o,
-              history: Array.isArray(o.history) ? o.history : [],
-              attachments: getOrderAttachments(o)
-            }));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-            renderAll();
-          }
-        }
-        const writable = await handle.createWritable();
-        await writable.write(JSON.stringify(orders, null, 2));
-        await writable.close();
-        localFileHandle = handle;
-        updateLocalFileButtonLabel();
-        showToast(`Arquivo "${handle.name}" vinculado (leitura e escrita ativas)!`);
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          console.warn('Erro ao vincular arquivo local:', err);
-          showToast('Abra o arquivo baixado no Chrome/Edge para vínculo automático, ou use Exportar/Importar Backup.');
-        }
-      }
-    }
-
+    // ---------------------------------------------------------
+    // PEDIDOS, HISTÓRICO E ANEXOS
+    // ---------------------------------------------------------
     function openNewOrderModal() {
       document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
       document.getElementById('orderForm').reset();
       document.getElementById('orderId').value = '';
+      document.getElementById('orderShipDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('orderAttachmentInfo').textContent = '';
       document.getElementById('orderModal').classList.remove('hidden');
     }
@@ -958,21 +1015,20 @@
     function openEditModal(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      document.getElementById('orderModalTitle').textContent = `Editar Pedido ${o.orderNumber}`;
+      document.getElementById('orderModalTitle').textContent = `Editar Pedido #${o.orderNumber}`;
       document.getElementById('orderId').value = o.id;
       document.getElementById('orderClient').value = o.client || '';
       document.getElementById('orderNumber').value = o.orderNumber || '';
       document.getElementById('orderNfe').value = o.nfe || '';
       document.getElementById('orderPhone').value = o.phone || '';
       document.getElementById('orderStatus').value = o.status || 'Em separação';
-      document.getElementById('orderShipDate').value = o.shipDate || '';
-      document.getElementById('orderEtaDate').value = o.etaDate || '';
       document.getElementById('orderCarrier').value = o.carrier || '';
       document.getElementById('orderTracking').value = o.tracking || '';
+      document.getElementById('orderShipDate').value = o.shipDate || '';
+      document.getElementById('orderEtaDate').value = o.etaDate || '';
       document.getElementById('orderNotes').value = o.notes || '';
-      const atts = getOrderAttachments(o);
-      document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) já vinculado(s).` : '';
-      document.getElementById('orderAttachmentInput').value = '';
+      const atts = Array.isArray(o.attachments) ? o.attachments : [];
+      document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) vinculado(s) (${formatFileSize(getTotalAttachmentsSize(o))}).` : '';
       document.getElementById('orderModal').classList.remove('hidden');
     }
 
@@ -983,31 +1039,72 @@
     function deleteOrder(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      openConfirmModal('Excluir Pedido', `Tem certeza que deseja excluir o Pedido ${o.orderNumber} (${o.client})?`, () => {
+      openConfirmModal('Excluir Pedido', `Tem certeza que deseja excluir o Pedido #${o.orderNumber} (${o.client})?`, () => {
         orders = orders.filter(x => x.id !== id);
-        selectedIds.delete(id);
         saveOrders();
         renderAll();
-        showToast(`Pedido ${o.orderNumber} excluído.`);
+        showToast(`Pedido #${o.orderNumber} excluído.`);
       });
     }
 
+    function openHistoryModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      currentHistoryOrderId = id;
+      document.getElementById('historyModalSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber}`;
+      document.getElementById('historyNewStatus').value = o.status;
+      document.getElementById('historyNewNote').value = '';
+      document.getElementById('historyTemplateSelect').value = '';
+      renderHistoryTimeline(o);
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+      currentHistoryOrderId = null;
+    }
+
+    function renderHistoryTimeline(o) {
+      const container = document.getElementById('historyTimeline');
+      const hist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+      container.innerHTML = hist.length ? hist.map(h => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
+            <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}</span>
+          </div>
+          <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhuma etapa registrada ainda.</p>`;
+    }
+
+    function copyHistoryMessage() {
+      const note = document.getElementById('historyNewNote').value.trim();
+      if (!note) { showToast('Selecione ou digite uma mensagem primeiro.'); return; }
+      copyTextToClipboard(note);
+    }
+
+    function openHistoryWhatsApp() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const note = document.getElementById('historyNewNote').value.trim() || `Olá, *${o.client}*! Seu pedido *#${o.orderNumber}* está com status: *${o.status}*.`;
+      const phone = normalizePhone(o.phone);
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(note)}` : `https://wa.me/?text=${encodeURIComponent(note)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     function triggerQuickAttach(id) {
-      if (!id) return;
       pendingQuickAttachOrderId = id;
-      const input = document.getElementById('quickAttachInput');
-      if (input) {
-        input.value = '';
-        input.click();
-      }
+      const inp = document.getElementById('quickAttachInput');
+      if (inp) { inp.value = ''; inp.click(); }
     }
 
     function openAttachmentModal(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
       currentAttachmentOrderId = id;
-      document.getElementById('attachmentModalSubtitle').textContent = `${o.client} — Pedido ${o.orderNumber}`;
-      renderAttachmentModalContent(id);
+      document.getElementById('attachmentModalSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber}`;
+      renderAttachmentList(o);
       document.getElementById('attachmentModal').classList.remove('hidden');
     }
 
@@ -1016,1039 +1113,154 @@
       currentAttachmentOrderId = null;
     }
 
-    function setAttachmentViewMode(mode) {
-      attachmentViewMode = mode === 'cards' ? 'cards' : 'list';
-      const listBtn = document.getElementById('attViewListBtn');
-      const cardsBtn = document.getElementById('attViewCardsBtn');
-      if (listBtn && cardsBtn) {
-        const active = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
-        const inactive = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        listBtn.className = attachmentViewMode === 'list' ? active : inactive;
-        cardsBtn.className = attachmentViewMode === 'cards' ? active : inactive;
-      }
-      if (currentAttachmentOrderId) renderAttachmentModalContent(currentAttachmentOrderId);
-    }
-
-    function renderAttachmentModalContent(id) {
-      const o = orders.find(x => x.id === id);
+    function renderAttachmentList(o) {
       const container = document.getElementById('attachmentModalContent');
-      if (!o || !container) return;
-      const atts = getOrderAttachments(o);
-
-      const dropZoneHtml = `
-        <div id="attachmentDropZone"
-          ondragover="handleAttachmentDragOver(event)"
-          ondragleave="handleAttachmentDragLeave(event)"
-          ondrop="handleAttachmentDrop(event, '${o.id}')"
-          onclick="triggerQuickAttach('${o.id}')"
-          class="mb-4 p-4 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl bg-slate-50/80 hover:bg-blue-50/40 text-center cursor-pointer transition">
-          <div class="flex flex-col items-center justify-center gap-1 pointer-events-none">
-            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-            </svg>
-            <p class="text-xs font-semibold text-slate-700">Arraste e solte arquivos aqui ou <span class="text-blue-600 underline">clique para selecionar</span></p>
-            <p class="text-[11px] text-slate-400">Imagens ou PDF (máx. 2 MB cada)</p>
-          </div>
-        </div>
-      `;
-
+      const atts = Array.isArray(o.attachments) ? o.attachments : [];
       if (!atts.length) {
-        container.innerHTML = dropZoneHtml + `
-          <div class="text-center py-6 border border-dashed border-slate-200 rounded-xl">
-            <p class="text-xs font-medium text-slate-500">Nenhum anexo vinculado a este pedido ainda.</p>
-          </div>
-        `;
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-200 rounded-xl">Nenhum anexo vinculado a este pedido.</p>`;
         return;
       }
-
-      if (attachmentViewMode === 'cards') {
-        container.innerHTML = dropZoneHtml + `
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            ${atts.map((att, idx) => {
-              const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
-              return `
-                <div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2 bg-slate-50">
-                  <div class="h-28 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                    ${isPdf
-                      ? `<span class="text-xs font-bold text-rose-600 px-2 py-1 rounded bg-rose-50">PDF</span>`
-                      : `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />`}
-                  </div>
-                  <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
-                  <p class="text-[11px] text-slate-400">${formatFileSize(getAttachmentSizeBytes(att))}</p>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
-                    <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Baixar</button>
-                    <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = dropZoneHtml + `
-        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-          ${atts.map((att, idx) => {
-            const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
-            return `
-              <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="px-2 py-1 rounded-md text-[10px] font-bold ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isPdf ? 'PDF' : 'IMG'}</span>
-                  <div class="min-w-0">
-                    <span class="text-xs font-semibold text-slate-800 truncate block max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
-                    <span class="text-[11px] text-slate-400 block">${formatFileSize(getAttachmentSizeBytes(att))}</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
-                  <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Baixar</button>
-                  <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function dataUrlToBlobUrl(dataUrl) {
-      const parts = String(dataUrl).split(',');
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
-      const bstr = atob(parts[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) u8arr[n] = bstr.charCodeAt(n);
-      const blob = new Blob([u8arr], { type: mime });
-      return URL.createObjectURL(blob);
-    }
-
-    function openAttachmentFile(orderId, index) {
-      const o = orders.find(x => x.id === orderId);
-      const att = o ? getOrderAttachments(o)[index] : null;
-      if (!att || !att.dataUrl) return;
-      const url = dataUrlToBlobUrl(att.dataUrl);
-      window.open(url, '_blank', 'noopener,noreferrer');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-
-    function downloadAttachmentFile(orderId, index) {
-      const o = orders.find(x => x.id === orderId);
-      const att = o ? getOrderAttachments(o)[index] : null;
-      if (!att || !att.dataUrl) return;
-      const a = document.createElement('a');
-      a.href = att.dataUrl;
-      a.download = att.name || 'anexo';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function deleteAttachmentFile(orderId, index) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      const att = getOrderAttachments(o)[index];
-      openConfirmModal('Excluir Anexo', `Deseja remover "${att ? att.name : 'este anexo'}"?`, () => {
-        const list = [...getOrderAttachments(o)];
-        list.splice(index, 1);
-        setOrderAttachments(o, list);
-        saveOrders();
-        renderAttachmentModalContent(orderId);
-        renderOrders();
-        showToast('Anexo removido.');
-      });
-    }
-
-    async function processAttachmentFilesForOrder(id, filesList) {
-      const o = orders.find(x => x.id === id);
-      const files = Array.from(filesList || []).filter(file =>
-        (file.type || '').startsWith('image/') ||
-        (file.type || '') === 'application/pdf' ||
-        file.name.toLowerCase().endsWith('.pdf')
-      );
-      if (!o || !files.length) {
-        if (filesList && filesList.length) showToast('Selecione apenas imagens ou arquivos PDF.');
-        return;
-      }
-      const readFiles = await Promise.all(files.map(file => {
-        if ((file.type || '').startsWith('image/')) {
-          return compressImageFile(file);
-        }
-        return new Promise(resolve => {
-          if (file.size > 2 * 1024 * 1024) {
-            showToast(`"${file.name}" excede 2 MB.`);
-            resolve(null);
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = () => resolve({ name: file.name, type: file.type, size: file.size, dataUrl: reader.result });
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        });
-      }));
-      const valid = readFiles.filter(Boolean);
-      if (valid.length) {
-        setOrderAttachments(o, [...getOrderAttachments(o), ...valid]);
-        saveOrders();
-        if (currentAttachmentOrderId === id) renderAttachmentModalContent(id);
-        renderOrders();
-        showToast(`${valid.length} anexo(s) adicionado(s)!`);
-      }
-    }
-
-    function handleAttachmentDragOver(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const dz = document.getElementById('attachmentDropZone');
-      if (dz) {
-        dz.classList.add('border-blue-500', 'bg-blue-50');
-        dz.classList.remove('border-slate-300', 'bg-slate-50/80');
-      }
-    }
-
-    function handleAttachmentDragLeave(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const dz = document.getElementById('attachmentDropZone');
-      if (dz) {
-        dz.classList.remove('border-blue-500', 'bg-blue-50');
-        dz.classList.add('border-slate-300', 'bg-slate-50/80');
-      }
-    }
-
-    function handleAttachmentDrop(e, orderId) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleAttachmentDragLeave(e);
-      const files = e.dataTransfer?.files;
-      if (files && files.length) {
-        processAttachmentFilesForOrder(orderId, files);
-      }
-    }
-
-    function getHistoryItemKey(h) {
-      return `${h.date || ''}|${h.status || ''}|${h.note || ''}`;
-    }
-
-    function openHistoryModal(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      currentHistoryOrderId = id;
-      selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
-      const selAll = document.getElementById('historySelectAll');
-      if (selAll) selAll.checked = true;
-      document.getElementById('historyModalSubtitle').textContent = `${o.client} — Pedido ${o.orderNumber}`;
-      document.getElementById('historyNewStatus').value = o.status || 'Em separação';
-      document.getElementById('historyNewNote').value = '';
-      document.getElementById('historyTemplateSelect').value = '';
-      renderHistoryTimeline(o);
-      document.getElementById('historyModal').classList.remove('hidden');
-    }
-
-    function toggleHistoryItem(encodedKey, checked) {
-      const key = decodeURIComponent(encodedKey);
-      if (checked) selectedHistoryKeys.add(key);
-      else selectedHistoryKeys.delete(key);
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      const selAll = document.getElementById('historySelectAll');
-      if (o && selAll) {
-        const allKeys = (Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey);
-        selAll.checked = allKeys.length > 0 && allKeys.every(k => selectedHistoryKeys.has(k));
-      }
-    }
-
-    function toggleSelectAllHistory(checked) {
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (!o) return;
-      if (checked) {
-        selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
-      } else {
-        selectedHistoryKeys.clear();
-      }
-      renderHistoryTimeline(o);
-    }
-
-    function closeHistoryModal() {
-      document.getElementById('historyModal').classList.add('hidden');
-      currentHistoryOrderId = null;
-    }
-
-    function setHistoryFilter(mode) {
-      historyFilterMode = mode;
-      const active = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
-      const inactive = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
-      document.getElementById('histFilterAll').className = mode === 'all' ? active : inactive;
-      document.getElementById('histFilterStatus').className = mode === 'status' ? active : inactive;
-      document.getElementById('histFilterAuto').className = mode === 'auto' ? active : inactive;
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (o) renderHistoryTimeline(o);
-    }
-
-    function renderHistoryTimeline(o) {
-      const container = document.getElementById('historyTimeline');
-      if (!container) return;
-      const hist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
-
-      let items = hist;
-      if (historyFilterMode === 'auto') items = hist.filter(h => h.auto);
-
-      if (!items.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum registro encontrado para este filtro.</p>`;
-        return;
-      }
-
-      if (historyFilterMode === 'status') {
-        const groups = {};
-        items.forEach(h => {
-          const st = h.status || 'Sem status';
-          if (!groups[st]) groups[st] = [];
-          groups[st].push(h);
-        });
-        container.innerHTML = Object.keys(groups).map(st => `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
-              <span class="text-xs font-bold text-slate-800">${escapeHtml(st)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${groups[st].length}</span>
-            </div>
-            ${groups[st].map(h => {
-              const key = getHistoryItemKey(h);
-              const enc = encodeURIComponent(key);
-              const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
-              return `
-                <label class="flex items-start gap-2.5 pl-3 border-l-2 border-blue-200 py-1 cursor-pointer">
-                  <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-                  <div class="min-w-0">
-                    <div class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)} ${h.auto ? '• Automático' : ''}</div>
-                    <div class="text-xs text-slate-700">${escapeHtml(h.note)}</div>
-                  </div>
-                </label>
-              `;
-            }).join('')}
-          </div>
-        `).join('');
-        return;
-      }
-
-      container.innerHTML = items.map(h => {
-        const key = getHistoryItemKey(h);
-        const enc = encodeURIComponent(key);
-        const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
+      container.innerHTML = atts.map((att, idx) => {
+        const safe = isSafeDataUrl(att.dataUrl);
+        const isPdf = (att.type || '').includes('pdf');
         return `
-          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-50 transition">
-            <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
-            <div class="flex-1 min-w-0 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
-                <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}${h.auto ? ' • Auto' : ''}</span>
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${safe && !isPdf
+                ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-[10px] font-bold shrink-0">PDF</div>`}
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(att.name)}</p>
+                <p class="text-[11px] text-slate-400">${formatFileSize(att.size)}</p>
               </div>
-              <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
             </div>
-          </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${safe ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Baixar</a>` : ''}
+              <button type="button" onclick="deleteAttachment('${o.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    function buildFullHistoryText(o) {
-      const nfePart = o.nfe ? ` (NF-e ${o.nfe})` : '';
-      const lines = [
-        `Histórico do Pedido ${o.orderNumber}${nfePart}`,
-        `Cliente: ${o.client}`,
-        `Status atual: ${o.status}`,
-        `Transportadora: ${o.carrier || '—'}`,
-        ''
-      ];
-      const allHist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (a.date || '').localeCompare(b.date || '')) : [];
-      const selected = allHist.filter(h => selectedHistoryKeys.has(getHistoryItemKey(h)));
-      if (!selected.length) return null;
-      selected.forEach(h => {
-        lines.push(`• ${formatDateTimeBR(h.date)} [${h.status}]: ${h.note}`);
-      });
-      return lines.join('\n');
-    }
-
-    function copyFullHistory() {
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (!o) return;
-      const text = buildFullHistoryText(o);
-      if (!text) {
-        showToast('Marque ao menos um item do histórico para copiar.');
-        return;
-      }
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Histórico selecionado copiado!');
-    }
-
-    function sendFullHistoryWhatsApp() {
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (!o) return;
-      const rawText = buildFullHistoryText(o);
-      if (!rawText) {
-        showToast('Marque ao menos um item do histórico para enviar.');
-        return;
-      }
-      const phone = normalizePhone(o.phone);
-      const text = encodeURIComponent(rawText);
-      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function buildDefaultMessage(o) {
-      return `Olá, *${o.client}*! Tudo bem?\n\nPassando para atualizar sobre o seu *Pedido ${o.orderNumber}*${o.nfe ? ` (NF-e ${o.nfe})` : ''}:\nStatus: *${o.status}*\nTransportadora: ${o.carrier || '—'}\nPrevisão de entrega: *${formatDateBR(o.etaDate)}*\n\nQualquer dúvida estamos à disposição!`;
-    }
-
-    function openWhatsAppDirect(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      const phone = normalizePhone(o.phone);
-      const msg = encodeURIComponent(buildDefaultMessage(o));
-      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
-    }
-
-    function openMsgModal(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      currentMsgOrderId = id;
-      document.getElementById('msgModalSubtitle').textContent = `${o.client} — ${getPrimaryPhone(o.phone) || 'Sem telefone'}`;
-      document.getElementById('msgModalText').value = buildDefaultMessage(o);
-      document.getElementById('msgModal').classList.remove('hidden');
-    }
-
-    function closeMsgModal() {
-      document.getElementById('msgModal').classList.add('hidden');
-      currentMsgOrderId = null;
-    }
-
-    function copyMsgModalText() {
-      const ta = document.getElementById('msgModalText');
-      ta.select();
-      document.execCommand('copy');
-      showToast('Mensagem copiada!');
-    }
-
-    function sendMsgModalWhatsApp() {
-      const o = orders.find(x => x.id === currentMsgOrderId);
-      if (!o) return;
-      const phone = normalizePhone(o.phone);
-      const text = encodeURIComponent(document.getElementById('msgModalText').value);
-      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
-    }
-
-    function buildExportRows() {
-      return orders.map(o => {
-        const hist = Array.isArray(o.history) ? o.history : [];
-        const lastHist = hist.length ? hist[hist.length - 1] : null;
-        return {
-          Pedido: o.orderNumber || '',
-          'NF-e': o.nfe || '',
-          Cliente: o.client || '',
-          Telefone: o.phone || '',
-          Status: isOrderLate(o) ? `${o.status} (ATRASADO)` : (o.status || ''),
-          'Data Saída': formatDateBR(o.shipDate),
-          'Previsão Entrega': formatDateBR(o.etaDate),
-          Transportadora: o.carrier || '',
-          Rastreio: o.tracking || '',
-          Observações: o.notes || '',
-          Anexos: getOrderAttachments(o).length,
-          'Última Atualização': lastHist ? `${formatDateTimeBR(lastHist.date)} - ${lastHist.note}` : ''
-        };
-      });
-    }
-
-    function exportExcel() {
-      if (!window.XLSX) {
-        showToast('Biblioteca Excel indisponível no momento.');
-        return;
-      }
-      const ws = XLSX.utils.json_to_sheet(buildExportRows());
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
-      XLSX.writeFile(wb, 'rastreio-pos-venda.xlsx');
-      showToast('Excel exportado com sucesso!');
-    }
-
-    function exportCsv() {
-      const rows = buildExportRows();
-      if (!rows.length) {
-        showToast('Nenhum dado para exportar.');
-        return;
-      }
-      const headers = Object.keys(rows[0]);
-      const csvLines = [
-        headers.join(';'),
-        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(';'))
-      ];
-      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'rastreio-pos-venda.csv';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      showToast('CSV exportado com sucesso!');
-    }
-
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'backup-rastreio-pos-venda.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      showToast('Backup JSON exportado!');
-    }
-
-    function closePdfReviewModal() {
-      document.getElementById('pdfReviewModal').classList.add('hidden');
-      pendingParsedOrders = [];
-    }
-
-    function confirmImportParsedOrders() {
-      if (pendingParsedOrders.length) {
-        orders = [...pendingParsedOrders, ...orders];
+    function deleteAttachment(orderId, idx) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o || !Array.isArray(o.attachments)) return;
+      const att = o.attachments[idx];
+      openConfirmModal('Excluir Anexo', `Deseja remover "${att?.name || 'este anexo'}"?`, () => {
+        o.attachments.splice(idx, 1);
         saveOrders();
-        renderAll();
-        showToast(`${pendingParsedOrders.length} pedido(s) importado(s)!`);
-      }
-      closePdfReviewModal();
-    }
-
-    function bindEvents() {
-      const btnTopMenu = document.getElementById('btnTopMenu');
-      const topMenuDropdown = document.getElementById('topMenuDropdown');
-      if (btnTopMenu && topMenuDropdown) {
-        btnTopMenu.addEventListener('click', (e) => {
-          e.stopPropagation();
-          topMenuDropdown.classList.toggle('hidden');
-        });
-      }
-
-      const btnStatusMenu = document.getElementById('btnStatusMenu');
-      const statusMenuDropdown = document.getElementById('statusMenuDropdown');
-      if (btnStatusMenu && statusMenuDropdown) {
-        btnStatusMenu.addEventListener('click', (e) => {
-          e.stopPropagation();
-          statusMenuDropdown.classList.toggle('hidden');
-        });
-      }
-
-      const btnMsgFilter = document.getElementById('btnMsgFilter');
-      const msgFilterDropdown = document.getElementById('msgFilterDropdown');
-      if (btnMsgFilter && msgFilterDropdown) {
-        btnMsgFilter.addEventListener('click', (e) => {
-          e.stopPropagation();
-          msgFilterDropdown.classList.toggle('hidden');
-          if (!msgFilterDropdown.classList.contains('hidden')) {
-            setTimeout(() => document.getElementById('msgFilterSearchInput')?.focus(), 50);
-          }
-        });
-        msgFilterDropdown.addEventListener('click', (e) => e.stopPropagation());
-      }
-      document.getElementById('msgFilterSearchInput')?.addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
-
-      document.addEventListener('click', () => {
-        if (topMenuDropdown) topMenuDropdown.classList.add('hidden');
-        if (statusMenuDropdown) statusMenuDropdown.classList.add('hidden');
-        if (msgFilterDropdown) msgFilterDropdown.classList.add('hidden');
-      });
-
-      document.getElementById('btnManageTemplates')?.addEventListener('click', openTemplatesModal);
-      document.getElementById('templateSearchInput')?.addEventListener('input', renderTemplatesList);
-      document.getElementById('templateFilterStatus')?.addEventListener('change', renderTemplatesList);
-      document.getElementById('templateForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('templateTitle').value.trim();
-        const status = document.getElementById('templateStatus').value;
-        const text = document.getElementById('templateText').value.trim();
-        const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
-        if (!title || !text) return;
-        if (idx >= 0 && idx < msgTemplates.length) {
-          msgTemplates[idx] = { title, status, text };
-          showToast('Modelo atualizado!');
-        } else {
-          msgTemplates.push({ title, status, text });
-          showToast('Modelo adicionado!');
-        }
-        saveTemplates();
-        resetTemplateForm();
-        renderTemplatesList();
-      });
-
-      document.getElementById('confirmModalBtn')?.addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeConfirmModal();
-        if (typeof cb === 'function') cb();
-      });
-
-      document.getElementById('btnNewOrder')?.addEventListener('click', openNewOrderModal);
-      document.getElementById('btnExportExcel')?.addEventListener('click', exportExcel);
-      document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
-      document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
-      document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
-      document.getElementById('btnLinkLocalFile')?.addEventListener('click', linkLocalDataFile);
-      document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
-      document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
-
-      document.getElementById('searchInput')?.addEventListener('input', (e) => {
-        currentSearch = e.target.value || '';
+        renderAttachmentList(o);
         renderOrders();
+        showToast('Anexo excluído.');
       });
-
-      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
-        currentSort = e.target.value;
-        const customBar = document.getElementById('customDateBar');
-        if (customBar) customBar.classList.toggle('hidden', currentSort !== 'custom');
-        renderOrders();
-      });
-      document.getElementById('customDateFrom')?.addEventListener('change', (e) => { customDateFrom = e.target.value; renderOrders(); });
-      document.getElementById('customDateTo')?.addEventListener('change', (e) => { customDateTo = e.target.value; renderOrders(); });
-      document.getElementById('btnCustomDateToday')?.addEventListener('click', () => {
-        const today = new Date().toISOString().slice(0, 10);
-        customDateFrom = today; customDateTo = today;
-        document.getElementById('customDateFrom').value = today;
-        document.getElementById('customDateTo').value = today;
-        renderOrders();
-      });
-      document.getElementById('btnCustomDateClear')?.addEventListener('click', () => {
-        customDateFrom = ''; customDateTo = '';
-        document.getElementById('customDateFrom').value = '';
-        document.getElementById('customDateTo').value = '';
-        renderOrders();
-      });
-
-      document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
-      document.getElementById('btnBulkApply')?.addEventListener('click', () => {
-        const st = document.getElementById('bulkStatusSelect')?.value;
-        if (!st || !selectedIds.size) return;
-        selectedIds.forEach(id => {
-          const o = orders.find(x => x.id === id);
-          if (o && o.status !== st) {
-            o.status = st;
-            o.history.push({ date: new Date().toISOString(), status: st, note: `Status alterado em lote para "${st}".`, auto: true });
-          }
-        });
-        saveOrders();
-        renderAll();
-        showToast('Status atualizado em lote!');
-      });
-      document.getElementById('btnBulkDelete')?.addEventListener('click', () => {
-        if (!selectedIds.size) return;
-        openConfirmModal('Excluir Pedidos', `Tem certeza que deseja excluir os ${selectedIds.size} pedidos selecionados?`, () => {
-          orders = orders.filter(o => !selectedIds.has(o.id));
-          selectedIds.clear();
-          saveOrders();
-          renderAll();
-          showToast('Pedidos selecionados excluídos.');
-        });
-      });
-
-      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('orderId').value;
-        const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
-        const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
-          if (file.size > 2 * 1024 * 1024) {
-            showToast(`Arquivo "${file.name}" excede 2 MB e foi ignorado.`);
-            resolve(null);
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        })));
-        const validNewAtts = readFiles.filter(Boolean);
-
-        const data = {
-          client: document.getElementById('orderClient').value.trim(),
-          orderNumber: document.getElementById('orderNumber').value.trim(),
-          nfe: document.getElementById('orderNfe').value.trim(),
-          phone: document.getElementById('orderPhone').value.trim(),
-          status: document.getElementById('orderStatus').value,
-          shipDate: document.getElementById('orderShipDate').value,
-          etaDate: document.getElementById('orderEtaDate').value,
-          carrier: document.getElementById('orderCarrier').value.trim(),
-          tracking: document.getElementById('orderTracking').value.trim(),
-          notes: document.getElementById('orderNotes').value.trim()
-        };
-
-        if (id) {
-          const o = orders.find(x => x.id === id);
-          if (o) {
-            const oldStatus = o.status;
-            Object.assign(o, data);
-            if (validNewAtts.length) setOrderAttachments(o, [...getOrderAttachments(o), ...validNewAtts]);
-            if (oldStatus !== data.status) {
-              o.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
-            }
-          }
-          showToast('Pedido atualizado!');
-        } else {
-          const newOrder = {
-            id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            ...data,
-            attachments: validNewAtts,
-            attachment: validNewAtts[0] || null,
-            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.', auto: true }],
-            createdAt: new Date().toISOString()
-          };
-          orders.unshift(newOrder);
-          showToast('Pedido cadastrado!');
-        }
-        saveOrders();
-        closeOrderModal();
-        renderAll();
-      });
-
-      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (!val) return;
-        const [status, note] = val.split('|');
-        if (status) document.getElementById('historyNewStatus').value = status;
-        if (note) document.getElementById('historyNewNote').value = note;
-      });
-
-      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const o = orders.find(x => x.id === currentHistoryOrderId);
-        if (!o) return;
-        const newStatus = document.getElementById('historyNewStatus').value;
-        const note = document.getElementById('historyNewNote').value.trim();
-        if (!note) return;
-        o.status = newStatus;
-        o.history = Array.isArray(o.history) ? o.history : [];
-        const newEntry = { date: new Date().toISOString(), status: newStatus, note, auto: false };
-        o.history.push(newEntry);
-        selectedHistoryKeys.add(getHistoryItemKey(newEntry));
-        document.getElementById('historyNewNote').value = '';
-        saveOrders();
-        renderHistoryTimeline(o);
-        renderAll();
-        showToast('Etapa registrada no histórico!');
-      });
-
-      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
-        const id = pendingQuickAttachOrderId;
-        const files = Array.from(e.target.files || []);
-        e.target.value = '';
-        await processAttachmentFilesForOrder(id, files);
-      });
-
-      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            if (Array.isArray(parsed)) {
-              orders = parsed.map(o => ({
-                ...o,
-                history: Array.isArray(o.history) ? o.history : [],
-                attachments: getOrderAttachments(o)
-              }));
-              saveOrders();
-              renderAll();
-              showToast(`Backup restaurado (${orders.length} pedidos).`);
-            }
-          } catch (err) {
-            showToast('Arquivo de backup inválido.');
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('pdfFileInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar PDFs Importados'));
-      document.getElementById('pdfFolderInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar Pedidos da Pasta'));
     }
 
-    async function extractTextFromPdfFile(file) {
-      if (!window.pdfjsLib) {
-        throw new Error('Biblioteca PDF.js não carregada.');
-      }
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
-      }
-      return fullText;
-    }
-
-    function extractAllPhones(text, excludeOrderNumber = '') {
-      const regex = /(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}/g;
-      const matches = text.match(regex) || [];
-      const orderDigits = String(excludeOrderNumber || '').replace(/\D/g, '');
-      const unique = [];
-      matches.forEach(m => {
-        const cleaned = m.trim().replace(/\s+/g, ' ');
-        const digits = cleaned.replace(/\D/g, '');
-        const hasPhoneMask = /[()-]/.test(cleaned);
-        if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) {
-          return;
-        }
-        if (orderDigits && digits === orderDigits) {
-          return;
-        }
-        if (cleaned && !unique.includes(cleaned)) unique.push(cleaned);
-      });
-      return unique.join(' / ');
-    }
-
-    function parseOrderFromPdfText(text, fileName) {
-      const orderMatch = text.match(/Pedido\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
-      const rawOrderNumber = orderMatch ? orderMatch[1] : String(Math.floor(1000 + Math.random() * 9000));
-      const orderNumber = rawOrderNumber.replace(/\D/g, '').slice(-5).padStart(5, '0');
-      const nfeMatch = text.match(/(?:NF-?e|Nota\s*Fiscal)\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
-
-      let client = '';
-      const razaoMatch = text.match(/Raz[ãa]o\s*Social\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[cç]o|Cpf|Cnpj|$))/i);
-      if (razaoMatch) {
-        client = razaoMatch[1].trim();
-      } else {
-        const fantasiaMatch = text.match(/Fantasia\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Fone|Endere[cç]o|Bairro|Cpf|Cnpj|$))/i);
-        if (fantasiaMatch) client = fantasiaMatch[1].trim();
-      }
-
-      let phones = '';
-      const foneSectionMatch = text.match(/Fone\s*[:\-]?\s*([\s\S]{1,120}?)(?=\s*(?:Endere[cç]o|Bairro|Munic[ií]pio|Cep|Tipo\s+de\s+Entrega|Cpf|Cnpj|Op\s+Comercial|Obs|Rela[cç][aã]o|$))/i);
-      if (foneSectionMatch) {
-        phones = extractAllPhones(foneSectionMatch[1], orderNumber);
-      }
-      if (!phones) {
-        const directFoneMatch = text.match(/(?:Fone|Telefone|Tel\.?|Cel\.?)\s*[:\-]?\s*((?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}(?:[\s\/,;]+(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4})*)/i);
-        if (directFoneMatch) {
-          phones = extractAllPhones(directFoneMatch[1], orderNumber);
-        }
-      }
-      if (!phones) {
-        const clientBlockMatch = text.match(/(?:Raz[ãa]o\s*Social|Fantasia)[\s\S]{0,600}?(?=Cpf|Cnpj|Rela[cç][aã]o\s+de\s+Produtos|$)/i);
-        if (clientBlockMatch) {
-          phones = extractAllPhones(clientBlockMatch[0], orderNumber);
-        }
-      }
-
-      let carrier = '';
-      const obsMatch = text.match(/Obs\s*[:\-]\s*([^\n\r]+)/i);
-      if (obsMatch) {
-        const obsText = obsMatch[1].trim();
-        const transpMatch = obsText.match(/Transp(?:ortadora)?\.?\s*[:\-]?\s*([^\n\r]+)/i);
-        if (transpMatch) {
-          const name = transpMatch[1].split(/\.{2,}|\s+[-–—]\s+|;/)[0].trim();
-          carrier = `TRANSP. ${name}`.trim();
-        } else {
-          carrier = obsText.split(/\.{2,}|;/)[0].trim();
-        }
-      } else {
-        const carrierMatch = text.match(/Transportadora\s*[:\-]\s*([^\n\r]{2,40})/i);
-        if (carrierMatch) {
-          carrier = `TRANSP. ${carrierMatch[1].trim()}`;
-        }
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-
-      return {
-        id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        client,
-        orderNumber,
-        nfe: nfeMatch ? nfeMatch[1] : '',
-        phone: phones,
-        status: 'Em separação',
-        shipDate: today,
-        etaDate: '',
-        carrier,
-        tracking: '',
-        notes: carrier ? `Transportadora: ${carrier}` : `Importado de ${fileName}`,
-        attachments: [],
-        attachment: null,
-        history: [{ date: new Date().toISOString(), status: 'Em separação', note: `Importado automaticamente de "${fileName}".`, auto: true }],
-        createdAt: new Date().toISOString()
-      };
-    }
-
-    function openPdfReviewModal(parsedList, title) {
-      pendingParsedOrders = parsedList;
-      document.getElementById('pdfReviewTitle').textContent = title || 'Revisar Pedidos Encontrados';
-      document.getElementById('pdfReviewSubtitle').textContent = `${parsedList.length} arquivo(s) lido(s). Confira antes de confirmar.`;
-      const body = document.getElementById('pdfReviewBody');
-      body.innerHTML = parsedList.length ? `
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
-              <tr>
-                <th class="p-2.5">Pedido</th>
-                <th class="p-2.5">NF-e</th>
-                <th class="p-2.5">Cliente</th>
-                <th class="p-2.5">Telefone(s)</th>
-                <th class="p-2.5">Transportadora</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${parsedList.map(p => `
-                <tr>
-                  <td class="p-2.5 font-semibold">${escapeHtml(p.orderNumber)}</td>
-                  <td class="p-2.5">${escapeHtml(p.nfe || '—')}</td>
-                  <td class="p-2.5">${escapeHtml(p.client)}</td>
-                  <td class="p-2.5">${escapeHtml(p.phone || '—')}</td>
-                  <td class="p-2.5">${escapeHtml(p.carrier || '—')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      ` : '<p class="text-xs text-slate-500 text-center py-6">Nenhum dado encontrado nos arquivos selecionados.</p>';
-      document.getElementById('pdfReviewModal').classList.remove('hidden');
-    }
-
-    async function handlePdfBatchInput(e, label) {
-      const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.pdf'));
-      e.target.value = '';
+    async function processFilesForOrder(o, fileList) {
+      const files = Array.from(fileList || []).filter(f => (f.type || '').startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
       if (!files.length) return;
-      showToast(`Lendo ${files.length} PDF(s)...`);
-      const parsed = [];
+      const added = [];
       for (const file of files) {
-        try {
-          const text = await extractTextFromPdfFile(file);
-          parsed.push(parseOrderFromPdfText(text, file.name));
-        } catch (err) {
-          console.warn('Erro ao ler PDF:', file.name, err);
+        if ((f_type => f_type.startsWith('image/'))(file.type || '')) {
+          const compressed = await compressImageFile(file);
+          if (compressed && isSafeDataUrl(compressed.dataUrl)) added.push(compressed);
+        } else if (file.size <= 2 * 1024 * 1024) {
+          const res = await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ name: file.name, type: 'application/pdf', size: file.size, dataUrl: reader.result });
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          });
+          if (res && isSafeDataUrl(res.dataUrl)) added.push(res);
+        } else {
+          showToast(`"${file.name}" excede 2 MB.`);
         }
       }
-      if (parsed.length) {
-        openPdfReviewModal(parsed, label);
-      } else {
-        showToast('Não foi possível extrair dados dos PDFs.');
+      if (added.length) {
+        o.attachments = [...(o.attachments || []), ...added];
+        saveOrders();
+        if (currentAttachmentOrderId === o.id) renderAttachmentList(o);
+        renderOrders();
+        showToast(`${added.length} anexo(s) adicionado(s)!`);
       }
     }
 
-    function getFilteredSortedOrders() {
+    // ---------------------------------------------------------
+    // FILTROS E RENDERIZAÇÃO
+    // ---------------------------------------------------------
+    function getFilteredOrders() {
       const q = (currentSearch || '').trim().toLowerCase();
       const mf = (currentMsgFilter || '').trim().toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
+
       let list = orders.filter(o => {
-        if (currentFilterStatus === 'Atrasados') {
-          if (!isOrderLate(o)) return false;
-        } else if (currentFilterStatus !== 'Todos') {
-          if (o.status !== currentFilterStatus) return false;
-        }
+        if (currentFilterStatus === 'Atrasados') { if (!isOrderLate(o)) return false; }
+        else if (currentFilterStatus !== 'Todos' && o.status !== currentFilterStatus) return false;
+
         if (mf) {
           const hist = Array.isArray(o.history) ? o.history : [];
           if (!hist.some(h => String(h.note || '').toLowerCase().includes(mf))) return false;
         }
+
         if (currentSort === 'todayMove') {
           if (!getOrderActivityDates(o).includes(today)) return false;
         } else if (currentSort === 'custom' && (customDateFrom || customDateTo)) {
-          const inRange = getOrderActivityDates(o).some(d => {
-            if (customDateFrom && d < customDateFrom) return false;
-            if (customDateTo && d > customDateTo) return false;
-            return true;
-          });
-          if (!inRange) return false;
+          const ok = getOrderActivityDates(o).some(d => (!customDateFrom || d >= customDateFrom) && (!customDateTo || d <= customDateTo));
+          if (!ok) return false;
         }
+
         if (q) {
           const histNotes = Array.isArray(o.history) ? o.history.map(h => h.note || '').join(' ') : '';
-          const hay = [
-            o.client, o.orderNumber, o.nfe, o.phone,
-            o.carrier, o.tracking, o.notes, o.status, histNotes
-          ].map(v => String(v || '').toLowerCase()).join(' ');
+          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status, histNotes].map(v => String(v || '').toLowerCase()).join(' ');
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      list.sort((a, b) => {
-        if (currentSort === 'etaAsc') return (a.etaDate || '9999-99-99').localeCompare(b.etaDate || '9999-99-99');
-        if (currentSort === 'shipDesc') return (b.shipDate || '').localeCompare(a.shipDate || '');
-        if (currentSort === 'clientAsc') return (a.client || '').localeCompare(b.client || '');
-        return (b.createdAt || '').localeCompare(a.createdAt || '');
-      });
+      list.sort((a, b) => currentSort === 'createdAsc' ? (a.createdAt || '').localeCompare(b.createdAt || '') : (b.createdAt || '').localeCompare(a.createdAt || ''));
       return list;
     }
 
-    function updateBulkBar() {
-      const bar = document.getElementById('bulkBar');
-      const countLbl = document.getElementById('bulkCountLabel');
-      const selAll = document.getElementById('selectAllCheckbox');
-      if (!bar || !countLbl) return;
-      if (selectedIds.size > 0) {
-        bar.classList.remove('hidden');
-        countLbl.textContent = `${selectedIds.size} selecionado(s)`;
-      } else {
-        bar.classList.add('hidden');
-      }
-      if (selAll) {
-        const visible = getFilteredSortedOrders();
-        selAll.checked = visible.length > 0 && visible.every(o => selectedIds.has(o.id));
-      }
+    function updateClearFiltersButton() {
+      const active = Boolean(currentSearch.trim() || currentFilterStatus !== 'Todos' || currentMsgFilter || currentSort !== 'createdDesc' || customDateFrom || customDateTo);
+      document.getElementById('btnClearAllFilters').classList.toggle('hidden', !active);
     }
 
-    function toggleSelectOrder(id, checked) {
-      if (checked) selectedIds.add(id);
-      else selectedIds.delete(id);
-      updateBulkBar();
-    }
-
-    function toggleSelectAll(checked) {
-      const visible = getFilteredSortedOrders();
-      if (checked) visible.forEach(o => selectedIds.add(o.id));
-      else visible.forEach(o => selectedIds.delete(o.id));
-      renderOrders();
-    }
-
-    function changeOrderStatusInline(id, newStatus) {
-      const o = orders.find(x => x.id === id);
-      if (!o || o.status === newStatus) return;
-      const oldStatus = o.status;
-      o.status = newStatus;
-      o.history = Array.isArray(o.history) ? o.history : [];
-      o.history.push({
-        date: new Date().toISOString(),
-        status: newStatus,
-        note: `Status alterado de "${oldStatus}" para "${newStatus}".`,
-        auto: true
-      });
-      saveOrders();
+    function clearAllFilters() {
+      currentSearch = '';
+      currentFilterStatus = 'Todos';
+      currentMsgFilter = '';
+      currentSort = 'createdDesc';
+      customDateFrom = '';
+      customDateTo = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'createdDesc';
+      document.getElementById('customDateBar').classList.add('hidden');
+      document.getElementById('customDateFrom').value = '';
+      document.getElementById('customDateTo').value = '';
+      document.getElementById('msgFilterSearchInput').value = '';
+      renderMsgFilterOptions('');
       renderAll();
-      showToast(`Pedido ${o.orderNumber}: status alterado para ${newStatus}.`);
+      showToast('Todos os filtros foram limpos.');
+    }
+
+    function setStatusFilter(st) {
+      currentFilterStatus = st;
+      document.getElementById('statusMenuDropdown').classList.add('hidden');
+      renderAll();
     }
 
     function setViewMode(mode) {
       viewMode = mode === 'list' ? 'list' : 'cards';
-      const cardsBtn = document.getElementById('viewCardsBtn');
-      const listBtn = document.getElementById('viewListBtn');
-      if (cardsBtn && listBtn) {
-        const active = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
-        const inactive = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        cardsBtn.className = viewMode === 'cards' ? active : inactive;
-        listBtn.className = viewMode === 'list' ? active : inactive;
-      }
+      const active = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
+      const inactive = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('viewCardsBtn').className = viewMode === 'cards' ? active : inactive;
+      document.getElementById('viewListBtn').className = viewMode === 'list' ? active : inactive;
       renderOrders();
-    }
-
-    function setStatusFilter(status) {
-      currentFilterStatus = status || 'Todos';
-      document.getElementById('statusMenuDropdown')?.classList.add('hidden');
-      renderAll();
     }
 
     function renderKpis() {
       const grid = document.getElementById('kpiGrid');
-      if (!grid) return;
       const counts = {
         'Todos': orders.length,
         'Em separação': orders.filter(o => o.status === 'Em separação').length,
@@ -2057,102 +1269,76 @@
         'Entregue': orders.filter(o => o.status === 'Entregue').length,
         'Pós-venda concluído': orders.filter(o => o.status === 'Pós-venda concluído').length
       };
-      const items = [
-        { key: 'Todos', label: 'Total', color: 'text-slate-900', ring: 'border-slate-300 bg-white' },
-        { key: 'Em separação', label: 'Em separação', color: 'text-amber-700', ring: 'border-amber-200 bg-amber-50/50' },
-        { key: 'Despachado', label: 'Despachado', color: 'text-blue-700', ring: 'border-blue-200 bg-blue-50/50' },
-        { key: 'Atrasados', label: 'Atrasados', color: 'text-rose-700', ring: 'border-rose-200 bg-rose-50/50' },
-        { key: 'Entregue', label: 'Entregue', color: 'text-emerald-700', ring: 'border-emerald-200 bg-emerald-50/50' },
-        { key: 'Pós-venda concluído', label: 'Pós-venda', color: 'text-purple-700', ring: 'border-purple-200 bg-purple-50/50' }
+      const cards = [
+        { k: 'Todos', l: 'Total', c: 'text-slate-900', b: 'border-slate-300 bg-white' },
+        { k: 'Em separação', l: 'Em separação', c: 'text-amber-700', b: 'border-amber-200 bg-amber-50/50' },
+        { k: 'Despachado', l: 'Despachado', c: 'text-blue-700', b: 'border-blue-200 bg-blue-50/50' },
+        { k: 'Atrasados', l: 'Atrasados', c: 'text-rose-700', b: 'border-rose-200 bg-rose-50/50' },
+        { k: 'Entregue', l: 'Entregue', c: 'text-emerald-700', b: 'border-emerald-200 bg-emerald-50/50' },
+        { k: 'Pós-venda concluído', l: 'Pós-venda', c: 'text-purple-700', b: 'border-purple-200 bg-purple-50/50' }
       ];
-      grid.innerHTML = items.map(it => {
-        const active = currentFilterStatus === it.key;
-        return `
-          <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-3 rounded-xl border ${it.ring} ${active ? 'ring-2 ring-blue-500 shadow-xs' : 'hover:shadow-xs'} transition">
-            <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.label}</span>
-            <span class="block text-xl font-extrabold mt-0.5 ${it.color}">${counts[it.key]}</span>
-          </button>
-        `;
-      }).join('');
+      grid.innerHTML = cards.map(it => `
+        <button type="button" onclick="setStatusFilter('${it.k}')" class="text-left p-3 rounded-xl border ${it.b} ${currentFilterStatus === it.k ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:shadow-sm'} transition">
+          <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.l}</span>
+          <span class="block text-xl font-extrabold mt-0.5 ${it.c}">${counts[it.k]}</span>
+        </button>
+      `).join('');
     }
 
     function renderStatusMenu() {
+      document.getElementById('statusMenuLabel').textContent = `Status: ${currentFilterStatus}`;
       const dd = document.getElementById('statusMenuDropdown');
-      const lbl = document.getElementById('statusMenuLabel');
-      if (lbl) lbl.textContent = `Status: ${currentFilterStatus}`;
-      if (!dd) return;
       const statuses = ['Todos', 'Em separação', 'Despachado', 'Atrasados', 'Entregue', 'Pós-venda concluído'];
       dd.innerHTML = statuses.map(st => {
-        const count = st === 'Todos'
-          ? orders.length
-          : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
+        const cnt = st === 'Todos' ? orders.length : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
         const active = currentFilterStatus === st;
-        return `
-          <button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
-            <span>${st}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${count}</span>
-          </button>
-        `;
+        return `<button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}"><span>${st}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${cnt}</span></button>`;
       }).join('');
     }
 
     function renderOrders() {
       const container = document.getElementById('ordersContainer');
-      if (!container) return;
-      const list = getFilteredSortedOrders();
-      updateBulkBar();
-
+      const list = getFilteredOrders();
       if (!list.length) {
-        container.innerHTML = `
-          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
-            <p class="text-sm font-semibold text-slate-700">Nenhum pedido encontrado</p>
-            <p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou clique em <strong>Novo Pedido</strong> para começar.</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center"><p class="text-sm font-semibold text-slate-700">Nenhum pedido encontrado</p><p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou clique em <strong>Limpar filtros</strong>.</p></div>`;
         return;
       }
 
       if (viewMode === 'list') {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-800 text-slate-200 uppercase text-[10px]">
                 <tr>
-                  <th class="px-2.5 py-2.5 w-8"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-blue-600" /></th>
-                  <th class="px-2.5 py-2.5">Pedido / NF-e</th>
-                  <th class="px-2.5 py-2.5">Cliente</th>
-                  <th class="px-2.5 py-2.5">Saída / Previsão</th>
-                  <th class="px-2.5 py-2.5">Transportadora</th>
-                  <th class="px-2.5 py-2.5">Status</th>
-                  <th class="px-2.5 py-2.5 text-right">Ações</th>
+                  <th class="px-3 py-2.5">Pedido / NF-e</th>
+                  <th class="px-3 py-2.5">Cliente</th>
+                  <th class="px-3 py-2.5">Saída / Previsão</th>
+                  <th class="px-3 py-2.5">Status</th>
+                  <th class="px-3 py-2.5">Anexos</th>
+                  <th class="px-3 py-2.5 text-right">Ações</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
                 ${list.map(o => {
                   const late = isOrderLate(o);
-                  const atts = getOrderAttachments(o);
+                  const atts = Array.isArray(o.attachments) ? o.attachments : [];
+                  const totalSz = getTotalAttachmentsSize(o);
                   return `
                     <tr class="hover:bg-slate-50">
-                      <td class="px-2.5 py-2.5"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
-                      <td class="px-2.5 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
-                      <td class="px-2.5 py-2.5 font-medium text-slate-800 max-w-[180px] truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}<div class="text-[10px] font-normal text-slate-400">${escapeHtml(o.phone || '—')}</div></td>
-                      <td class="px-2.5 py-2.5 whitespace-nowrap text-[11px]"><div class="text-slate-600">S: ${formatDateBR(o.shipDate)}</div><div class="${late ? 'text-rose-600 font-semibold' : 'text-slate-500'}">P: ${formatDateBR(o.etaDate)}</div></td>
-                      <td class="px-2.5 py-2.5 text-slate-600 max-w-[120px] truncate" title="${escapeHtml(o.carrier || '')}">${escapeHtml(o.carrier || '—')}</td>
-                      <td class="px-2.5 py-2.5">
-                        <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
-                          ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                        </select>
-                      </td>
-                      <td class="px-2.5 py-2.5 text-right whitespace-nowrap">
+                      <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">#${escapeHtml(o.orderNumber)}<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe || '—')}</div></td>
+                      <td class="px-3 py-2.5 font-medium text-slate-800 max-w-[190px] truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}<div class="text-[10px] text-slate-400 truncate">${escapeHtml(o.carrier || '—')}</div></td>
+                      <td class="px-3 py-2.5 whitespace-nowrap text-[11px]"><div class="text-slate-600">S: ${formatDateBR(o.shipDate)}</div><div class="${late ? 'text-rose-600 font-bold' : 'text-slate-500'}">P: ${formatDateBR(o.etaDate)}</div></td>
+                      <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${getStatusBadgeClasses(o.status, late)}">${late ? 'ATRASADO' : escapeHtml(o.status)}</span></td>
+                      <td class="px-3 py-2.5 text-[11px] text-slate-600 whitespace-nowrap">${atts.length ? `${atts.length} (${formatFileSize(totalSz)})` : '—'}</td>
+                      <td class="px-3 py-2.5 text-right whitespace-nowrap">
                         <div class="inline-flex flex-col gap-1 items-end">
                           <div class="flex gap-1">
-                            <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">WhatsApp</button>
-                            <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Histórico</button>
+                            <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Histórico / Zap</button>
+                            <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Anexos</button>
                           </div>
                           <div class="flex gap-1">
-                            <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Anex.${atts.length ? ` (${atts.length})` : ''}</button>
-                            <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-semibold">Editar</button>
-                            <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-semibold">Excl.</button>
+                            <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-semibold">Editar</button>
+                            <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-semibold">Excluir</button>
                           </div>
                         </div>
                       </td>
@@ -2170,52 +1356,36 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           ${list.map(o => {
             const late = isOrderLate(o);
-            const atts = getOrderAttachments(o);
-            const hist = Array.isArray(o.history) ? o.history : [];
-            const last = hist.length ? hist[hist.length - 1] : null;
+            const atts = Array.isArray(o.attachments) ? o.attachments : [];
+            const totalSz = getTotalAttachmentsSize(o);
+            const last = (o.history && o.history.length) ? o.history[o.history.length - 1] : null;
             return `
-              <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-xs hover:shadow-md transition p-4 flex flex-col gap-3">
+              <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-sm hover:shadow-md transition p-4 flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-start gap-2.5 min-w-0">
-                    <input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
-                        ${o.nfe ? `<span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
-                        ${late ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">ATRASADO</span>` : ''}
-                      </div>
-                      <h3 class="text-sm font-bold text-slate-900 mt-1 truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
+                      ${o.nfe ? `<span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
+                      ${late ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">ATRASADO</span>` : ''}
                     </div>
+                    <h3 class="text-sm font-bold text-slate-900 mt-1 truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
                   </div>
                   <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                  <div>
-                    <span class="text-[10px] uppercase font-semibold text-slate-400 block">Saída</span>
-                    <span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] uppercase font-semibold text-slate-400 block">Previsão</span>
-                    <span class="font-medium ${late ? 'text-rose-600' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span>
-                  </div>
-                  <div class="col-span-2 truncate">
-                    <span class="text-[10px] uppercase font-semibold text-slate-400">Transportadora: </span>
-                    <span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span>
-                  </div>
-                  <div class="col-span-2 truncate">
-                    <span class="text-[10px] uppercase font-semibold text-slate-400">Telefone: </span>
-                    <span class="font-medium text-slate-800">${escapeHtml(o.phone || '—')}</span>
-                  </div>
+                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Saída</span><span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span></div>
+                  <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Previsão</span><span class="font-medium ${late ? 'text-rose-600 font-bold' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span></div>
+                  <div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Transportadora: </span><span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span></div>
+                  ${o.tracking ? `<div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Rastreio: </span><span class="font-mono text-slate-700">${escapeHtml(o.tracking)}</span></div>` : ''}
                 </div>
 
-                ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última atualização:</span> ${escapeHtml(last.note)}</p>` : ''}
+                ${o.notes ? `<p class="text-[11px] text-slate-600 line-clamp-1"><span class="font-semibold text-slate-700">Obs:</span> ${escapeHtml(o.notes)}</p>` : ''}
+                ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última etapa:</span> ${escapeHtml(last.note)}</p>` : ''}
 
                 <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-auto">
-                  <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">WhatsApp</button>
-                  <button type="button" onclick="openMsgModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Msg</button>
-                  <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Histórico</button>
-                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                  <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Histórico / Zap</button>
+                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length} • ${formatFileSize(totalSz)})` : ''}</button>
                   <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
                   <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
                 </div>
@@ -2229,160 +1399,256 @@
     function renderAll() {
       renderKpis();
       renderStatusMenu();
+      updateClearFiltersButton();
       renderOrders();
     }
 
-    function initApp() {
-      try {
-        loadTemplates();
-        renderHistoryTemplateOptions();
-        renderMsgFilterOptions();
-      } catch (e) {
-        console.warn('Erro ao carregar modelos:', e);
-      }
-      try {
-        loadOrders();
-      } catch (e) {
-        console.warn('Erro ao carregar pedidos:', e);
-        orders = (Array.isArray(SAMPLE_ORDERS) ? SAMPLE_ORDERS : []).map(o => ({ ...o, history: [...(o.history || [])], attachments: [...(o.attachments || [])] }));
-      }
-      try {
-        bindEvents();
-      } catch (e) {
-        console.error('Erro ao registrar eventos:', e);
-      }
-      try {
-        renderAll();
-      } catch (e) {
-        console.error('Erro ao renderizar tela:', e);
-      }
+    // ---------------------------------------------------------
+    // EXPORTAÇÃO CSV E BACKUP JSON
+    // ---------------------------------------------------------
+    function exportCsv() {
+      const list = getFilteredOrders();
+      if (!list.length) { showToast('Nenhum pedido para exportar.'); return; }
+      const headers = ['Pedido', 'NF-e', 'Cliente', 'Telefone', 'Status', 'Saída', 'Previsão', 'Transportadora', 'Rastreio', 'Observações'];
+      const lines = [headers.join(';'), ...list.map(o => [o.orderNumber, o.nfe, o.client, o.phone, o.status, formatDateBR(o.shipDate), formatDateBR(o.etaDate), o.carrier, o.tracking, o.notes].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'rastreio-vhl-perfuracao.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('CSV exportado com sucesso!');
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
-      authDomain: "rastreio-s-c.firebaseapp.com",
-      projectId: "rastreio-s-c",
-      storageBucket: "rastreio-s-c.firebasestorage.app",
-      messagingSenderId: "165763461415",
-      appId: "1:165763461415:web:0f6a9d8d4b1b0570917902",
-      measurementId: "G-GHNHJBE3W3"
-    };
-
-    function setCloudStatus(text, colorClass, dotClass) {
-      const el = document.getElementById('cloudStatusBadge');
-      if (!el) return;
-      el.className = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${colorClass}`;
-      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span><span>${text}</span>`;
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ orders, msgTemplates, users }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'backup-rastreio-vhl.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('Backup JSON baixado!');
     }
 
-    async function initCloudSync() {
-      try {
-        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
+    // ---------------------------------------------------------
+    // EVENTOS
+    // ---------------------------------------------------------
+    function bindEvents() {
+      document.getElementById('btnTopMenu').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('topMenuDropdown').classList.toggle('hidden'); });
+      document.getElementById('btnStatusMenu').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('statusMenuDropdown').classList.toggle('hidden'); });
+      document.getElementById('btnMsgFilter').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dd = document.getElementById('msgFilterDropdown');
+        dd.classList.toggle('hidden');
+        if (!dd.classList.contains('hidden')) setTimeout(() => document.getElementById('msgFilterSearchInput').focus(), 40);
+      });
+      document.getElementById('msgFilterDropdown').addEventListener('click', (e) => e.stopPropagation());
+      document.getElementById('msgFilterSearchInput').addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
+      document.addEventListener('click', () => {
+        document.getElementById('topMenuDropdown').classList.add('hidden');
+        document.getElementById('statusMenuDropdown').classList.add('hidden');
+        document.getElementById('msgFilterDropdown').classList.add('hidden');
+      });
 
-        if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
-          setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
+      document.getElementById('confirmModalBtn').addEventListener('click', () => {
+        const cb = confirmCallback; closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Login
+      document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('authPassword').value;
+        const errEl = document.getElementById('authErrorMsg');
+        errEl.classList.add('hidden');
+        document.getElementById('authSuccessMsg').classList.add('hidden');
+        const found = users.find(u => u.email.toLowerCase() === email && u.password === pass && u.status === 'Ativo');
+        if (found) {
+          applySession({ name: found.name, email: found.email, role: found.role });
+          showToast(`Bem-vindo, ${found.name}!`);
+        } else {
+          errEl.textContent = 'E-mail ou senha inválidos (ou usuário inativo).';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnForgotPassword').addEventListener('click', () => {
+        const email = document.getElementById('authEmail').value.trim();
+        const okEl = document.getElementById('authSuccessMsg');
+        const errEl = document.getElementById('authErrorMsg');
+        errEl.classList.add('hidden');
+        if (!email) {
+          errEl.textContent = 'Informe seu e-mail acima para recuperar o acesso.';
+          errEl.classList.remove('hidden');
           return;
         }
+        okEl.textContent = `Instruções de recuperação enviadas para ${email} (simulação no modo local).`;
+        okEl.classList.remove('hidden');
+      });
 
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rastreio-pos-venda';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+      document.getElementById('btnSignOut').addEventListener('click', () => {
+        closeTopMenu();
+        applySession(null);
+        showToast('Você saiu da conta.');
+      });
 
-        let userCred;
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          userCred = await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          userCred = await signInAnonymously(auth);
-        }
-        const user = userCred.user;
-        if (!user) return;
+      // Busca e filtros
+      document.getElementById('searchInput').addEventListener('input', (e) => { currentSearch = e.target.value || ''; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        document.getElementById('customDateBar').classList.toggle('hidden', currentSort !== 'custom');
+        updateClearFiltersButton();
+        renderOrders();
+      });
+      document.getElementById('customDateFrom').addEventListener('change', (e) => { customDateFrom = e.target.value; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('customDateTo').addEventListener('change', (e) => { customDateTo = e.target.value; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('btnCustomDateToday').addEventListener('click', () => {
+        const t = new Date().toISOString().slice(0, 10);
+        customDateFrom = t; customDateTo = t;
+        document.getElementById('customDateFrom').value = t;
+        document.getElementById('customDateTo').value = t;
+        updateClearFiltersButton(); renderOrders();
+      });
+      document.getElementById('btnCustomDateClear').addEventListener('click', () => {
+        customDateFrom = ''; customDateTo = '';
+        document.getElementById('customDateFrom').value = '';
+        document.getElementById('customDateTo').value = '';
+        updateClearFiltersButton(); renderOrders();
+      });
 
-        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-        const syncedIds = new Set();
-        let isApplyingRemote = false;
-
-        onSnapshot(ordersCol, (snapshot) => {
-          isApplyingRemote = true;
-          const remoteList = [];
-          syncedIds.clear();
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            remoteList.push({
-              ...data,
-              id: docSnap.id,
-              history: Array.isArray(data.history) ? data.history : [],
-              attachments: getOrderAttachments(data)
-            });
-            syncedIds.add(docSnap.id);
-          });
-
-          if (remoteList.length === 0 && orders.length > 0) {
-            isApplyingRemote = false;
-            syncOrdersToCloud();
-          } else {
-            orders = remoteList;
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-            } catch (e) {}
-            renderAll();
-            isApplyingRemote = false;
-          }
-          setCloudStatus('Nuvem ativa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500');
-        }, (err) => {
-          console.error('Erro na sincronização em tempo real:', err);
-          setCloudStatus('Erro na nuvem', 'bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500');
-        });
-
-        async function syncOrdersToCloud() {
-          if (!user || isApplyingRemote) return;
-          try {
-            const currentIds = new Set(orders.map(o => o.id));
-            for (const o of orders) {
-              const payload = {
-                ...o,
-                history: Array.isArray(o.history) ? o.history : [],
-                attachments: getOrderAttachments(o)
-              };
-              await setDoc(doc(ordersCol, o.id), payload);
-              syncedIds.add(o.id);
-            }
-            for (const oldId of Array.from(syncedIds)) {
-              if (!currentIds.has(oldId)) {
-                await deleteDoc(doc(ordersCol, oldId));
-                syncedIds.delete(oldId);
-              }
-            }
-          } catch (err) {
-            console.warn('Falha ao enviar alterações para a nuvem:', err);
-          }
-        }
-
-        const originalSaveOrders = window.saveOrders;
-        window.saveOrders = function () {
-          if (typeof originalSaveOrders === 'function') originalSaveOrders();
-          syncOrdersToCloud();
+      // Pedido
+      document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('orderId').value;
+        const data = {
+          client: document.getElementById('orderClient').value.trim(),
+          orderNumber: document.getElementById('orderNumber').value.trim(),
+          nfe: document.getElementById('orderNfe').value.trim(),
+          phone: document.getElementById('orderPhone').value.trim(),
+          status: document.getElementById('orderStatus').value,
+          carrier: document.getElementById('orderCarrier').value.trim(),
+          tracking: document.getElementById('orderTracking').value.trim(),
+          shipDate: document.getElementById('orderShipDate').value,
+          etaDate: document.getElementById('orderEtaDate').value,
+          notes: document.getElementById('orderNotes').value.trim()
         };
-      } catch (err) {
-        console.warn('Não foi possível iniciar o Firebase:', err);
-        setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
-      }
+        let targetOrder;
+        if (id) {
+          targetOrder = orders.find(x => x.id === id);
+          if (targetOrder) Object.assign(targetOrder, data);
+          showToast('Pedido atualizado!');
+        } else {
+          targetOrder = {
+            id: 'ord-' + Date.now(),
+            ...data,
+            attachments: [],
+            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.' }],
+            createdAt: new Date().toISOString()
+          };
+          orders.unshift(targetOrder);
+          showToast('Pedido cadastrado!');
+        }
+        const files = document.getElementById('orderAttachmentInput').files;
+        if (files && files.length && targetOrder) await processFilesForOrder(targetOrder, files);
+        saveOrders();
+        closeOrderModal();
+        renderAll();
+      });
+
+      // Histórico
+      document.getElementById('historyTemplateSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        const [st, txt] = val.split('|');
+        if (st) document.getElementById('historyNewStatus').value = st;
+        if (txt) document.getElementById('historyNewNote').value = txt;
+      });
+      document.getElementById('historyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const o = orders.find(x => x.id === currentHistoryOrderId);
+        if (!o) return;
+        const st = document.getElementById('historyNewStatus').value;
+        const note = document.getElementById('historyNewNote').value.trim();
+        if (!note) return;
+        o.status = st;
+        o.history = Array.isArray(o.history) ? o.history : [];
+        o.history.push({ date: new Date().toISOString(), status: st, note });
+        saveOrders();
+        document.getElementById('historyNewNote').value = '';
+        renderHistoryTimeline(o);
+        renderAll();
+        showToast('Etapa registrada!');
+      });
+
+      // Modelos
+      document.getElementById('templateSearchInput').addEventListener('input', renderTemplatesList);
+      document.getElementById('templateFilterStatus').addEventListener('change', renderTemplatesList);
+      document.getElementById('templateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
+        const item = {
+          title: document.getElementById('templateTitle').value.trim(),
+          status: document.getElementById('templateStatus').value,
+          text: document.getElementById('templateText').value.trim()
+        };
+        if (idx >= 0) { msgTemplates[idx] = item; showToast('Modelo atualizado!'); }
+        else { msgTemplates.push(item); showToast('Modelo adicionado!'); }
+        saveTemplates(); resetTemplateForm(); renderTemplatesList();
+      });
+
+      // Usuários
+      document.getElementById('userForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = parseInt(document.getElementById('userEditIndex').value, 10);
+        const item = {
+          id: idx >= 0 ? users[idx].id : 'usr-' + Date.now(),
+          name: document.getElementById('userNameInput').value.trim(),
+          email: document.getElementById('userEmailInput').value.trim().toLowerCase(),
+          password: document.getElementById('userPasswordInput').value || (idx >= 0 ? users[idx].password : '123456'),
+          role: document.getElementById('userRoleInput').value,
+          status: document.getElementById('userStatusInput').value
+        };
+        if (idx >= 0) { users[idx] = item; showToast('Usuário atualizado!'); }
+        else { users.push(item); showToast('Usuário cadastrado!'); }
+        saveUsers(); resetUserForm(); renderUsersList();
+      });
+
+      // Anexos rápidos
+      document.getElementById('quickAttachInput').addEventListener('change', async (e) => {
+        const o = orders.find(x => x.id === pendingQuickAttachOrderId);
+        if (o && e.target.files.length) await processFilesForOrder(o, e.target.files);
+        e.target.value = '';
+      });
+
+      // Restaurar backup JSON
+      document.getElementById('backupFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed)) { orders = parsed; }
+            else if (parsed && Array.isArray(parsed.orders)) {
+              orders = parsed.orders;
+              if (Array.isArray(parsed.msgTemplates)) msgTemplates = parsed.msgTemplates;
+              if (Array.isArray(parsed.users)) users = parsed.users;
+            }
+            saveOrders(); saveTemplates(); saveUsers();
+            renderAll();
+            showToast('Backup restaurado com sucesso!');
+          } catch (err) { showToast('Arquivo de backup inválido.'); }
+        };
+        reader.readAsText(file);
+      });
     }
 
-    initCloudSync();
+    // Inicialização
+    loadAllData();
+    renderHistoryTemplateOptions();
+    renderMsgFilterOptions('');
+    bindEvents();
+    checkInitialSession();
   </script>
 </body>
 </html>
