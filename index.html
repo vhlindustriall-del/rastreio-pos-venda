@@ -25,367 +25,14 @@
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
 
   <!-- =========================================================
-       MODAL DE LOGIN (E-MAIL E SENHA — SEM LOGIN ANÔNIMO)
-       ========================================================= -->
-  <div id="authModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden">
-      <div class="bg-slate-900 px-6 py-5 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-base font-bold text-white leading-tight">Rastreio Pós-Venda</h2>
-          <p class="text-[11px] text-slate-300">VHL Perfuração • Goiânia - GO</p>
-        </div>
-      </div>
-
-      <form id="authForm" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
-          <input id="authEmail" type="email" required placeholder="seu@vhlperfuracao.com.br" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
-          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
-        </div>
-
-        <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-        <p id="authSuccessMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></p>
-
-        <button id="btnAuthSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Entrar no Sistema</button>
-
-        <div class="flex items-center justify-between pt-1">
-          <button id="btnForgotPassword" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline transition">Esqueci minha senha / Recuperar acesso</button>
-        </div>
-
-        <!-- Credenciais discretas para teste no modo local/demo -->
-        <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
-          <span>Modo local/demo: <strong class="text-slate-700">admin@vhlperfuracao.com.br</strong> / <strong class="text-slate-700">123456</strong></span>
-          <button type="button" onclick="fillDemoLogin()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 transition">Preencher</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       CABEÇALHO PRINCIPAL
-       ========================================================= -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
-          <div class="flex items-center gap-2">
-            <p class="text-[11px] text-slate-500 truncate hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
-            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span>Modo local</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Menu Suspenso -->
-        <div class="relative" id="topMenuWrapper">
-          <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition">
-            <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-            <span>Menu</span>
-          </button>
-
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-50">
-            <!-- Seção Usuário Conectado -->
-            <div class="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/70 rounded-t-xl">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Usuário Conectado</p>
-              <div class="flex items-center justify-between gap-2 mt-1">
-                <p id="menuUserName" class="text-xs font-bold text-slate-900 truncate">—</p>
-                <span id="menuUserRole" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 shrink-0">Admin</span>
-              </div>
-              <p id="menuUserEmail" class="text-[11px] text-slate-500 truncate">Não conectado</p>
-              <button id="btnSignOut" type="button" class="mt-2 w-full px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition text-center">Sair da conta</button>
-            </div>
-
-            <!-- Configurações -->
-            <p class="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Configurações</p>
-            <button type="button" onclick="openTemplatesModal(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-              <span>Modelos de Mensagens (18)</span>
-            </button>
-            <button type="button" onclick="openUsersModal(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-              <span>Gerenciar Usuários</span>
-            </button>
-
-            <div class="my-1.5 border-t border-slate-100"></div>
-            <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Exportação e Backup</p>
-            <button type="button" onclick="exportCsv(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M5 20h14a2 2 0 002-2V8l-6-6H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              <span>Exportar CSV / Excel</span>
-            </button>
-            <button type="button" onclick="exportBackupJson(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-              <span>Backup JSON</span>
-            </button>
-            <button type="button" onclick="document.getElementById('backupFileInput').click(); closeTopMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
-              <span>Restaurar Backup JSON</span>
-            </button>
-          </div>
-        </div>
-
-        <button id="btnNewOrder" type="button" onclick="openNewOrderModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-          </svg>
-          <span>Novo Pedido</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================
-       CONTEÚDO PRINCIPAL
-       ========================================================= -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
-    <!-- 6 Cards de KPIs -->
-    <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
-
-    <!-- Barra de Busca e Filtros Avançados -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="relative flex-1 min-w-0">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-          </svg>
-          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, rastreio, histórico..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <!-- Filtro Status -->
-          <div class="relative" id="statusMenuWrapper">
-            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-              <span id="statusMenuLabel">Status: Todos</span>
-              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="statusMenuDropdown" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
-          </div>
-
-          <!-- Ordenação / Período -->
-          <select id="sortSelect" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
-            <option value="createdDesc">Mais recentes</option>
-            <option value="createdAsc">Mais antigos</option>
-            <option value="todayMove">Movimento do Dia</option>
-            <option value="custom">Personalizado</option>
-          </select>
-
-          <!-- Filtro de Mensagens Pesquisável (Custom Dropdown) -->
-          <div class="relative" id="msgFilterWrapper">
-            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition max-w-[210px]">
-              <span id="msgFilterLabel" class="truncate">Mensagem: Todas</span>
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="msgFilterDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-40">
-              <div class="relative mb-1.5">
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-                <input id="msgFilterSearchInput" type="search" placeholder="Buscar mensagem por título, texto ou status..." class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-              </div>
-              <div id="msgFilterOptionsList" class="max-h-60 overflow-y-auto space-y-0.5"></div>
-            </div>
-          </div>
-
-          <!-- Alternador Cards / Lista -->
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
-            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
-          </div>
-
-          <!-- Botão Limpar Filtros -->
-          <button id="btnClearAllFilters" type="button" onclick="clearAllFilters()" class="hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            <span>Limpar filtros</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Barra de Período Personalizado -->
-      <div id="customDateBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-semibold text-slate-600">Período:</span>
-        <label class="inline-flex items-center gap-1 text-slate-600">De:
-          <input id="customDateFrom" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
-        </label>
-        <label class="inline-flex items-center gap-1 text-slate-600">Até:
-          <input id="customDateTo" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
-        </label>
-        <button id="btnCustomDateToday" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100 transition">Hoje</button>
-        <button id="btnCustomDateClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition">Limpar</button>
-      </div>
-    </section>
-
-    <!-- Container de Pedidos -->
-    <section id="ordersContainer"></section>
-  </main>
-
-  <!-- =========================================================
-       MODAL: NOVO / EDITAR PEDIDO
-       ========================================================= -->
-  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
-        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
-        <button type="button" onclick="closeOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="orderForm" class="p-5 space-y-4">
-        <input id="orderId" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
-            <input id="orderClient" type="text" required placeholder="Nome ou Razão Social" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº Pedido *</label>
-            <input id="orderNumber" type="text" required placeholder="Ex: 7041" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
-            <input id="orderNfe" type="text" placeholder="Ex: 5120" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="orderPhone" type="text" placeholder="(62) 99999-0000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="orderStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Em separação">Em separação</option>
-              <option value="Despachado">Despachado</option>
-              <option value="Entregue">Entregue</option>
-              <option value="Pós-venda concluído">Pós-venda concluído</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
-            <input id="orderCarrier" type="text" placeholder="Ex: Expresso Goiânia" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
-            <input id="orderTracking" type="text" placeholder="Opcional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
-            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
-            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
-            <textarea id="orderNotes" rows="2" placeholder="Ex: Martelo DTH M60, Bits PDC..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar Comprovante / Canhoto (Imagens são compactadas automaticamente)</label>
-            <input id="orderAttachmentInput" type="file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-            <div id="orderAttachmentInfo" class="text-[11px] text-slate-500 mt-1"></div>
-          </div>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Salvar Pedido</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: HISTÓRICO DE ETAPAS E WHATSAPP
-       ========================================================= -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div class="min-w-0">
-          <h2 class="text-base font-bold text-slate-900 truncate">Histórico de Etapas & WhatsApp</h2>
-          <p id="historyModalSubtitle" class="text-xs text-slate-500 truncate"></p>
-        </div>
-        <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div id="historyTimeline" class="p-5 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50"></div>
-
-      <form id="historyForm" class="p-4 border-t border-slate-200 bg-white rounded-b-2xl space-y-3 shrink-0">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <div class="flex flex-1 gap-1.5">
-            <select id="historyTemplateSelect" class="flex-1 px-2.5 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
-              <option value="">Selecionar mensagem modelo (18 prontas)...</option>
-            </select>
-            <button type="button" onclick="openTemplatesModal()" title="Gerenciar modelos" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 shrink-0">Editar</button>
-          </div>
-          <select id="historyNewStatus" class="px-2.5 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
-            <option value="Em separação">Em separação</option>
-            <option value="Despachado">Despachado</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Pós-venda concluído">Pós-venda concluído</option>
-          </select>
-        </div>
-
-        <textarea id="historyNewNote" rows="3" required placeholder="Digite ou selecione uma mensagem modelo acima..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="copyHistoryMessage()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Copiar mensagem</button>
-            <button type="button" onclick="openHistoryWhatsApp()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Abrir WhatsApp</button>
-          </div>
-          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Registrar no Histórico</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: ANEXOS
-       ========================================================= -->
-  <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div class="min-w-0">
-          <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
-          <p id="attachmentModalSubtitle" class="text-xs text-slate-500 truncate"></p>
-        </div>
-        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-        <span class="text-[11px] text-slate-500">Imagens compactadas automaticamente (máx. 1280px, JPEG 0.72)</span>
-        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">+ Adicionar Anexo</button>
-      </div>
-      <div id="attachmentModalContent" class="p-5 overflow-y-auto flex-1 space-y-2.5"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: GERENCIADOR DE MODELOS DE MENSAGENS (18)
+       MODAL: GERENCIADOR DE MODELOS DE MENSAGENS
        ========================================================= -->
   <div id="templatesModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <div>
           <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
-          <p class="text-xs text-slate-500">Crie, edite ou exclua as mensagens rápidas de pós-venda</p>
+          <p class="text-xs text-slate-500">Crie, edite ou exclua mensagens rápidas para o Histórico e WhatsApp</p>
         </div>
         <button type="button" onclick="closeTemplatesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -394,7 +41,7 @@
       <form id="templateForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
         <input id="templateEditIndex" type="hidden" value="-1" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="templateTitle" type="text" required placeholder="Título do modelo..." class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <input id="templateTitle" type="text" required placeholder="Título do modelo" class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
           <select id="templateStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
@@ -410,7 +57,7 @@
       </form>
       <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2 shrink-0">
         <input id="templateSearchInput" type="search" placeholder="Buscar modelo por título ou texto..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700">
+        <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:border-blue-500 focus:outline-none">
           <option value="Todos">Todos os status</option>
           <option value="Em separação">Em separação</option>
           <option value="Despachado">Despachado</option>
@@ -791,26 +438,27 @@
     // ---------------------------------------------------------
     // AUTENTICAÇÃO (LOCAL + PRONTO PARA FIREBASE AUTH)
     // ---------------------------------------------------------
-    function fillDemoLogin() {
-      document.getElementById('authEmail').value = 'admin@vhlperfuracao.com.br';
-      document.getElementById('authPassword').value = '123456';
-    }
-
     function applySession(user) {
       currentUser = user;
+      const authModal = document.getElementById('authModal');
+      const menuUserName = document.getElementById('menuUserName');
+      const menuUserEmail = document.getElementById('menuUserEmail');
+      const menuUserRole = document.getElementById('menuUserRole');
+      const ordersContainer = document.getElementById('ordersContainer');
+
       if (user) {
         try { localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(user)); } catch (e) {}
-        document.getElementById('authModal').classList.add('hidden');
-        document.getElementById('menuUserName').textContent = user.name || 'Usuário';
-        document.getElementById('menuUserEmail').textContent = user.email || '';
-        document.getElementById('menuUserRole').textContent = user.role || 'Operador';
+        if (authModal) authModal.classList.add('hidden');
+        if (menuUserName) menuUserName.textContent = user.name || 'Usuário';
+        if (menuUserEmail) menuUserEmail.textContent = user.email || '';
+        if (menuUserRole) menuUserRole.textContent = user.role || 'Operador';
         renderAll();
       } else {
         try { localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
-        document.getElementById('menuUserName').textContent = '—';
-        document.getElementById('menuUserEmail').textContent = 'Não conectado';
-        document.getElementById('ordersContainer').innerHTML = '';
-        document.getElementById('authModal').classList.remove('hidden');
+        if (menuUserName) menuUserName.textContent = '—';
+        if (menuUserEmail) menuUserEmail.textContent = 'Não conectado';
+        if (ordersContainer) ordersContainer.innerHTML = '';
+        if (authModal) authModal.classList.remove('hidden');
       }
     }
 
@@ -1122,25 +770,78 @@
       }
       container.innerHTML = atts.map((att, idx) => {
         const safe = isSafeDataUrl(att.dataUrl);
-        const isPdf = (att.type || '').includes('pdf');
+        const isPdf = (att.type || '').includes('pdf') || String(att.name || '').toLowerCase().endsWith('.pdf');
         return `
           <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-3 min-w-0 ${safe ? 'cursor-pointer' : ''}" ${safe ? `onclick="openAttachmentPreview('${o.id}', ${idx})"` : ''}>
               ${safe && !isPdf
-                ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
+                ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0 hover:opacity-90 transition" />`
                 : `<div class="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-[10px] font-bold shrink-0">PDF</div>`}
               <div class="min-w-0">
-                <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(att.name)}</p>
+                <p class="text-xs font-semibold text-slate-800 truncate ${safe ? 'hover:text-blue-600' : ''}">${escapeHtml(att.name)}</p>
                 <p class="text-[11px] text-slate-400">${formatFileSize(att.size)}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              ${safe ? `<button type="button" onclick="openAttachmentInNewTab('${o.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Abrir</button>` : ''}
+              ${safe ? `<button type="button" onclick="openAttachmentPreview('${o.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Visualizar</button>` : ''}
               ${safe ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Baixar</a>` : ''}
               <button type="button" onclick="deleteAttachment('${o.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function openAttachmentInNewTab(orderId, idx) {
+      const o = orders.find(x => x.id === orderId);
+      const att = o && Array.isArray(o.attachments) ? o.attachments[idx] : null;
+      if (!att || !isSafeDataUrl(att.dataUrl)) {
+        showToast('Não foi possível abrir este anexo.');
+        return;
+      }
+      try {
+        const parts = att.dataUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : (att.type || 'application/octet-stream');
+        const bstr = atob(parts[1]);
+        const n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([u8arr], { type: mime }));
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } catch (e) {
+        showToast('Erro ao abrir o anexo em nova aba.');
+      }
+    }
+
+    function openAttachmentPreview(orderId, idx) {
+      const o = orders.find(x => x.id === orderId);
+      const att = o && Array.isArray(o.attachments) ? o.attachments[idx] : null;
+      if (!att || !isSafeDataUrl(att.dataUrl)) {
+        showToast('Não foi possível visualizar este anexo.');
+        return;
+      }
+      const isPdf = (att.type || '').includes('pdf') || String(att.name || '').toLowerCase().endsWith('.pdf');
+      document.getElementById('previewFileName').textContent = att.name || 'Anexo';
+      document.getElementById('previewFileMeta').textContent = formatFileSize(att.size);
+      const dl = document.getElementById('previewDownloadBtn');
+      dl.href = att.dataUrl;
+      dl.download = att.name || 'anexo';
+
+      const area = document.getElementById('previewContentArea');
+      if (isPdf) {
+        area.innerHTML = `<iframe src="${att.dataUrl}" class="w-full h-full rounded-xl border border-slate-200 bg-white"></iframe>`;
+      } else {
+        area.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="max-w-full max-h-full rounded-xl shadow-md object-contain bg-white" />`;
+      }
+      document.getElementById('attachmentPreviewModal').classList.remove('hidden');
+    }
+
+    function closeAttachmentPreview() {
+      document.getElementById('attachmentPreviewModal').classList.add('hidden');
+      document.getElementById('previewContentArea').innerHTML = '';
     }
 
     function deleteAttachment(orderId, idx) {
@@ -1432,29 +1133,30 @@
     // EVENTOS
     // ---------------------------------------------------------
     function bindEvents() {
-      document.getElementById('btnTopMenu').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('topMenuDropdown').classList.toggle('hidden'); });
-      document.getElementById('btnStatusMenu').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('statusMenuDropdown').classList.toggle('hidden'); });
-      document.getElementById('btnMsgFilter').addEventListener('click', (e) => {
+      document.getElementById('btnTopMenu')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('topMenuDropdown')?.classList.toggle('hidden'); });
+      document.getElementById('btnStatusMenu')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('statusMenuDropdown')?.classList.toggle('hidden'); });
+      document.getElementById('btnMsgFilter')?.addEventListener('click', (e) => {
         e.stopPropagation();
         const dd = document.getElementById('msgFilterDropdown');
+        if (!dd) return;
         dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) setTimeout(() => document.getElementById('msgFilterSearchInput').focus(), 40);
+        if (!dd.classList.contains('hidden')) setTimeout(() => document.getElementById('msgFilterSearchInput')?.focus(), 40);
       });
-      document.getElementById('msgFilterDropdown').addEventListener('click', (e) => e.stopPropagation());
-      document.getElementById('msgFilterSearchInput').addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
+      document.getElementById('msgFilterDropdown')?.addEventListener('click', (e) => e.stopPropagation());
+      document.getElementById('msgFilterSearchInput')?.addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
       document.addEventListener('click', () => {
-        document.getElementById('topMenuDropdown').classList.add('hidden');
-        document.getElementById('statusMenuDropdown').classList.add('hidden');
-        document.getElementById('msgFilterDropdown').classList.add('hidden');
+        document.getElementById('topMenuDropdown')?.classList.add('hidden');
+        document.getElementById('statusMenuDropdown')?.classList.add('hidden');
+        document.getElementById('msgFilterDropdown')?.classList.add('hidden');
       });
 
-      document.getElementById('confirmModalBtn').addEventListener('click', () => {
+      document.getElementById('confirmModalBtn')?.addEventListener('click', () => {
         const cb = confirmCallback; closeConfirmModal();
         if (typeof cb === 'function') cb();
       });
 
       // Login
-      document.getElementById('authForm').addEventListener('submit', (e) => {
+      document.getElementById('authForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const pass = document.getElementById('authPassword').value;
@@ -1471,7 +1173,7 @@
         }
       });
 
-      document.getElementById('btnForgotPassword').addEventListener('click', () => {
+      document.getElementById('btnForgotPassword')?.addEventListener('click', () => {
         const email = document.getElementById('authEmail').value.trim();
         const okEl = document.getElementById('authSuccessMsg');
         const errEl = document.getElementById('authErrorMsg');
@@ -1485,30 +1187,30 @@
         okEl.classList.remove('hidden');
       });
 
-      document.getElementById('btnSignOut').addEventListener('click', () => {
+      document.getElementById('btnSignOut')?.addEventListener('click', () => {
         closeTopMenu();
         applySession(null);
         showToast('Você saiu da conta.');
       });
 
       // Busca e filtros
-      document.getElementById('searchInput').addEventListener('input', (e) => { currentSearch = e.target.value || ''; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('sortSelect').addEventListener('change', (e) => {
+      document.getElementById('searchInput')?.addEventListener('input', (e) => { currentSearch = e.target.value || ''; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
         currentSort = e.target.value;
-        document.getElementById('customDateBar').classList.toggle('hidden', currentSort !== 'custom');
+        document.getElementById('customDateBar')?.classList.toggle('hidden', currentSort !== 'custom');
         updateClearFiltersButton();
         renderOrders();
       });
-      document.getElementById('customDateFrom').addEventListener('change', (e) => { customDateFrom = e.target.value; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('customDateTo').addEventListener('change', (e) => { customDateTo = e.target.value; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('btnCustomDateToday').addEventListener('click', () => {
+      document.getElementById('customDateFrom')?.addEventListener('change', (e) => { customDateFrom = e.target.value; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('customDateTo')?.addEventListener('change', (e) => { customDateTo = e.target.value; updateClearFiltersButton(); renderOrders(); });
+      document.getElementById('btnCustomDateToday')?.addEventListener('click', () => {
         const t = new Date().toISOString().slice(0, 10);
         customDateFrom = t; customDateTo = t;
         document.getElementById('customDateFrom').value = t;
         document.getElementById('customDateTo').value = t;
         updateClearFiltersButton(); renderOrders();
       });
-      document.getElementById('btnCustomDateClear').addEventListener('click', () => {
+      document.getElementById('btnCustomDateClear')?.addEventListener('click', () => {
         customDateFrom = ''; customDateTo = '';
         document.getElementById('customDateFrom').value = '';
         document.getElementById('customDateTo').value = '';
@@ -1516,7 +1218,7 @@
       });
 
       // Pedido
-      document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('orderId').value;
         const data = {
@@ -1555,14 +1257,14 @@
       });
 
       // Histórico
-      document.getElementById('historyTemplateSelect').addEventListener('change', (e) => {
+      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
         const val = e.target.value;
         if (!val) return;
         const [st, txt] = val.split('|');
         if (st) document.getElementById('historyNewStatus').value = st;
         if (txt) document.getElementById('historyNewNote').value = txt;
       });
-      document.getElementById('historyForm').addEventListener('submit', (e) => {
+      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const o = orders.find(x => x.id === currentHistoryOrderId);
         if (!o) return;
@@ -1580,9 +1282,9 @@
       });
 
       // Modelos
-      document.getElementById('templateSearchInput').addEventListener('input', renderTemplatesList);
-      document.getElementById('templateFilterStatus').addEventListener('change', renderTemplatesList);
-      document.getElementById('templateForm').addEventListener('submit', (e) => {
+      document.getElementById('templateSearchInput')?.addEventListener('input', renderTemplatesList);
+      document.getElementById('templateFilterStatus')?.addEventListener('change', renderTemplatesList);
+      document.getElementById('templateForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
         const item = {
@@ -1596,7 +1298,7 @@
       });
 
       // Usuários
-      document.getElementById('userForm').addEventListener('submit', (e) => {
+      document.getElementById('userForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const idx = parseInt(document.getElementById('userEditIndex').value, 10);
         const item = {
@@ -1613,14 +1315,14 @@
       });
 
       // Anexos rápidos
-      document.getElementById('quickAttachInput').addEventListener('change', async (e) => {
+      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
         const o = orders.find(x => x.id === pendingQuickAttachOrderId);
         if (o && e.target.files.length) await processFilesForOrder(o, e.target.files);
         e.target.value = '';
       });
 
       // Restaurar backup JSON
-      document.getElementById('backupFileInput').addEventListener('change', (e) => {
+      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
