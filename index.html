@@ -63,19 +63,19 @@
        CABEÇALHO PRINCIPAL
        ========================================================= -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Rastreio Pós-Venda</h1>
-          <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xs sm:text-base font-extrabold text-slate-900 truncate">Rastreio Pós-Venda</h1>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <p class="text-[11px] text-slate-500 hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
-            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               <span>Conectando...</span>
             </span>
@@ -83,11 +83,11 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Menu dropdown -->
         <div class="relative">
-          <button id="btnTopMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <button id="btnTopMenu" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-sm transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             <span>Menu</span>
           </button>
           <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-40">
@@ -114,8 +114,9 @@
           </div>
         </div>
 
-        <button type="button" onclick="openNewOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
-          <span>+ Novo Pedido</span>
+        <button type="button" onclick="openNewOrderModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition">
+          <span class="sm:hidden">+ Novo</span>
+          <span class="hidden sm:inline">+ Novo Pedido</span>
         </button>
       </div>
     </div>
@@ -124,13 +125,13 @@
   <!-- =========================================================
        CONTEÚDO PRINCIPAL
        ========================================================= -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
-    <!-- Cards de KPIs -->
-    <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-6 py-3 sm:py-5 space-y-2.5 sm:space-y-4">
+    <!-- Cards de KPIs (3 por linha no celular, 6 no desktop) -->
+    <section id="kpiGrid" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></section>
 
     <!-- Barra de busca e filtros -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
-      <div class="flex flex-col lg:flex-row gap-2">
+    <section class="bg-white rounded-2xl border border-slate-200 p-2 sm:p-3 shadow-sm space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
           <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, transportadora ou histórico..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
@@ -1293,16 +1294,16 @@
       };
       const cards = [
         { k: 'Todos', l: 'Total', c: 'text-slate-900', b: 'border-slate-300 bg-white' },
-        { k: 'Em separação', l: 'Em separação', c: 'text-amber-700', b: 'border-amber-200 bg-amber-50/50' },
+        { k: 'Em separação', l: 'Separação', c: 'text-amber-700', b: 'border-amber-200 bg-amber-50/50' },
         { k: 'Despachado', l: 'Despachado', c: 'text-blue-700', b: 'border-blue-200 bg-blue-50/50' },
         { k: 'Atrasados', l: 'Atrasados', c: 'text-rose-700', b: 'border-rose-200 bg-rose-50/50' },
         { k: 'Entregue', l: 'Entregue', c: 'text-emerald-700', b: 'border-emerald-200 bg-emerald-50/50' },
         { k: 'Pós-venda concluído', l: 'Pós-venda', c: 'text-purple-700', b: 'border-purple-200 bg-purple-50/50' }
       ];
       grid.innerHTML = cards.map(it => `
-        <button type="button" onclick="setStatusFilter('${it.k}')" class="text-left p-3 rounded-xl border ${it.b} ${currentFilterStatus === it.k ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:shadow-sm'} transition">
-          <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.l}</span>
-          <span class="block text-xl font-extrabold mt-0.5 ${it.c}">${counts[it.k]}</span>
+        <button type="button" onclick="setStatusFilter('${it.k}')" class="text-left px-2.5 py-2 sm:p-3 rounded-xl border ${it.b} ${currentFilterStatus === it.k ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:shadow-sm'} transition flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-1">
+          <span class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">${it.l}</span>
+          <span class="block text-base sm:text-xl font-extrabold leading-none sm:mt-0.5 ${it.c}">${counts[it.k]}</span>
         </button>
       `).join('');
     }
@@ -1328,13 +1329,13 @@
 
       if (viewMode === 'list') {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-800 text-slate-200 uppercase text-[10px]">
-                <tr>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
                   <th class="px-3 py-2.5">Pedido / NF-e</th>
-                  <th class="px-3 py-2.5">Cliente</th>
-                  <th class="px-3 py-2.5">Saída / Previsão</th>
+                  <th class="px-3 py-2.5">Cliente / Transp.</th>
+                  <th class="px-3 py-2.5">Saída / Prev.</th>
                   <th class="px-3 py-2.5">Status</th>
                   <th class="px-3 py-2.5">Anexos</th>
                   <th class="px-3 py-2.5 text-right">Ações</th>
@@ -1406,10 +1407,10 @@
                 ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última etapa:</span> ${escapeHtml(last.note)}</p>` : ''}
 
                 <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-auto">
-                  <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Histórico / Zap</button>
-                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length} • ${formatFileSize(totalSz)})` : ''}</button>
-                  <button type="button" onclick="openEditModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
+                  <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Histórico / Zap</button>
+                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
+                  <button type="button" onclick="openEditModal('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
+                  <button type="button" onclick="deleteOrder('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
                 </div>
               </article>
             `;
@@ -1732,11 +1733,13 @@
       onAuthStateChanged(auth, (user) => {
         if (user) {
           updateCloudBadge(true, 'Nuvem ativa');
-          applySession({
-            name: user.displayName || user.email.split('@')[0],
-            email: user.email,
-            role: 'Admin'
-          });
+          if (typeof window.applySession === 'function') {
+            window.applySession({
+              name: user.displayName || user.email.split('@')[0],
+              email: user.email,
+              role: 'Admin'
+            });
+          }
 
           if (unsubscribeOrders) unsubscribeOrders();
           unsubscribeOrders = onSnapshot(ordersCol, (snap) => {
@@ -1744,7 +1747,7 @@
             snap.forEach((d) => remoteOrders.push({ ...d.data(), id: d.id }));
             if (remoteOrders.length > 0) {
               orders = remoteOrders;
-              renderAll();
+              if (typeof window.renderAll === 'function') window.renderAll();
             }
           }, (err) => {
             console.error('Erro Firestore:', err);
@@ -1753,7 +1756,7 @@
         } else {
           if (unsubscribeOrders) { unsubscribeOrders(); unsubscribeOrders = null; }
           updateCloudBadge(false, 'Desconectado');
-          applySession(null);
+          if (typeof window.applySession === 'function') window.applySession(null);
         }
       });
 
