@@ -1650,5 +1650,155 @@
     bindEvents();
     checkInitialSession();
   </script>
+
+  <!-- =========================================================
+       INTEGRAÇÃO FIREBASE REAL (AUTH E FIRESTORE)
+       Substitua as chaves abaixo pelas do seu projeto no Firebase Console
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
+      authDomain: "rastreio-s-c.firebaseapp.com",
+      projectId: "rastreio-s-c",
+      storageBucket: "rastreio-s-c.firebasestorage.app",
+      messagingSenderId: "165763461415",
+      appId: "1:165763461415:web:0f6a9d8d4b1b0570917902",
+      measurementId: "G-GHNHJBE3W3"
+    };
+
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("SUA_API_KEY");
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'vhl-rastreio-pos-venda';
+
+    function updateCloudBadge(isOnline, text) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      if (isOnline) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${text || 'Nuvem ativa'}</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${text || 'Modo local'}</span>`;
+      }
+    }
+
+    if (isConfigured) {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+      let unsubscribeOrders = null;
+
+      // Monitora sessão real do Firebase Auth (sem login anônimo)
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          updateCloudBadge(true, 'Nuvem ativa');
+          applySession({
+            name: user.displayName || user.email.split('@')[0],
+            email: user.email,
+            role: 'Admin'
+          });
+
+          if (unsubscribeOrders) unsubscribeOrders();
+          unsubscribeOrders = onSnapshot(ordersCol, (snap) => {
+            const remoteOrders = [];
+            snap.forEach((d) => remoteOrders.push({ ...d.data(), id: d.id }));
+            if (remoteOrders.length > 0) {
+              orders = remoteOrders;
+              renderAll();
+            }
+          }, (err) => {
+            console.error('Erro Firestore:', err);
+            updateCloudBadge(false, 'Erro na nuvem');
+          });
+        } else {
+          if (unsubscribeOrders) { unsubscribeOrders(); unsubscribeOrders = null; }
+          updateCloudBadge(false, 'Desconectado');
+          applySession(null);
+        }
+      });
+
+      // Substitui o login local pelo Firebase Auth real
+      const oldForm = document.getElementById('authForm');
+      if (oldForm) {
+        const newForm = oldForm.cloneNode(true);
+        oldForm.parentNode.replaceChild(newForm, oldForm);
+
+        newForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('authEmail').value.trim();
+          const pass = document.getElementById('authPassword').value;
+          const errEl = document.getElementById('authErrorMsg');
+          errEl.classList.add('hidden');
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            showToast('Login realizado na nuvem!');
+          } catch (err) {
+            errEl.textContent = 'E-mail ou senha inválidos (' + err.code + ').';
+            errEl.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('btnForgotPassword')?.addEventListener('click', async () => {
+          const email = document.getElementById('authEmail').value.trim();
+          const okEl = document.getElementById('authSuccessMsg');
+          const errEl = document.getElementById('authErrorMsg');
+          errEl.classList.add('hidden');
+          okEl.classList.add('hidden');
+          if (!email) {
+            errEl.textContent = 'Informe seu e-mail acima para recuperar o acesso.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          try {
+            await sendPasswordResetEmail(auth, email);
+            okEl.textContent = `E-mail de redefinição enviado para ${email}!`;
+            okEl.classList.remove('hidden');
+          } catch (err) {
+            errEl.textContent = 'Erro ao enviar e-mail: ' + err.code;
+            errEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      // Botão Sair conectado ao Firebase Auth
+      const oldSignOut = document.getElementById('btnSignOut');
+      if (oldSignOut) {
+        const newSignOut = oldSignOut.cloneNode(true);
+        oldSignOut.parentNode.replaceChild(newSignOut, oldSignOut);
+        newSignOut.addEventListener('click', async () => {
+          closeTopMenu();
+          await signOut(auth);
+          showToast('Você saiu da conta.');
+        });
+      }
+
+      // Sincroniza alterações locais para o Firestore
+      window.syncOrdersToCloud = async () => {
+        if (!auth.currentUser) return;
+        for (const o of orders) {
+          if (o && o.id) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
+          }
+        }
+      };
+    }
+  </script>
 </body>
 </html>
