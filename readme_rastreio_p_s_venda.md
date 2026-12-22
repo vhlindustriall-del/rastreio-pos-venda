@@ -1,28 +1,29 @@
 # Rastreio Pós-Venda — Saída e Chegada
 
-Aplicação web leve e responsiva para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore** e autenticação segura por **Firebase Authentication (E-mail e Senha)**.
+Aplicação web leve e responsiva para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore** e suporte a **backup local em JSON**.
 
 ## ✨ Funcionalidades
 
 - **Painel de KPIs em tempo real:** Total, Em separação, Despachado, Atrasados, Entregue e Pós-venda concluído.
 - **Filtros e visualização avançada:**
-  - Contador no topo da barra de filtros (**Exibindo X de Y pedido(s)**) atualizado em tempo real.
-  - Filtros por período: **Movimento do Dia** (saída, criação ou histórico na data atual) e **Personalizado** (intervalo **De / Até** com atalhos **Hoje** e **Limpar**).
-  - Alterne entre **Cards** (com borda lateral colorida por status) e **Lista (tabela)** de alto contraste e layout compacto — com botões de **Ações** empilhados em duas linhas para caber na tela sem rolagem horizontal.
-  - **Relatório de impressão (`@media print`)** baseado nos filtros, período e ordenação ativos.
-- **Autenticação Segura na Nuvem:** Login real por **E-mail e Senha** verificado diretamente pelo **Firebase Authentication** — nenhuma senha fica armazenada no código-fonte.
+  - **Filtro de Mensagens pesquisável na tela principal:** Dropdown personalizado com campo de busca em tempo real pelo título, texto ou status da mensagem registrada no histórico.
+  - **Filtros por período:** **Movimento do Dia** (saída, criação ou histórico na data atual) e **Personalizado** (intervalo **De / Até** com atalhos **Hoje** e **Limpar**).
+  - **Busca geral ampliada:** Pesquisa por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
+  - Alterne entre **Cards** e **Lista (tabela)** de alto contraste e layout compacto — com botões de **Ações** empilhados em duas linhas para caber na tela sem rolagem horizontal.
+- **Gerenciador de Modelos de Mensagens:**
+  - Crie, edite e exclua modelos de mensagens rápidas usados no **Histórico de Etapas** (acessível pelo **Menu → Configurações** ou pelo botão **Editar** dentro do Histórico).
+  - Busca por título/texto e filtro por status dentro do gerenciador.
+  - **18 modelos prontos** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*), incluindo variações para **retirada na loja pelo cliente** e **por terceiro autorizado**.
 - **Sincronização em Tempo Real (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
 - **Gestão Inteligente de Anexos:**
   - Upload por clique ou arrastar e soltar (imagens e PDFs de até 2 MB cada) com visualização em **Lista** ou **Cards**.
-  - **Compactação automática de imagens** (redimensiona até `1280px` e converte para JPEG qualidade `0.72` via `<canvas>`) antes de salvar no Firestore, evitando estourar o limite de 1 MB por documento.
+  - **Compactação automática de imagens** (redimensiona até `1280px` e converte para JPEG qualidade `0.72` via `<canvas>`) antes de salvar, economizando espaço.
   - Exibição do **tamanho de cada anexo** (`B`, `KB` ou `MB`) tanto em Cards quanto em Lista.
-  - Exclusão sincronizada via `updateDoc` sem duplicar o campo legado `attachment`.
-- **Confirmação de exclusão:** Modal de confirmação (**Cancelar** / **Confirmar Exclusão**) para pedidos, lotes e anexos, com feedback visual via Toast em caso de erro.
+- **Confirmação de exclusão:** Modal de confirmação (**Cancelar** / **Confirmar Exclusão**) para pedidos, lotes, anexos e modelos de mensagens.
 - **WhatsApp Integrado:** Envio direto de status atualizado, edição de mensagem personalizada e envio do histórico selecionado.
-- **Histórico de Etapas:** Linha do tempo com modelos de mensagem rápidos, filtros (`Todos`, `Por Status`, `Automáticos`) e seleção de itens.
-- **Importação de PDFs com deduplicação:** Leitura automática de pedidos/NF-e em PDF (arquivo único, múltiplos ou pasta inteira) com tela de revisão e higienização do campo `Transportadora / Envio`.
-- **Exportações e Backup:** Exportação para **Excel (`.xlsx`)**, **CSV** e backup completo em **JSON**.
-- **Atalho como Aplicativo (PWA):** Ícone vetorial de alto contraste (gradiente azul com caminhão preenchido e borda sutil) para melhor legibilidade tanto na aba do PC quanto na tela inicial do smartphone (Android e iOS).
+- **Histórico de Etapas:** Linha do tempo com seleção de itens, filtros (`Todos`, `Por Status`, `Automáticos`) e uso rápido dos modelos de mensagens.
+- **Importação de PDFs:** Leitura automática de pedidos/NF-e em PDF (arquivo único, múltiplos ou pasta inteira) com tela de revisão.
+- **Exportações e Backup:** Exportação para **Excel (`.xlsx`)**, **CSV**, backup completo em **JSON** e opção de **Vincular Arquivo Local**.
 
 ## 🚀 Como Publicar no GitHub Pages
 
@@ -35,7 +36,7 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
 ## ☁️ Configuração do Firebase (Nuvem e Segurança)
 
 1. Acesse o [Firebase Console](https://console.firebase.google.com) e crie um projeto.
-2. Ative o **Firestore Database** e configure a aba **Regras** para exigir autenticação (evita expiração de 30 dias e bloqueia acessos externos):
+2. Ative o **Firestore Database** e configure a aba **Regras** para exigir autenticação:
    ```javascript
    rules_version = '2';
    service cloud.firestore {
@@ -46,10 +47,9 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
      }
    }
    ```
-3. Em **Authentication → Método de login**, ative **E-mail/senha** (e desative o provedor **Anônimo**).
-4. Em **Authentication → Usuários**, clique em **Adicionar usuário** para cadastrar o e-mail e a senha de cada membro da equipe.
-5. Em **Authentication → Configurações → Domínios autorizados**, mantenha apenas o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
-6. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig` e cole em `DEFAULT_FIREBASE_CONFIG` no arquivo `index.html`.
+3. Em **Authentication → Método de login**, ative **E-mail/senha** (recomendado para produção) ou **Anônimo** (para testes rápidos).
+4. Em **Authentication → Configurações → Domínios autorizados**, adicione o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
+5. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig` e cole em `DEFAULT_FIREBASE_CONFIG` no arquivo `index.html`.
 
 ## 📱 Como Instalar como App
 
@@ -57,8 +57,7 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
 - **Android (Chrome):** Menu `⋮` → *Adicionar à tela inicial* / *Instalar app*.
 - **iPhone / iPad (Safari):** Botão *Compartilhar* → *Adicionar à Tela de Início*.
 
-## 🔐 Segurança
+## 🔐 Recomendações de Segurança
 
-- Nenhuma credencial de usuário fica salva no código HTML ou no `localStorage`.
-- O acesso aos dados no Firestore é liberado apenas para contas autenticadas via **Firebase Authentication**.
+- Para uso em produção com dados reais de clientes, ative o login por **E-mail/senha** no Firebase Authentication e desative o provedor **Anônimo**.
 - Toda a comunicação entre o navegador, o GitHub Pages e o Firebase trafega via **HTTPS**.

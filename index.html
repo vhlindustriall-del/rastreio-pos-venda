@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rastreio Pós-Venda — Saída e Chegada</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)' stroke='%2393c5fd' stroke-width='2'/%3E%3Cpath d='M10 20h26v22H10z' fill='%23ffffff'/%3E%3Cpath d='M36 26h11l7 8v8H36z' fill='%23dbeafe'/%3E%3Ccircle cx='20' cy='45' r='5' fill='%230f172a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='46' cy='45' r='5' fill='%230f172a' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,12) scale(1.8)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,7 +33,6 @@
   <!-- Cabeçalho -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <!-- Marca -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -53,7 +52,6 @@
         </div>
       </div>
 
-      <!-- Ações do Topo -->
       <div class="flex items-center gap-2 shrink-0">
         <div class="relative" id="topMenuWrapper">
           <button id="btnTopMenu" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-xs transition">
@@ -102,8 +100,8 @@
 
             <div class="my-1.5 border-t border-slate-100"></div>
             <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Configurações</p>
-            <button id="btnManageTemplates" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-violet-700 hover:bg-violet-50 flex items-center gap-2.5 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <button id="btnManageTemplates" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
               <span>Modelos de Mensagens</span>
             </button>
           </div>
@@ -119,25 +117,19 @@
     </div>
   </header>
 
-  <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-4">
-    <!-- Cards de Resumo (KPIs) -->
     <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
 
-    <!-- Barra de Filtros, Busca, Ordenação e Ações em Lote -->
     <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- Busca -->
         <div class="relative flex-1 min-w-0">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
           </svg>
-          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, histórico ou transportadora..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
+          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone ou transportadora..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
         </div>
 
-        <!-- Filtros e Visualização -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <!-- Dropdown de Filtro por Status -->
           <div class="relative" id="statusMenuWrapper">
             <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
               <span id="statusMenuLabel">Status: Todos</span>
@@ -148,22 +140,29 @@
             <div id="statusMenuDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40"></div>
           </div>
 
-          <!-- Ordenação / Período -->
-          <select id="sortSelect" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
+          <select id="sortSelect" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
             <option value="createdDesc">Mais recentes</option>
-            <option value="todayMove">Movimento do Dia</option>
-            <option value="custom">Personalizado</option>
             <option value="etaAsc">Previsão</option>
             <option value="shipDesc">Saída</option>
             <option value="clientAsc">A–Z</option>
+            <option value="todayMove">Movimento do Dia</option>
+            <option value="custom">Personalizado</option>
           </select>
 
-          <!-- Filtro por Mensagem (Histórico) -->
-          <select id="msgFilterSelect" class="max-w-[170px] sm:max-w-[200px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-blue-500 focus:outline-none">
-            <option value="">Mensagem: Todas</option>
-          </select>
+          <!-- Filtro de Mensagens (Dropdown com busca) -->
+          <div class="relative" id="msgFilterWrapper">
+            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition max-w-[200px]">
+              <span id="msgFilterLabel" class="truncate">Mensagem: Todas</span>
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div id="msgFilterDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-40">
+              <input id="msgFilterSearchInput" type="search" placeholder="Buscar mensagem..." class="w-full px-2.5 py-1.5 mb-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
+              <div id="msgFilterOptionsList" class="max-h-60 overflow-y-auto space-y-0.5"></div>
+            </div>
+          </div>
 
-          <!-- Alternar Cards / Lista -->
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
             <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
@@ -171,27 +170,19 @@
         </div>
       </div>
 
-      <!-- Contador de pedidos filtrados -->
-      <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-        <span id="filteredCountBadge">Exibindo 0 de 0 pedido(s)</span>
-      </div>
-
-      <!-- Barra de Datas Personalizadas -->
+      <!-- Barra de datas (Período Personalizado) -->
       <div id="customDateBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
         <span class="font-semibold text-slate-600">Período:</span>
-        <label class="inline-flex items-center gap-1.5">
-          <span class="text-slate-500">De</span>
-          <input id="customDateFrom" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
+        <label class="inline-flex items-center gap-1 text-slate-600">De:
+          <input id="customDateFrom" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
         </label>
-        <label class="inline-flex items-center gap-1.5">
-          <span class="text-slate-500">Até</span>
-          <input id="customDateTo" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
+        <label class="inline-flex items-center gap-1 text-slate-600">Até:
+          <input id="customDateTo" type="date" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
         </label>
-        <button type="button" onclick="setCustomDateToday()" class="px-2.5 py-1 rounded-lg font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Hoje</button>
-        <button type="button" onclick="clearCustomDateFilter()" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Limpar</button>
+        <button id="btnCustomDateToday" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100 transition">Hoje</button>
+        <button id="btnCustomDateClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition">Limpar</button>
       </div>
 
-      <!-- Barra de Ações em Lote -->
       <div id="bulkBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <input id="selectAllCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
@@ -211,7 +202,6 @@
       </div>
     </section>
 
-    <!-- Container dos Pedidos -->
     <section id="ordersContainer"></section>
   </main>
 
@@ -311,8 +301,12 @@
             <input id="historySelectAll" type="checkbox" checked onchange="toggleSelectAllHistory(this.checked)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
             <span>Marcar todos</span>
           </label>
-          <button type="button" onclick="copyFullHistory()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">Copiar Histórico</button>
-          <button type="button" onclick="sendFullHistoryWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">WhatsApp Histórico</button>
+          <button type="button" onclick="copyFullHistory()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+            <span>Copiar Histórico</span>
+          </button>
+          <button type="button" onclick="sendFullHistoryWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            <span>WhatsApp Histórico</span>
+          </button>
         </div>
       </div>
 
@@ -320,13 +314,11 @@
 
       <form id="historyForm" class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl space-y-2.5 shrink-0">
         <div class="flex flex-col sm:flex-row gap-2">
-          <div class="flex-1 flex items-center gap-1.5">
+          <div class="flex flex-1 gap-1.5">
             <select id="historyTemplateSelect" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
               <option value="">Usar mensagem modelo...</option>
             </select>
-            <button type="button" onclick="openTemplatesModal()" title="Gerenciar modelos de mensagens" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-violet-700 border border-slate-200 hover:bg-violet-50 transition shrink-0">
-              Editar
-            </button>
+            <button type="button" onclick="openTemplatesModal()" title="Gerenciar modelos de mensagens" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shrink-0">Editar</button>
           </div>
           <select id="historyNewStatus" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
             <option value="Em separação">Em separação</option>
@@ -343,7 +335,7 @@
     </div>
   </div>
 
-  <!-- Modal: Anexos do Pedido -->
+  <!-- Modal: Anexos do Pedido (Lista e Cards) -->
   <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
@@ -409,70 +401,64 @@
   </div>
 
   <!-- Modal: Gerenciador de Modelos de Mensagens -->
-  <div id="templatesModal" class="hidden fixed inset-0 z-[55] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+  <div id="templatesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <div>
           <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
-          <p class="text-xs text-slate-500">Crie, edite, pesquise ou exclua as mensagens usadas no histórico e no filtro.</p>
+          <p class="text-xs text-slate-500">Crie, edite ou exclua as mensagens rápidas do histórico</p>
         </div>
         <button type="button" onclick="closeTemplatesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-
-      <!-- Formulário de Novo / Editar Modelo -->
-      <form id="templateForm" class="p-4 bg-slate-50 border-b border-slate-100 space-y-2.5 shrink-0">
+      <form id="templateForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
         <input id="templateEditIndex" type="hidden" value="-1" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="templateTitle" type="text" required placeholder="Título do modelo (ex: Retirado na loja)" class="sm:col-span-2 px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <select id="templateStatus" class="px-2.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+          <input id="templateTitle" type="text" required placeholder="Título do modelo (ex: Aviso de atraso)" class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
+          <select id="templateStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
         </div>
-        <textarea id="templateText" rows="2" required placeholder="Texto da mensagem..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
+        <textarea id="templateText" rows="2" required placeholder="Texto da mensagem..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
         <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelTemplateEdit" type="button" onclick="resetTemplateForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">Cancelar</button>
-          <button id="btnSaveTemplate" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700">Adicionar Modelo</button>
+          <button id="btnCancelTemplateEdit" type="button" onclick="resetTemplateForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar edição</button>
+          <button id="btnSaveTemplate" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Adicionar Modelo</button>
         </div>
       </form>
-
-      <!-- Busca e Filtro por Status dos Modelos -->
-      <div class="px-4 py-2.5 bg-white border-b border-slate-100 flex flex-col sm:flex-row gap-2 shrink-0">
+      <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2 shrink-0">
         <input id="templateSearchInput" type="search" placeholder="Buscar modelo por título ou texto..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
         <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-blue-500 focus:outline-none">
-          <option value="Todos">Status: Todos</option>
+          <option value="Todos">Todos os status</option>
           <option value="Em separação">Em separação</option>
           <option value="Despachado">Despachado</option>
           <option value="Entregue">Entregue</option>
           <option value="Pós-venda concluído">Pós-venda concluído</option>
         </select>
       </div>
-
-      <!-- Lista de Modelos -->
       <div id="templatesListContainer" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmação de Exclusão -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
+      <div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
+        <p id="confirmModalMessage" class="text-xs text-slate-600 mt-1">Tem certeza que deseja excluir?</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
+        <button id="confirmModalBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Confirmar Exclusão</button>
+      </div>
     </div>
   </div>
 
   <!-- Toast de Notificação -->
   <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
-
-  <!-- Modal: Confirmação de Exclusão -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
-      <div class="space-y-1">
-        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
-        <p id="confirmModalMessage" class="text-xs text-slate-600">Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.</p>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
-        <button type="button" id="btnConfirmModalOk" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Confirmar Exclusão</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     try {
@@ -487,24 +473,24 @@
     const TEMPLATES_STORAGE_KEY = 'rastreio_msg_templates_v2';
 
     const DEFAULT_TEMPLATES = [
-      { status: 'Em separação', title: 'Confirmação de pedido recebido', text: 'Olá! Seu pedido já está em nossa fila de separação e conferência na expedição. Assim que for despachado, avisaremos por aqui!' },
-      { status: 'Em separação', title: 'Separação e conferência', text: 'Pedido em fase de separação, embalagem e conferência dos itens na expedição.' },
-      { status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora (ou sua retirada).' },
-      { status: 'Em separação', title: 'Lembrete de retirada na loja', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
-      { status: 'Despachado', title: 'Coletado pela transportadora', text: 'Pedido coletado pela transportadora e já está em trânsito para o seu destino.' },
-      { status: 'Despachado', title: 'NF-e emitida e despacho realizado', text: 'Sua Nota Fiscal foi emitida e o pedido já seguiu viagem pela transportadora. Em breve atualizaremos o andamento!' },
-      { status: 'Despachado', title: 'Em rota de entrega', text: 'Ótima notícia! Seu pedido saiu para entrega e deve chegar ao seu endereço em breve.' },
-      { status: 'Despachado', title: 'Aviso de pequeno atraso', text: 'Identificamos um pequeno atraso na rota de entrega. Já estamos acompanhando junto à transportadora para agilizar a chegada do seu pedido.' },
-      { status: 'Despachado', title: 'Tentativa de entrega / ausência', text: 'A transportadora informou que houve uma tentativa de entrega, mas não foi possível concluir. Poderia confirmar o melhor horário ou contato para nova tentativa?' },
-      { status: 'Despachado', title: 'Atualização de código de rastreio', text: 'Seu pedido está em trânsito e já temos o código de rastreio disponível para acompanhamento junto à transportadora.' },
-      { status: 'Entregue', title: 'Entrega confirmada', text: 'Entrega confirmada no destino! Esperamos que esteja tudo certo com o seu pedido. Obrigado pela confiança!' },
-      { status: 'Entregue', title: 'Retirado na loja (pelo cliente)', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja. Obrigado pela preferência e conte conosco sempre que precisar!' },
-      { status: 'Entregue', title: 'Retirado na loja (por terceiro autorizado)', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja pela pessoa autorizada. Esperamos que esteja tudo certo com os itens. Qualquer dúvida, estamos à disposição!' },
-      { status: 'Entregue', title: 'Confirmação de recebimento', text: 'Olá! Consta aqui que seu pedido foi entregue. Você recebeu tudo certinho e sem avarias?' },
-      { status: 'Entregue', title: 'Canhoto assinado recebido', text: 'Recebemos a confirmação de entrega com canhoto assinado. Qualquer dúvida ou necessidade, conte conosco!' },
-      { status: 'Pós-venda concluído', title: 'Pós-venda finalizado com sucesso', text: 'Contato de pós-venda realizado com sucesso! Ficamos felizes que tenha dado tudo certo com o pedido. Seguimos à disposição!' },
-      { status: 'Pós-venda concluído', title: 'Agradecimento e feedback', text: 'Agradecemos muito pela sua compra e preferência! Se puder nos contar como foi sua experiência, ficaremos muito gratos.' },
-      { status: 'Pós-venda concluído', title: 'Encerramento após suporte/troca', text: 'Atendimento de pós-venda concluído com a situação resolvida. Obrigado pela parceria e até a próxima!' }
+      { title: 'Confirmação de pedido recebido', status: 'Em separação', text: 'Olá! Seu pedido já está em nossa fila de separação e conferência na expedição. Assim que for despachado, avisaremos por aqui!' },
+      { title: 'Separação e conferência', status: 'Em separação', text: 'Pedido em fase de separação, embalagem e conferência dos itens na expedição.' },
+      { title: 'Aguardando coleta / retirada', status: 'Em separação', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora (ou sua retirada).' },
+      { title: 'Lembrete de retirada na loja', status: 'Em separação', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
+      { title: 'Coletado pela transportadora', status: 'Despachado', text: 'Pedido coletado pela transportadora e já está em trânsito para o seu destino.' },
+      { title: 'NF-e emitida e despacho realizado', status: 'Despachado', text: 'Sua Nota Fiscal foi emitida e o pedido já seguiu viagem pela transportadora. Em breve atualizaremos o andamento!' },
+      { title: 'Em rota de entrega', status: 'Despachado', text: 'Ótima notícia! Seu pedido saiu para entrega e deve chegar ao seu endereço em breve.' },
+      { title: 'Aviso de pequeno atraso', status: 'Despachado', text: 'Identificamos um pequeno atraso na rota de entrega. Já estamos acompanhando junto à transportadora para agilizar a chegada do seu pedido.' },
+      { title: 'Tentativa de entrega / ausência', status: 'Despachado', text: 'A transportadora informou que houve uma tentativa de entrega, mas não foi possível concluir. Poderia confirmar o melhor horário ou contato para nova tentativa?' },
+      { title: 'Atualização de código de rastreio', status: 'Despachado', text: 'Seu pedido está em trânsito e já temos o código de rastreio disponível para acompanhamento junto à transportadora.' },
+      { title: 'Entrega confirmada', status: 'Entregue', text: 'Entrega confirmada no destino! Esperamos que esteja tudo certo com o seu pedido. Obrigado pela confiança!' },
+      { title: 'Retirado na loja (pelo cliente)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja. Obrigado pela preferência e conte conosco sempre que precisar!' },
+      { title: 'Retirado na loja (por terceiro autorizado)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja pela pessoa autorizada. Esperamos que esteja tudo certo com os itens. Qualquer dúvida, estamos à disposição!' },
+      { title: 'Confirmação de recebimento', status: 'Entregue', text: 'Olá! Consta aqui que seu pedido foi entregue. Você recebeu tudo certinho e sem avarias?' },
+      { title: 'Canhoto assinado recebido', status: 'Entregue', text: 'Recebemos a confirmação de entrega com canhoto assinado. Qualquer dúvida ou necessidade, conte conosco!' },
+      { title: 'Pós-venda finalizado com sucesso', status: 'Pós-venda concluído', text: 'Contato de pós-venda realizado com sucesso! Ficamos felizes que tenha dado tudo certo com o pedido. Seguimos à disposição!' },
+      { title: 'Agradecimento e feedback', status: 'Pós-venda concluído', text: 'Agradecemos muito pela sua compra e preferência! Se puder nos contar como foi sua experiência, ficaremos muito gratos.' },
+      { title: 'Encerramento após suporte/troca', status: 'Pós-venda concluído', text: 'Atendimento de pós-venda concluído com a situação resolvida. Obrigado pela parceria e até a próxima!' }
     ];
 
     const SAMPLE_ORDERS = [
@@ -534,7 +520,7 @@
     ];
 
     let orders = [];
-    let msgTemplates = [...DEFAULT_TEMPLATES];
+    let msgTemplates = [];
     let selectedIds = new Set();
     let currentFilterStatus = 'Todos';
     let currentMsgFilter = '';
@@ -556,34 +542,9 @@
     let localFileSaveTimer = null;
     let confirmCallback = null;
 
-    async function copyTextSafe(text, successMsg) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        showToast(successMsg || 'Copiado!');
-      } catch (e) {
-        showToast('Não foi possível copiar o texto.');
-      }
-    }
-
-    function isValidAttachmentDataUrl(url) {
-      if (!url || typeof url !== 'string') return false;
-      return url.startsWith('data:image/') || url.startsWith('data:application/pdf');
-    }
-
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirmModalTitle').textContent = title || 'Confirmar exclusão';
-      document.getElementById('confirmModalMessage').textContent = message || 'Tem certeza que deseja excluir?';
+      document.getElementById('confirmModalMessage').textContent = message || 'Tem certeza?';
       confirmCallback = onConfirm;
       document.getElementById('confirmModal').classList.remove('hidden');
     }
@@ -591,6 +552,203 @@
     function closeConfirmModal() {
       document.getElementById('confirmModal').classList.add('hidden');
       confirmCallback = null;
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getAttachmentSizeBytes(att) {
+      if (att && att.size) return att.size;
+      if (att && att.dataUrl) {
+        const idx = String(att.dataUrl).indexOf(',');
+        if (idx !== -1) {
+          const b64 = String(att.dataUrl).slice(idx + 1);
+          return Math.round((b64.length * 3) / 4);
+        }
+      }
+      return 0;
+    }
+
+    function compressImageFile(file, maxDim = 1280, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const b64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
+            resolve({
+              name: (file.name || 'imagem').replace(/\.[^.]+$/, '.jpg'),
+              type: 'image/jpeg',
+              size: Math.round((b64Len * 3) / 4),
+              dataUrl
+            });
+          };
+          img.onerror = () => resolve({ name: file.name, type: file.type, size: file.size, dataUrl: ev.target.result });
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadTemplates() {
+      try {
+        const raw = localStorage.getItem(TEMPLATES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            msgTemplates = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      msgTemplates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+    }
+
+    function saveTemplates() {
+      try {
+        localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(msgTemplates));
+      } catch (e) {}
+      renderHistoryTemplateOptions();
+      renderMsgFilterOptions();
+    }
+
+    function renderHistoryTemplateOptions() {
+      const sel = document.getElementById('historyTemplateSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">Usar mensagem modelo...</option>` + msgTemplates.map(t => {
+        const val = `${t.status}|${t.text}`;
+        return `<option value="${escapeHtml(val)}">${escapeHtml(t.title)}</option>`;
+      }).join('');
+    }
+
+    function renderMsgFilterOptions(searchTerm = '') {
+      const listEl = document.getElementById('msgFilterOptionsList');
+      const lbl = document.getElementById('msgFilterLabel');
+      if (lbl) lbl.textContent = currentMsgFilter ? `Msg: ${currentMsgFilter}` : 'Mensagem: Todas';
+      if (!listEl) return;
+      const q = (searchTerm || '').trim().toLowerCase();
+      const filtered = msgTemplates.filter(t => !q || `${t.title} ${t.text} ${t.status}`.toLowerCase().includes(q));
+      listEl.innerHTML = `
+        <button type="button" onclick="selectMsgFilter('')" class="w-full px-2.5 py-1.5 text-left text-xs rounded-lg ${!currentMsgFilter ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}">Mensagem: Todas</button>
+        ${filtered.map(t => {
+          const active = currentMsgFilter === t.title;
+          return `<button type="button" onclick="selectMsgFilter('${escapeHtml(t.title)}')" class="w-full px-2.5 py-1.5 text-left text-xs rounded-lg truncate ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</button>`;
+        }).join('')}
+        ${!filtered.length ? '<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma mensagem encontrada.</p>' : ''}
+      `;
+    }
+
+    function selectMsgFilter(val) {
+      currentMsgFilter = val || '';
+      document.getElementById('msgFilterDropdown')?.classList.add('hidden');
+      renderMsgFilterOptions(document.getElementById('msgFilterSearchInput')?.value || '');
+      renderOrders();
+    }
+
+    function openTemplatesModal() {
+      resetTemplateForm();
+      renderTemplatesList();
+      document.getElementById('templatesModal')?.classList.remove('hidden');
+    }
+
+    function closeTemplatesModal() {
+      document.getElementById('templatesModal')?.classList.add('hidden');
+    }
+
+    function resetTemplateForm() {
+      document.getElementById('templateForm')?.reset();
+      const idx = document.getElementById('templateEditIndex');
+      if (idx) idx.value = '-1';
+      document.getElementById('btnCancelTemplateEdit')?.classList.add('hidden');
+      const saveBtn = document.getElementById('btnSaveTemplate');
+      if (saveBtn) saveBtn.textContent = 'Adicionar Modelo';
+    }
+
+    function editTemplate(index) {
+      const t = msgTemplates[index];
+      if (!t) return;
+      document.getElementById('templateEditIndex').value = String(index);
+      document.getElementById('templateTitle').value = t.title || '';
+      document.getElementById('templateStatus').value = t.status || 'Em separação';
+      document.getElementById('templateText').value = t.text || '';
+      document.getElementById('btnCancelTemplateEdit')?.classList.remove('hidden');
+      document.getElementById('btnSaveTemplate').textContent = 'Salvar Alterações';
+      document.getElementById('templateTitle')?.focus();
+    }
+
+    function deleteTemplate(index) {
+      const t = msgTemplates[index];
+      if (!t) return;
+      openConfirmModal('Excluir Modelo', `Deseja excluir o modelo "${t.title}"?`, () => {
+        msgTemplates.splice(index, 1);
+        saveTemplates();
+        renderTemplatesList();
+        showToast('Modelo excluído.');
+      });
+    }
+
+    function renderTemplatesList() {
+      const container = document.getElementById('templatesListContainer');
+      if (!container) return;
+      const q = (document.getElementById('templateSearchInput')?.value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('templateFilterStatus')?.value || 'Todos';
+      const items = msgTemplates
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => {
+          if (stFilter !== 'Todos' && t.status !== stFilter) return false;
+          if (q && !`${t.title || ''} ${t.text || ''} ${t.status || ''}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      if (!items.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum modelo encontrado.</p>`;
+        return;
+      }
+      container.innerHTML = items.map(({ t, idx }) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(t.status, false)}">${escapeHtml(t.status)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(t.text)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editTemplate(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
+            <button type="button" onclick="deleteTemplate(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getOrderActivityDates(o) {
+      const dates = [];
+      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
+      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
+      if (Array.isArray(o.history)) {
+        o.history.forEach(h => { if (h && h.date) dates.push(String(h.date).slice(0, 10)); });
+      }
+      return Array.from(new Set(dates));
     }
 
     function escapeHtml(str) {
@@ -674,153 +832,7 @@
       if (!o) return;
       const clean = Array.isArray(list) ? list : [];
       o.attachments = clean;
-      o.attachment = null;
-    }
-
-    function getOrderActivityDates(o) {
-      const dates = [];
-      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
-      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
-      if (Array.isArray(o.history)) {
-        o.history.forEach(h => {
-          if (h && h.date) dates.push(String(h.date).slice(0, 10));
-        });
-      }
-      return dates;
-    }
-
-    function setCustomDateToday() {
-      const today = new Date().toISOString().slice(0, 10);
-      customDateFrom = today;
-      customDateTo = today;
-      const f = document.getElementById('customDateFrom');
-      const t = document.getElementById('customDateTo');
-      if (f) f.value = today;
-      if (t) t.value = today;
-      renderOrders();
-    }
-
-    function clearCustomDateFilter() {
-      customDateFrom = '';
-      customDateTo = '';
-      const f = document.getElementById('customDateFrom');
-      const t = document.getElementById('customDateTo');
-      if (f) f.value = '';
-      if (t) t.value = '';
-      renderOrders();
-    }
-
-    function renderHistoryTemplateOptions() {
-      const sel = document.getElementById('historyTemplateSelect');
-      if (sel) {
-        sel.innerHTML = `<option value="">Usar mensagem modelo...</option>` +
-          msgTemplates.map(t =>
-            `<option value="${escapeHtml(t.status)}|${escapeHtml(t.text)}">${escapeHtml(t.title)}</option>`
-          ).join('');
-      }
-      const filterSel = document.getElementById('msgFilterSelect');
-      if (filterSel) {
-        filterSel.innerHTML = `<option value="">Mensagem: Todas</option>` +
-          msgTemplates.map(t =>
-            `<option value="${escapeHtml(t.text)}">${escapeHtml(t.title)}</option>`
-          ).join('');
-        filterSel.value = currentMsgFilter;
-      }
-    }
-
-    function loadTemplates() {
-      try {
-        const raw = localStorage.getItem(TEMPLATES_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            msgTemplates = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-      msgTemplates = [...DEFAULT_TEMPLATES];
-    }
-
-    function saveTemplates() {
-      try {
-        localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(msgTemplates));
-      } catch (e) {}
-      renderHistoryTemplateOptions();
-    }
-
-    function openTemplatesModal() {
-      document.getElementById('topMenuDropdown')?.classList.add('hidden');
-      resetTemplateForm();
-      renderTemplatesList();
-      document.getElementById('templatesModal')?.classList.remove('hidden');
-    }
-
-    function closeTemplatesModal() {
-      document.getElementById('templatesModal')?.classList.add('hidden');
-    }
-
-    function resetTemplateForm() {
-      document.getElementById('templateEditIndex').value = '-1';
-      document.getElementById('templateTitle').value = '';
-      document.getElementById('templateText').value = '';
-      document.getElementById('templateStatus').value = 'Em separação';
-      document.getElementById('btnSaveTemplate').textContent = 'Adicionar Modelo';
-      document.getElementById('btnCancelTemplateEdit').classList.add('hidden');
-    }
-
-    function editTemplateItem(idx) {
-      const t = msgTemplates[idx];
-      if (!t) return;
-      document.getElementById('templateEditIndex').value = String(idx);
-      document.getElementById('templateTitle').value = t.title || '';
-      document.getElementById('templateStatus').value = t.status || 'Em separação';
-      document.getElementById('templateText').value = t.text || '';
-      document.getElementById('btnSaveTemplate').textContent = 'Salvar Alteração';
-      document.getElementById('btnCancelTemplateEdit').classList.remove('hidden');
-    }
-
-    function deleteTemplateItem(idx) {
-      msgTemplates.splice(idx, 1);
-      saveTemplates();
-      renderTemplatesList();
-      showToast('Modelo removido.');
-    }
-
-    function renderTemplatesList() {
-      const container = document.getElementById('templatesListContainer');
-      if (!container) return;
-      const q = (document.getElementById('templateSearchInput')?.value || '').trim().toLowerCase();
-      const stFilter = document.getElementById('templateFilterStatus')?.value || 'Todos';
-
-      const filtered = msgTemplates
-        .map((t, idx) => ({ t, idx }))
-        .filter(({ t }) => {
-          if (stFilter !== 'Todos' && t.status !== stFilter) return false;
-          if (q && !(`${t.title} ${t.text} ${t.status}`.toLowerCase().includes(q))) return false;
-          return true;
-        });
-
-      if (!filtered.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum modelo encontrado.</p>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(({ t, idx }) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0 space-y-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold text-slate-900">${escapeHtml(t.title)}</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(t.status, false)}">${escapeHtml(t.status)}</span>
-            </div>
-            <p class="text-xs text-slate-600">${escapeHtml(t.text)}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editTemplateItem(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
-            <button type="button" onclick="deleteTemplateItem(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-          </div>
-        </div>
-      `).join('');
+      o.attachment = clean.length ? clean[0] : null;
     }
 
     function loadOrders() {
@@ -837,7 +849,9 @@
             return;
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('localStorage indisponível, usando dados de exemplo:', e);
+      }
       orders = SAMPLE_ORDERS.map(o => ({
         ...o,
         history: [...(o.history || [])],
@@ -849,6 +863,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
       } catch (e) {
+        console.warn('Não foi possível salvar no localStorage:', e);
         showToast('Atenção: limite de armazenamento local atingido.');
       }
       scheduleLocalFileSync();
@@ -859,10 +874,19 @@
       clearTimeout(localFileSaveTimer);
       localFileSaveTimer = setTimeout(async () => {
         try {
+          if (localFileHandle.queryPermission) {
+            const perm = await localFileHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && localFileHandle.requestPermission) {
+              const req = await localFileHandle.requestPermission({ mode: 'readwrite' });
+              if (req !== 'granted') throw new Error('Permissão de escrita negada.');
+            }
+          }
           const writable = await localFileHandle.createWritable();
           await writable.write(JSON.stringify(orders, null, 2));
           await writable.close();
         } catch (err) {
+          console.warn('Falha ao gravar no arquivo local:', err);
+          showToast('Permissão expirada no arquivo local. Vincule novamente no Menu.');
           localFileHandle = null;
           updateLocalFileButtonLabel();
         }
@@ -872,12 +896,15 @@
     function updateLocalFileButtonLabel() {
       const lbl = document.getElementById('btnLinkLocalFileLabel');
       if (!lbl) return;
-      lbl.textContent = localFileHandle ? `Vinculado: ${localFileHandle.name}` : 'Vincular Arquivo Local';
+      lbl.textContent = localFileHandle
+        ? `Vinculado: ${localFileHandle.name}`
+        : 'Vincular Arquivo Local';
     }
 
     async function linkLocalDataFile() {
       if (!window.showSaveFilePicker) {
-        showToast('Use Exportar Backup neste navegador.');
+        showToast('Este navegador bloqueou a escrita direta. Use Exportar Backup para salvar.');
+        document.getElementById('backupFileInput')?.click();
         return;
       }
       try {
@@ -885,12 +912,24 @@
           suggestedName: 'dados-rastreio.json',
           types: [{ description: 'Banco Local (JSON)', accept: { 'application/json': ['.json'] } }]
         });
+        if (handle.requestPermission) {
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            showToast('Permissão de leitura/escrita não concedida para o arquivo.');
+            return;
+          }
+        }
         const file = await handle.getFile();
         if (file && file.size > 2) {
-          const parsed = JSON.parse(await file.text());
+          const text = await file.text();
+          const parsed = JSON.parse(text);
           if (Array.isArray(parsed)) {
-            orders = parsed.map(o => ({ ...o, history: Array.isArray(o.history) ? o.history : [], attachments: getOrderAttachments(o) }));
-            saveOrders();
+            orders = parsed.map(o => ({
+              ...o,
+              history: Array.isArray(o.history) ? o.history : [],
+              attachments: getOrderAttachments(o)
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
             renderAll();
           }
         }
@@ -899,38 +938,13 @@
         await writable.close();
         localFileHandle = handle;
         updateLocalFileButtonLabel();
-        showToast(`Arquivo "${handle.name}" vinculado!`);
-      } catch (err) {}
-    }
-
-    function compressImageFile(file, maxWidth = 1280, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / (img.width || 1));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({ name: file.name, type: 'image/jpeg', dataUrl, size: Math.round((dataUrl.length * 3) / 4) });
-          };
-          img.onerror = () => resolve({ name: file.name, type: file.type, dataUrl: ev.target.result, size: file.size });
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function formatFileSize(bytes) {
-      if (!bytes || bytes <= 0) return '';
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        showToast(`Arquivo "${handle.name}" vinculado (leitura e escrita ativas)!`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          console.warn('Erro ao vincular arquivo local:', err);
+          showToast('Abra o arquivo baixado no Chrome/Edge para vínculo automático, ou use Exportar/Importar Backup.');
+        }
+      }
     }
 
     function openNewOrderModal() {
@@ -969,24 +983,23 @@
     function deleteOrder(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      openConfirmModal(
-        'Excluir Pedido',
-        `Deseja realmente excluir o pedido #${o.orderNumber} (${o.client})?`,
-        () => {
-          orders = orders.filter(x => x.id !== id);
-          selectedIds.delete(id);
-          saveOrders({ deletedId: id });
-          renderAll();
-          showToast(`Pedido ${o.orderNumber} excluído.`);
-        }
-      );
+      openConfirmModal('Excluir Pedido', `Tem certeza que deseja excluir o Pedido ${o.orderNumber} (${o.client})?`, () => {
+        orders = orders.filter(x => x.id !== id);
+        selectedIds.delete(id);
+        saveOrders();
+        renderAll();
+        showToast(`Pedido ${o.orderNumber} excluído.`);
+      });
     }
 
     function triggerQuickAttach(id) {
       if (!id) return;
       pendingQuickAttachOrderId = id;
       const input = document.getElementById('quickAttachInput');
-      if (input) { input.value = ''; input.click(); }
+      if (input) {
+        input.value = '';
+        input.click();
+      }
     }
 
     function openAttachmentModal(id) {
@@ -1022,108 +1035,196 @@
       if (!o || !container) return;
       const atts = getOrderAttachments(o);
 
+      const dropZoneHtml = `
+        <div id="attachmentDropZone"
+          ondragover="handleAttachmentDragOver(event)"
+          ondragleave="handleAttachmentDragLeave(event)"
+          ondrop="handleAttachmentDrop(event, '${o.id}')"
+          onclick="triggerQuickAttach('${o.id}')"
+          class="mb-4 p-4 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl bg-slate-50/80 hover:bg-blue-50/40 text-center cursor-pointer transition">
+          <div class="flex flex-col items-center justify-center gap-1 pointer-events-none">
+            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <p class="text-xs font-semibold text-slate-700">Arraste e solte arquivos aqui ou <span class="text-blue-600 underline">clique para selecionar</span></p>
+            <p class="text-[11px] text-slate-400">Imagens ou PDF (máx. 2 MB cada)</p>
+          </div>
+        </div>
+      `;
+
       if (!atts.length) {
-        container.innerHTML = `<div class="text-center py-8 border border-dashed border-slate-200 rounded-xl"><p class="text-xs font-medium text-slate-500">Nenhum anexo vinculado a este pedido ainda.</p></div>`;
+        container.innerHTML = dropZoneHtml + `
+          <div class="text-center py-6 border border-dashed border-slate-200 rounded-xl">
+            <p class="text-xs font-medium text-slate-500">Nenhum anexo vinculado a este pedido ainda.</p>
+          </div>
+        `;
         return;
       }
 
       if (attachmentViewMode === 'cards') {
-        container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">${atts.map((att, idx) => {
-          const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
-          const safeUrl = isValidAttachmentDataUrl(att.dataUrl) ? att.dataUrl : '';
-          const sz = formatFileSize(att.size);
-          return `<div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2 bg-slate-50">
-            <div class="h-28 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-              ${isPdf || !safeUrl ? `<span class="text-xs font-bold text-rose-600 px-2 py-1 rounded bg-rose-50">${isPdf ? 'PDF' : 'INVÁLIDO'}</span>` : `<img src="${safeUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />`}
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(att.name)}</p>
-              ${sz ? `<p class="text-[10px] text-slate-400">${sz}</p>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
-              <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-            </div>
-          </div>`;
-        }).join('')}</div>`;
+        container.innerHTML = dropZoneHtml + `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${atts.map((att, idx) => {
+              const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+              return `
+                <div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2 bg-slate-50">
+                  <div class="h-28 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                    ${isPdf
+                      ? `<span class="text-xs font-bold text-rose-600 px-2 py-1 rounded bg-rose-50">PDF</span>`
+                      : `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-full h-full object-cover" />`}
+                  </div>
+                  <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
+                  <p class="text-[11px] text-slate-400">${formatFileSize(getAttachmentSizeBytes(att))}</p>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
+                    <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Baixar</button>
+                    <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
         return;
       }
 
-      container.innerHTML = `<div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">${atts.map((att, idx) => {
-        const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
-        const sz = formatFileSize(att.size);
-        return `<div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="px-2 py-1 rounded-md text-[10px] font-bold ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isPdf ? 'PDF' : 'IMG'}</span>
-            <div class="min-w-0">
-              <span class="text-xs font-semibold text-slate-800 truncate block max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
-              ${sz ? `<span class="text-[10px] text-slate-400">${sz}</span>` : ''}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
-            <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-          </div>
-        </div>`;
-      }).join('')}</div>`;
+      container.innerHTML = dropZoneHtml + `
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          ${atts.map((att, idx) => {
+            const isPdf = (att.type || '').includes('pdf') || (att.name || '').toLowerCase().endsWith('.pdf');
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-slate-50">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-1 rounded-md text-[10px] font-bold ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isPdf ? 'PDF' : 'IMG'}</span>
+                  <div class="min-w-0">
+                    <span class="text-xs font-semibold text-slate-800 truncate block max-w-[220px] sm:max-w-md">${escapeHtml(att.name)}</span>
+                    <span class="text-[11px] text-slate-400 block">${formatFileSize(getAttachmentSizeBytes(att))}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Abrir</button>
+                  <button type="button" onclick="downloadAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Baixar</button>
+                  <button type="button" onclick="deleteAttachmentFile('${o.id}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      const parts = String(dataUrl).split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      const blob = new Blob([u8arr], { type: mime });
+      return URL.createObjectURL(blob);
     }
 
     function openAttachmentFile(orderId, index) {
       const o = orders.find(x => x.id === orderId);
       const att = o ? getOrderAttachments(o)[index] : null;
-      if (!att || !isValidAttachmentDataUrl(att.dataUrl)) {
-        showToast('Anexo inválido ou corrompido.');
-        return;
-      }
-      const parts = String(att.dataUrl).split(',');
-      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
-      const bstr = atob(parts[1]);
-      const u8 = new Uint8Array(bstr.length);
-      for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([u8], { type: mime }));
+      if (!att || !att.dataUrl) return;
+      const url = dataUrlToBlobUrl(att.dataUrl);
       window.open(url, '_blank', 'noopener,noreferrer');
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function downloadAttachmentFile(orderId, index) {
+      const o = orders.find(x => x.id === orderId);
+      const att = o ? getOrderAttachments(o)[index] : null;
+      if (!att || !att.dataUrl) return;
+      const a = document.createElement('a');
+      a.href = att.dataUrl;
+      a.download = att.name || 'anexo';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     function deleteAttachmentFile(orderId, index) {
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
-      openConfirmModal(
-        'Excluir Anexo',
-        'Tem certeza que deseja remover este anexo do pedido?',
-        () => {
-          const list = [...getOrderAttachments(o)];
-          list.splice(index, 1);
-          setOrderAttachments(o, list);
-          saveOrders({ updatedOrder: o });
-          renderAttachmentModalContent(orderId);
-          renderOrders();
-          showToast('Anexo removido.');
-        }
-      );
+      const att = getOrderAttachments(o)[index];
+      openConfirmModal('Excluir Anexo', `Deseja remover "${att ? att.name : 'este anexo'}"?`, () => {
+        const list = [...getOrderAttachments(o)];
+        list.splice(index, 1);
+        setOrderAttachments(o, list);
+        saveOrders();
+        renderAttachmentModalContent(orderId);
+        renderOrders();
+        showToast('Anexo removido.');
+      });
     }
 
     async function processAttachmentFilesForOrder(id, filesList) {
       const o = orders.find(x => x.id === id);
-      const files = Array.from(filesList || []);
-      if (!o || !files.length) return;
-      const valid = (await Promise.all(files.map(file =>
-        (file.type || '').startsWith('image/')
-          ? compressImageFile(file)
-          : new Promise(resolve => {
-              if (file.size > 2 * 1024 * 1024) { showToast(`"${file.name}" excede 2 MB.`); return resolve(null); }
-              const r = new FileReader();
-              r.onload = () => resolve({ name: file.name, type: file.type, dataUrl: r.result, size: file.size });
-              r.onerror = () => resolve(null);
-              r.readAsDataURL(file);
-            })
-      ))).filter(Boolean);
+      const files = Array.from(filesList || []).filter(file =>
+        (file.type || '').startsWith('image/') ||
+        (file.type || '') === 'application/pdf' ||
+        file.name.toLowerCase().endsWith('.pdf')
+      );
+      if (!o || !files.length) {
+        if (filesList && filesList.length) showToast('Selecione apenas imagens ou arquivos PDF.');
+        return;
+      }
+      const readFiles = await Promise.all(files.map(file => {
+        if ((file.type || '').startsWith('image/')) {
+          return compressImageFile(file);
+        }
+        return new Promise(resolve => {
+          if (file.size > 2 * 1024 * 1024) {
+            showToast(`"${file.name}" excede 2 MB.`);
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: file.name, type: file.type, size: file.size, dataUrl: reader.result });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+      }));
+      const valid = readFiles.filter(Boolean);
       if (valid.length) {
         setOrderAttachments(o, [...getOrderAttachments(o), ...valid]);
-        saveOrders({ updatedOrder: o });
+        saveOrders();
         if (currentAttachmentOrderId === id) renderAttachmentModalContent(id);
         renderOrders();
         showToast(`${valid.length} anexo(s) adicionado(s)!`);
+      }
+    }
+
+    function handleAttachmentDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('attachmentDropZone');
+      if (dz) {
+        dz.classList.add('border-blue-500', 'bg-blue-50');
+        dz.classList.remove('border-slate-300', 'bg-slate-50/80');
+      }
+    }
+
+    function handleAttachmentDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('attachmentDropZone');
+      if (dz) {
+        dz.classList.remove('border-blue-500', 'bg-blue-50');
+        dz.classList.add('border-slate-300', 'bg-slate-50/80');
+      }
+    }
+
+    function handleAttachmentDrop(e, orderId) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleAttachmentDragLeave(e);
+      const files = e.dataTransfer?.files;
+      if (files && files.length) {
+        processAttachmentFilesForOrder(orderId, files);
       }
     }
 
@@ -1136,6 +1237,8 @@
       if (!o) return;
       currentHistoryOrderId = id;
       selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
+      const selAll = document.getElementById('historySelectAll');
+      if (selAll) selAll.checked = true;
       document.getElementById('historyModalSubtitle').textContent = `${o.client} — Pedido ${o.orderNumber}`;
       document.getElementById('historyNewStatus').value = o.status || 'Em separação';
       document.getElementById('historyNewNote').value = '';
@@ -1144,21 +1247,32 @@
       document.getElementById('historyModal').classList.remove('hidden');
     }
 
-    function closeHistoryModal() {
-      document.getElementById('historyModal').classList.add('hidden');
-      currentHistoryOrderId = null;
-    }
-
     function toggleHistoryItem(encodedKey, checked) {
       const key = decodeURIComponent(encodedKey);
-      if (checked) selectedHistoryKeys.add(key); else selectedHistoryKeys.delete(key);
+      if (checked) selectedHistoryKeys.add(key);
+      else selectedHistoryKeys.delete(key);
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      const selAll = document.getElementById('historySelectAll');
+      if (o && selAll) {
+        const allKeys = (Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey);
+        selAll.checked = allKeys.length > 0 && allKeys.every(k => selectedHistoryKeys.has(k));
+      }
     }
 
     function toggleSelectAllHistory(checked) {
       const o = orders.find(x => x.id === currentHistoryOrderId);
       if (!o) return;
-      selectedHistoryKeys = checked ? new Set((o.history || []).map(getHistoryItemKey)) : new Set();
+      if (checked) {
+        selectedHistoryKeys = new Set((Array.isArray(o.history) ? o.history : []).map(getHistoryItemKey));
+      } else {
+        selectedHistoryKeys.clear();
+      }
       renderHistoryTimeline(o);
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+      currentHistoryOrderId = null;
     }
 
     function setHistoryFilter(mode) {
@@ -1176,54 +1290,113 @@
       const container = document.getElementById('historyTimeline');
       if (!container) return;
       const hist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
-      const items = historyFilterMode === 'auto' ? hist.filter(h => h.auto) : hist;
+
+      let items = hist;
+      if (historyFilterMode === 'auto') items = hist.filter(h => h.auto);
+
       if (!items.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum registro encontrado.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum registro encontrado para este filtro.</p>`;
         return;
       }
+
+      if (historyFilterMode === 'status') {
+        const groups = {};
+        items.forEach(h => {
+          const st = h.status || 'Sem status';
+          if (!groups[st]) groups[st] = [];
+          groups[st].push(h);
+        });
+        container.innerHTML = Object.keys(groups).map(st => `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(st)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${groups[st].length}</span>
+            </div>
+            ${groups[st].map(h => {
+              const key = getHistoryItemKey(h);
+              const enc = encodeURIComponent(key);
+              const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
+              return `
+                <label class="flex items-start gap-2.5 pl-3 border-l-2 border-blue-200 py-1 cursor-pointer">
+                  <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  <div class="min-w-0">
+                    <div class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)} ${h.auto ? '• Automático' : ''}</div>
+                    <div class="text-xs text-slate-700">${escapeHtml(h.note)}</div>
+                  </div>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `).join('');
+        return;
+      }
+
       container.innerHTML = items.map(h => {
         const key = getHistoryItemKey(h);
         const enc = encodeURIComponent(key);
         const checked = selectedHistoryKeys.has(key) ? 'checked' : '';
-        return `<label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
-          <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 shrink-0" />
-          <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
-              <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}${h.auto ? ' • Auto' : ''}</span>
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-50 transition">
+            <input type="checkbox" ${checked} onchange="toggleHistoryItem('${enc}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
+                <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}${h.auto ? ' • Auto' : ''}</span>
+              </div>
+              <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
             </div>
-            <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
-          </div>
-        </label>`;
+          </label>
+        `;
       }).join('');
     }
 
     function buildFullHistoryText(o) {
+      const nfePart = o.nfe ? ` (NF-e ${o.nfe})` : '';
+      const lines = [
+        `Histórico do Pedido ${o.orderNumber}${nfePart}`,
+        `Cliente: ${o.client}`,
+        `Status atual: ${o.status}`,
+        `Transportadora: ${o.carrier || '—'}`,
+        ''
+      ];
       const allHist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (a.date || '').localeCompare(b.date || '')) : [];
       const selected = allHist.filter(h => selectedHistoryKeys.has(getHistoryItemKey(h)));
       if (!selected.length) return null;
-      return [
-        `Histórico do Pedido ${o.orderNumber}${o.nfe ? ` (NF-e ${o.nfe})` : ''}`,
-        `Cliente: ${o.client}`,
-        `Status atual: ${o.status}`,
-        '',
-        ...selected.map(h => `• ${formatDateTimeBR(h.date)} [${h.status}]: ${h.note}`)
-      ].join('\n');
+      selected.forEach(h => {
+        lines.push(`• ${formatDateTimeBR(h.date)} [${h.status}]: ${h.note}`);
+      });
+      return lines.join('\n');
     }
 
     function copyFullHistory() {
       const o = orders.find(x => x.id === currentHistoryOrderId);
-      const text = o ? buildFullHistoryText(o) : null;
-      if (!text) return showToast('Marque ao menos um item.');
-      copyTextSafe(text, 'Histórico copiado!');
+      if (!o) return;
+      const text = buildFullHistoryText(o);
+      if (!text) {
+        showToast('Marque ao menos um item do histórico para copiar.');
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Histórico selecionado copiado!');
     }
 
     function sendFullHistoryWhatsApp() {
       const o = orders.find(x => x.id === currentHistoryOrderId);
-      const raw = o ? buildFullHistoryText(o) : null;
-      if (!raw) return showToast('Marque ao menos um item.');
+      if (!o) return;
+      const rawText = buildFullHistoryText(o);
+      if (!rawText) {
+        showToast('Marque ao menos um item do histórico para enviar.');
+        return;
+      }
       const phone = normalizePhone(o.phone);
-      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(raw)}` : `https://wa.me/?text=${encodeURIComponent(raw)}`, '_blank', 'noopener,noreferrer');
+      const text = encodeURIComponent(rawText);
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function buildDefaultMessage(o) {
@@ -1253,9 +1426,10 @@
     }
 
     function copyMsgModalText() {
-      const text = document.getElementById('msgModalText')?.value || '';
-      if (!text) return;
-      copyTextSafe(text, 'Mensagem copiada!');
+      const ta = document.getElementById('msgModalText');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Mensagem copiada!');
     }
 
     function sendMsgModalWhatsApp() {
@@ -1267,44 +1441,70 @@
     }
 
     function buildExportRows() {
-      return orders.map(o => ({
-        Pedido: o.orderNumber || '',
-        'NF-e': o.nfe || '',
-        Cliente: o.client || '',
-        Telefone: o.phone || '',
-        Status: isOrderLate(o) ? `${o.status} (ATRASADO)` : (o.status || ''),
-        'Data Saída': formatDateBR(o.shipDate),
-        'Previsão Entrega': formatDateBR(o.etaDate),
-        Transportadora: o.carrier || '',
-        Anexos: getOrderAttachments(o).length
-      }));
+      return orders.map(o => {
+        const hist = Array.isArray(o.history) ? o.history : [];
+        const lastHist = hist.length ? hist[hist.length - 1] : null;
+        return {
+          Pedido: o.orderNumber || '',
+          'NF-e': o.nfe || '',
+          Cliente: o.client || '',
+          Telefone: o.phone || '',
+          Status: isOrderLate(o) ? `${o.status} (ATRASADO)` : (o.status || ''),
+          'Data Saída': formatDateBR(o.shipDate),
+          'Previsão Entrega': formatDateBR(o.etaDate),
+          Transportadora: o.carrier || '',
+          Rastreio: o.tracking || '',
+          Observações: o.notes || '',
+          Anexos: getOrderAttachments(o).length,
+          'Última Atualização': lastHist ? `${formatDateTimeBR(lastHist.date)} - ${lastHist.note}` : ''
+        };
+      });
     }
 
     function exportExcel() {
-      if (!window.XLSX) return showToast('Biblioteca Excel indisponível.');
+      if (!window.XLSX) {
+        showToast('Biblioteca Excel indisponível no momento.');
+        return;
+      }
       const ws = XLSX.utils.json_to_sheet(buildExportRows());
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
       XLSX.writeFile(wb, 'rastreio-pos-venda.xlsx');
-      showToast('Excel exportado!');
+      showToast('Excel exportado com sucesso!');
     }
 
     function exportCsv() {
       const rows = buildExportRows();
-      if (!rows.length) return showToast('Nenhum dado para exportar.');
+      if (!rows.length) {
+        showToast('Nenhum dado para exportar.');
+        return;
+      }
       const headers = Object.keys(rows[0]);
-      const csv = [headers.join(';'), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\r\n');
-      const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+      const csvLines = [
+        headers.join(';'),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(';'))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'rastreio-pos-venda.csv'; a.click();
+      a.href = url;
+      a.download = 'rastreio-pos-venda.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      showToast('CSV exportado!');
+      showToast('CSV exportado com sucesso!');
     }
 
     function exportBackupJson() {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' }));
+      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'backup-rastreio-pos-venda.json'; a.click();
+      a.href = url;
+      a.download = 'backup-rastreio-pos-venda.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       showToast('Backup JSON exportado!');
     }
@@ -1317,15 +1517,267 @@
     function confirmImportParsedOrders() {
       if (pendingParsedOrders.length) {
         orders = [...pendingParsedOrders, ...orders];
-        saveOrders({ bulkOrders: pendingParsedOrders });
+        saveOrders();
         renderAll();
         showToast(`${pendingParsedOrders.length} pedido(s) importado(s)!`);
       }
       closePdfReviewModal();
     }
 
+    function bindEvents() {
+      const btnTopMenu = document.getElementById('btnTopMenu');
+      const topMenuDropdown = document.getElementById('topMenuDropdown');
+      if (btnTopMenu && topMenuDropdown) {
+        btnTopMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          topMenuDropdown.classList.toggle('hidden');
+        });
+      }
+
+      const btnStatusMenu = document.getElementById('btnStatusMenu');
+      const statusMenuDropdown = document.getElementById('statusMenuDropdown');
+      if (btnStatusMenu && statusMenuDropdown) {
+        btnStatusMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          statusMenuDropdown.classList.toggle('hidden');
+        });
+      }
+
+      const btnMsgFilter = document.getElementById('btnMsgFilter');
+      const msgFilterDropdown = document.getElementById('msgFilterDropdown');
+      if (btnMsgFilter && msgFilterDropdown) {
+        btnMsgFilter.addEventListener('click', (e) => {
+          e.stopPropagation();
+          msgFilterDropdown.classList.toggle('hidden');
+          if (!msgFilterDropdown.classList.contains('hidden')) {
+            setTimeout(() => document.getElementById('msgFilterSearchInput')?.focus(), 50);
+          }
+        });
+        msgFilterDropdown.addEventListener('click', (e) => e.stopPropagation());
+      }
+      document.getElementById('msgFilterSearchInput')?.addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
+
+      document.addEventListener('click', () => {
+        if (topMenuDropdown) topMenuDropdown.classList.add('hidden');
+        if (statusMenuDropdown) statusMenuDropdown.classList.add('hidden');
+        if (msgFilterDropdown) msgFilterDropdown.classList.add('hidden');
+      });
+
+      document.getElementById('btnManageTemplates')?.addEventListener('click', openTemplatesModal);
+      document.getElementById('templateSearchInput')?.addEventListener('input', renderTemplatesList);
+      document.getElementById('templateFilterStatus')?.addEventListener('change', renderTemplatesList);
+      document.getElementById('templateForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('templateTitle').value.trim();
+        const status = document.getElementById('templateStatus').value;
+        const text = document.getElementById('templateText').value.trim();
+        const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
+        if (!title || !text) return;
+        if (idx >= 0 && idx < msgTemplates.length) {
+          msgTemplates[idx] = { title, status, text };
+          showToast('Modelo atualizado!');
+        } else {
+          msgTemplates.push({ title, status, text });
+          showToast('Modelo adicionado!');
+        }
+        saveTemplates();
+        resetTemplateForm();
+        renderTemplatesList();
+      });
+
+      document.getElementById('confirmModalBtn')?.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.getElementById('btnNewOrder')?.addEventListener('click', openNewOrderModal);
+      document.getElementById('btnExportExcel')?.addEventListener('click', exportExcel);
+      document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
+      document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
+      document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
+      document.getElementById('btnLinkLocalFile')?.addEventListener('click', linkLocalDataFile);
+      document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
+      document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
+
+      document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        currentSearch = e.target.value || '';
+        renderOrders();
+      });
+
+      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        const customBar = document.getElementById('customDateBar');
+        if (customBar) customBar.classList.toggle('hidden', currentSort !== 'custom');
+        renderOrders();
+      });
+      document.getElementById('customDateFrom')?.addEventListener('change', (e) => { customDateFrom = e.target.value; renderOrders(); });
+      document.getElementById('customDateTo')?.addEventListener('change', (e) => { customDateTo = e.target.value; renderOrders(); });
+      document.getElementById('btnCustomDateToday')?.addEventListener('click', () => {
+        const today = new Date().toISOString().slice(0, 10);
+        customDateFrom = today; customDateTo = today;
+        document.getElementById('customDateFrom').value = today;
+        document.getElementById('customDateTo').value = today;
+        renderOrders();
+      });
+      document.getElementById('btnCustomDateClear')?.addEventListener('click', () => {
+        customDateFrom = ''; customDateTo = '';
+        document.getElementById('customDateFrom').value = '';
+        document.getElementById('customDateTo').value = '';
+        renderOrders();
+      });
+
+      document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
+      document.getElementById('btnBulkApply')?.addEventListener('click', () => {
+        const st = document.getElementById('bulkStatusSelect')?.value;
+        if (!st || !selectedIds.size) return;
+        selectedIds.forEach(id => {
+          const o = orders.find(x => x.id === id);
+          if (o && o.status !== st) {
+            o.status = st;
+            o.history.push({ date: new Date().toISOString(), status: st, note: `Status alterado em lote para "${st}".`, auto: true });
+          }
+        });
+        saveOrders();
+        renderAll();
+        showToast('Status atualizado em lote!');
+      });
+      document.getElementById('btnBulkDelete')?.addEventListener('click', () => {
+        if (!selectedIds.size) return;
+        openConfirmModal('Excluir Pedidos', `Tem certeza que deseja excluir os ${selectedIds.size} pedidos selecionados?`, () => {
+          orders = orders.filter(o => !selectedIds.has(o.id));
+          selectedIds.clear();
+          saveOrders();
+          renderAll();
+          showToast('Pedidos selecionados excluídos.');
+        });
+      });
+
+      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('orderId').value;
+        const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
+        const readFiles = await Promise.all(files.map(file => new Promise(resolve => {
+          if (file.size > 2 * 1024 * 1024) {
+            showToast(`Arquivo "${file.name}" excede 2 MB e foi ignorado.`);
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        })));
+        const validNewAtts = readFiles.filter(Boolean);
+
+        const data = {
+          client: document.getElementById('orderClient').value.trim(),
+          orderNumber: document.getElementById('orderNumber').value.trim(),
+          nfe: document.getElementById('orderNfe').value.trim(),
+          phone: document.getElementById('orderPhone').value.trim(),
+          status: document.getElementById('orderStatus').value,
+          shipDate: document.getElementById('orderShipDate').value,
+          etaDate: document.getElementById('orderEtaDate').value,
+          carrier: document.getElementById('orderCarrier').value.trim(),
+          tracking: document.getElementById('orderTracking').value.trim(),
+          notes: document.getElementById('orderNotes').value.trim()
+        };
+
+        if (id) {
+          const o = orders.find(x => x.id === id);
+          if (o) {
+            const oldStatus = o.status;
+            Object.assign(o, data);
+            if (validNewAtts.length) setOrderAttachments(o, [...getOrderAttachments(o), ...validNewAtts]);
+            if (oldStatus !== data.status) {
+              o.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
+            }
+          }
+          showToast('Pedido atualizado!');
+        } else {
+          const newOrder = {
+            id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            ...data,
+            attachments: validNewAtts,
+            attachment: validNewAtts[0] || null,
+            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.', auto: true }],
+            createdAt: new Date().toISOString()
+          };
+          orders.unshift(newOrder);
+          showToast('Pedido cadastrado!');
+        }
+        saveOrders();
+        closeOrderModal();
+        renderAll();
+      });
+
+      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        const [status, note] = val.split('|');
+        if (status) document.getElementById('historyNewStatus').value = status;
+        if (note) document.getElementById('historyNewNote').value = note;
+      });
+
+      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const o = orders.find(x => x.id === currentHistoryOrderId);
+        if (!o) return;
+        const newStatus = document.getElementById('historyNewStatus').value;
+        const note = document.getElementById('historyNewNote').value.trim();
+        if (!note) return;
+        o.status = newStatus;
+        o.history = Array.isArray(o.history) ? o.history : [];
+        const newEntry = { date: new Date().toISOString(), status: newStatus, note, auto: false };
+        o.history.push(newEntry);
+        selectedHistoryKeys.add(getHistoryItemKey(newEntry));
+        document.getElementById('historyNewNote').value = '';
+        saveOrders();
+        renderHistoryTimeline(o);
+        renderAll();
+        showToast('Etapa registrada no histórico!');
+      });
+
+      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
+        const id = pendingQuickAttachOrderId;
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await processAttachmentFilesForOrder(id, files);
+      });
+
+      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed)) {
+              orders = parsed.map(o => ({
+                ...o,
+                history: Array.isArray(o.history) ? o.history : [],
+                attachments: getOrderAttachments(o)
+              }));
+              saveOrders();
+              renderAll();
+              showToast(`Backup restaurado (${orders.length} pedidos).`);
+            }
+          } catch (err) {
+            showToast('Arquivo de backup inválido.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('pdfFileInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar PDFs Importados'));
+      document.getElementById('pdfFolderInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar Pedidos da Pasta'));
+    }
+
     async function extractTextFromPdfFile(file) {
-      if (!window.pdfjsLib) throw new Error('Biblioteca PDF.js não carregada.');
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca PDF.js não carregada.');
+      }
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
@@ -1345,8 +1797,13 @@
       matches.forEach(m => {
         const cleaned = m.trim().replace(/\s+/g, ' ');
         const digits = cleaned.replace(/\D/g, '');
-        if (!/[()-]/.test(cleaned) && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) return;
-        if (orderDigits && digits === orderDigits) return;
+        const hasPhoneMask = /[()-]/.test(cleaned);
+        if (!hasPhoneMask && (digits.startsWith('000') || (orderDigits && digits === orderDigits))) {
+          return;
+        }
+        if (orderDigits && digits === orderDigits) {
+          return;
+        }
         if (cleaned && !unique.includes(cleaned)) unique.push(cleaned);
       });
       return unique.join(' / ');
@@ -1357,23 +1814,54 @@
       const rawOrderNumber = orderMatch ? orderMatch[1] : String(Math.floor(1000 + Math.random() * 9000));
       const orderNumber = rawOrderNumber.replace(/\D/g, '').slice(-5).padStart(5, '0');
       const nfeMatch = text.match(/(?:NF-?e|Nota\s*Fiscal)\s*(?:n[º°o]?|:)?\s*(\d{3,10})/i);
+
       let client = '';
       const razaoMatch = text.match(/Raz[ãa]o\s*Social\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[cç]o|Cpf|Cnpj|$))/i);
-      if (razaoMatch) client = razaoMatch[1].trim();
-      else {
+      if (razaoMatch) {
+        client = razaoMatch[1].trim();
+      } else {
         const fantasiaMatch = text.match(/Fantasia\s*[:\-]?\s*([^\n\r]+?)(?=\s*(?:Fone|Endere[cç]o|Bairro|Cpf|Cnpj|$))/i);
         if (fantasiaMatch) client = fantasiaMatch[1].trim();
       }
+
       let phones = '';
       const foneSectionMatch = text.match(/Fone\s*[:\-]?\s*([\s\S]{1,120}?)(?=\s*(?:Endere[cç]o|Bairro|Munic[ií]pio|Cep|Tipo\s+de\s+Entrega|Cpf|Cnpj|Op\s+Comercial|Obs|Rela[cç][aã]o|$))/i);
-      if (foneSectionMatch) phones = extractAllPhones(foneSectionMatch[1], orderNumber);
+      if (foneSectionMatch) {
+        phones = extractAllPhones(foneSectionMatch[1], orderNumber);
+      }
+      if (!phones) {
+        const directFoneMatch = text.match(/(?:Fone|Telefone|Tel\.?|Cel\.?)\s*[:\-]?\s*((?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4}(?:[\s\/,;]+(?:\+?\d{2}\s*)?(?:\(\d{2}\)|\d{2})\s*\d{4,5}[-\s]?\d{4})*)/i);
+        if (directFoneMatch) {
+          phones = extractAllPhones(directFoneMatch[1], orderNumber);
+        }
+      }
+      if (!phones) {
+        const clientBlockMatch = text.match(/(?:Raz[ãa]o\s*Social|Fantasia)[\s\S]{0,600}?(?=Cpf|Cnpj|Rela[cç][aã]o\s+de\s+Produtos|$)/i);
+        if (clientBlockMatch) {
+          phones = extractAllPhones(clientBlockMatch[0], orderNumber);
+        }
+      }
+
       let carrier = '';
       const obsMatch = text.match(/Obs\s*[:\-]\s*([^\n\r]+)/i);
       if (obsMatch) {
         const obsText = obsMatch[1].trim();
         const transpMatch = obsText.match(/Transp(?:ortadora)?\.?\s*[:\-]?\s*([^\n\r]+)/i);
-        carrier = transpMatch ? `TRANSP. ${transpMatch[1].split(/\.{2,}|\s+[-–—]\s+|;/)[0].trim()}`.trim() : obsText.split(/\.{2,}|;/)[0].trim();
+        if (transpMatch) {
+          const name = transpMatch[1].split(/\.{2,}|\s+[-–—]\s+|;/)[0].trim();
+          carrier = `TRANSP. ${name}`.trim();
+        } else {
+          carrier = obsText.split(/\.{2,}|;/)[0].trim();
+        }
+      } else {
+        const carrierMatch = text.match(/Transportadora\s*[:\-]\s*([^\n\r]{2,40})/i);
+        if (carrierMatch) {
+          carrier = `TRANSP. ${carrierMatch[1].trim()}`;
+        }
       }
+
+      const today = new Date().toISOString().slice(0, 10);
+
       return {
         id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         client,
@@ -1381,7 +1869,7 @@
         nfe: nfeMatch ? nfeMatch[1] : '',
         phone: phones,
         status: 'Em separação',
-        shipDate: new Date().toISOString().slice(0, 10),
+        shipDate: today,
         etaDate: '',
         carrier,
         tracking: '',
@@ -1397,18 +1885,33 @@
       pendingParsedOrders = parsedList;
       document.getElementById('pdfReviewTitle').textContent = title || 'Revisar Pedidos Encontrados';
       document.getElementById('pdfReviewSubtitle').textContent = `${parsedList.length} arquivo(s) lido(s). Confira antes de confirmar.`;
-      document.getElementById('pdfReviewBody').innerHTML = parsedList.length ? `
+      const body = document.getElementById('pdfReviewBody');
+      body.innerHTML = parsedList.length ? `
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
-              <tr><th class="p-2.5">Pedido</th><th class="p-2.5">NF-e</th><th class="p-2.5">Cliente</th><th class="p-2.5">Telefone(s)</th><th class="p-2.5">Transportadora</th></tr>
+              <tr>
+                <th class="p-2.5">Pedido</th>
+                <th class="p-2.5">NF-e</th>
+                <th class="p-2.5">Cliente</th>
+                <th class="p-2.5">Telefone(s)</th>
+                <th class="p-2.5">Transportadora</th>
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${parsedList.map(p => `<tr><td class="p-2.5 font-semibold">${escapeHtml(p.orderNumber)}</td><td class="p-2.5">${escapeHtml(p.nfe || '—')}</td><td class="p-2.5">${escapeHtml(p.client)}</td><td class="p-2.5">${escapeHtml(p.phone || '—')}</td><td class="p-2.5">${escapeHtml(p.carrier || '—')}</td></tr>`).join('')}
+              ${parsedList.map(p => `
+                <tr>
+                  <td class="p-2.5 font-semibold">${escapeHtml(p.orderNumber)}</td>
+                  <td class="p-2.5">${escapeHtml(p.nfe || '—')}</td>
+                  <td class="p-2.5">${escapeHtml(p.client)}</td>
+                  <td class="p-2.5">${escapeHtml(p.phone || '—')}</td>
+                  <td class="p-2.5">${escapeHtml(p.carrier || '—')}</td>
+                </tr>
+              `).join('')}
             </tbody>
           </table>
         </div>
-      ` : '<p class="text-xs text-slate-500 text-center py-6">Nenhum dado encontrado.</p>';
+      ` : '<p class="text-xs text-slate-500 text-center py-6">Nenhum dado encontrado nos arquivos selecionados.</p>';
       document.getElementById('pdfReviewModal').classList.remove('hidden');
     }
 
@@ -1422,17 +1925,21 @@
         try {
           const text = await extractTextFromPdfFile(file);
           parsed.push(parseOrderFromPdfText(text, file.name));
-        } catch (err) {}
+        } catch (err) {
+          console.warn('Erro ao ler PDF:', file.name, err);
+        }
       }
-      if (parsed.length) openPdfReviewModal(parsed, label);
-      else showToast('Não foi possível extrair dados dos PDFs.');
+      if (parsed.length) {
+        openPdfReviewModal(parsed, label);
+      } else {
+        showToast('Não foi possível extrair dados dos PDFs.');
+      }
     }
 
     function getFilteredSortedOrders() {
       const q = (currentSearch || '').trim().toLowerCase();
       const mf = (currentMsgFilter || '').trim().toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
-
       let list = orders.filter(o => {
         if (currentFilterStatus === 'Atrasados') {
           if (!isOrderLate(o)) return false;
@@ -1446,12 +1953,19 @@
         if (currentSort === 'todayMove') {
           if (!getOrderActivityDates(o).includes(today)) return false;
         } else if (currentSort === 'custom' && (customDateFrom || customDateTo)) {
-          const inRange = getOrderActivityDates(o).some(d => (!customDateFrom || d >= customDateFrom) && (!customDateTo || d <= customDateTo));
+          const inRange = getOrderActivityDates(o).some(d => {
+            if (customDateFrom && d < customDateFrom) return false;
+            if (customDateTo && d > customDateTo) return false;
+            return true;
+          });
           if (!inRange) return false;
         }
         if (q) {
           const histNotes = Array.isArray(o.history) ? o.history.map(h => h.note || '').join(' ') : '';
-          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status, histNotes].map(v => String(v || '').toLowerCase()).join(' ');
+          const hay = [
+            o.client, o.orderNumber, o.nfe, o.phone,
+            o.carrier, o.tracking, o.notes, o.status, histNotes
+          ].map(v => String(v || '').toLowerCase()).join(' ');
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1468,12 +1982,12 @@
 
     function updateBulkBar() {
       const bar = document.getElementById('bulkBar');
-      const lbl = document.getElementById('bulkCountLabel');
+      const countLbl = document.getElementById('bulkCountLabel');
       const selAll = document.getElementById('selectAllCheckbox');
-      if (!bar || !lbl) return;
+      if (!bar || !countLbl) return;
       if (selectedIds.size > 0) {
         bar.classList.remove('hidden');
-        lbl.textContent = `${selectedIds.size} selecionado(s)`;
+        countLbl.textContent = `${selectedIds.size} selecionado(s)`;
       } else {
         bar.classList.add('hidden');
       }
@@ -1484,13 +1998,15 @@
     }
 
     function toggleSelectOrder(id, checked) {
-      if (checked) selectedIds.add(id); else selectedIds.delete(id);
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
       updateBulkBar();
     }
 
     function toggleSelectAll(checked) {
       const visible = getFilteredSortedOrders();
-      visible.forEach(o => checked ? selectedIds.add(o.id) : selectedIds.delete(o.id));
+      if (checked) visible.forEach(o => selectedIds.add(o.id));
+      else visible.forEach(o => selectedIds.delete(o.id));
       renderOrders();
     }
 
@@ -1500,10 +2016,15 @@
       const oldStatus = o.status;
       o.status = newStatus;
       o.history = Array.isArray(o.history) ? o.history : [];
-      o.history.push({ date: new Date().toISOString(), status: newStatus, note: `Status alterado de "${oldStatus}" para "${newStatus}".`, auto: true });
-      saveOrders({ updatedOrder: o });
+      o.history.push({
+        date: new Date().toISOString(),
+        status: newStatus,
+        note: `Status alterado de "${oldStatus}" para "${newStatus}".`,
+        auto: true
+      });
+      saveOrders();
       renderAll();
-      showToast(`Status alterado para ${newStatus}.`);
+      showToast(`Pedido ${o.orderNumber}: status alterado para ${newStatus}.`);
     }
 
     function setViewMode(mode) {
@@ -1544,12 +2065,15 @@
         { key: 'Entregue', label: 'Entregue', color: 'text-emerald-700', ring: 'border-emerald-200 bg-emerald-50/50' },
         { key: 'Pós-venda concluído', label: 'Pós-venda', color: 'text-purple-700', ring: 'border-purple-200 bg-purple-50/50' }
       ];
-      grid.innerHTML = items.map(it => `
-        <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-3 rounded-xl border ${it.ring} ${currentFilterStatus === it.key ? 'ring-2 ring-blue-500 shadow-xs' : 'hover:shadow-xs'} transition">
-          <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.label}</span>
-          <span class="block text-xl font-extrabold mt-0.5 ${it.color}">${counts[it.key]}</span>
-        </button>
-      `).join('');
+      grid.innerHTML = items.map(it => {
+        const active = currentFilterStatus === it.key;
+        return `
+          <button type="button" onclick="setStatusFilter('${it.key}')" class="text-left p-3 rounded-xl border ${it.ring} ${active ? 'ring-2 ring-blue-500 shadow-xs' : 'hover:shadow-xs'} transition">
+            <span class="block text-[11px] font-semibold text-slate-500 truncate">${it.label}</span>
+            <span class="block text-xl font-extrabold mt-0.5 ${it.color}">${counts[it.key]}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     function renderStatusMenu() {
@@ -1559,7 +2083,9 @@
       if (!dd) return;
       const statuses = ['Todos', 'Em separação', 'Despachado', 'Atrasados', 'Entregue', 'Pós-venda concluído'];
       dd.innerHTML = statuses.map(st => {
-        const count = st === 'Todos' ? orders.length : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
+        const count = st === 'Todos'
+          ? orders.length
+          : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
         const active = currentFilterStatus === st;
         return `
           <button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
@@ -1574,8 +2100,6 @@
       const container = document.getElementById('ordersContainer');
       if (!container) return;
       const list = getFilteredSortedOrders();
-      const countBadge = document.getElementById('filteredCountBadge');
-      if (countBadge) countBadge.textContent = `Exibindo ${list.length} de ${orders.length} pedido(s)`;
       updateBulkBar();
 
       if (!list.length) {
@@ -1592,13 +2116,13 @@
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-800 text-white uppercase text-[10px]">
+              <thead class="bg-slate-800 text-slate-200 uppercase text-[10px]">
                 <tr>
                   <th class="px-2.5 py-2.5 w-8"><input type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-blue-600" /></th>
+                  <th class="px-2.5 py-2.5">Pedido / NF-e</th>
                   <th class="px-2.5 py-2.5">Cliente</th>
-                  <th class="px-2.5 py-2.5">Saída / Prev.</th>
-                  <th class="px-2.5 py-2.5">Transp.</th>
-                  <th class="px-2.5 py-2.5">Telefone</th>
+                  <th class="px-2.5 py-2.5">Saída / Previsão</th>
+                  <th class="px-2.5 py-2.5">Transportadora</th>
                   <th class="px-2.5 py-2.5">Status</th>
                   <th class="px-2.5 py-2.5 text-right">Ações</th>
                 </tr>
@@ -1610,28 +2134,22 @@
                   return `
                     <tr class="hover:bg-slate-50">
                       <td class="px-2.5 py-2.5"><input type="checkbox" ${selectedIds.has(o.id) ? 'checked' : ''} onchange="toggleSelectOrder('${o.id}', this.checked)" class="rounded border-slate-300 text-blue-600" /></td>
-                      <td class="px-2.5 py-2.5 font-semibold text-slate-900">
-                        <div>${escapeHtml(o.client)}</div>
-                        <div class="text-[10px] font-normal text-slate-500">#${escapeHtml(o.orderNumber)}${o.nfe ? ` • NF-e ${escapeHtml(o.nfe)}` : ''}</div>
-                      </td>
-                      <td class="px-2.5 py-2.5 whitespace-nowrap text-[11px]">
-                        <div>S: ${formatDateBR(o.shipDate)}</div>
-                        <div class="${late ? 'text-rose-600 font-semibold' : ''}">P: ${formatDateBR(o.etaDate)}</div>
-                      </td>
-                      <td class="px-2.5 py-2.5 text-[11px] text-slate-600">${escapeHtml(o.carrier || '—')}</td>
-                      <td class="px-2.5 py-2.5 text-[11px] text-slate-600 whitespace-nowrap">${escapeHtml(o.phone || '—')}</td>
+                      <td class="px-2.5 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.orderNumber)}${o.nfe ? `<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe)}</div>` : ''}</td>
+                      <td class="px-2.5 py-2.5 font-medium text-slate-800 max-w-[180px] truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}<div class="text-[10px] font-normal text-slate-400">${escapeHtml(o.phone || '—')}</div></td>
+                      <td class="px-2.5 py-2.5 whitespace-nowrap text-[11px]"><div class="text-slate-600">S: ${formatDateBR(o.shipDate)}</div><div class="${late ? 'text-rose-600 font-semibold' : 'text-slate-500'}">P: ${formatDateBR(o.etaDate)}</div></td>
+                      <td class="px-2.5 py-2.5 text-slate-600 max-w-[120px] truncate" title="${escapeHtml(o.carrier || '')}">${escapeHtml(o.carrier || '—')}</td>
                       <td class="px-2.5 py-2.5">
                         <select onchange="changeOrderStatusInline('${o.id}', this.value)" class="px-2 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClasses(o.status, late)}">
                           ${['Em separação', 'Despachado', 'Entregue', 'Pós-venda concluído'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                         </select>
                       </td>
-                      <td class="px-2.5 py-2.5 text-right">
-                        <div class="flex flex-col items-end gap-1">
-                          <div class="flex items-center gap-1">
+                      <td class="px-2.5 py-2.5 text-right whitespace-nowrap">
+                        <div class="inline-flex flex-col gap-1 items-end">
+                          <div class="flex gap-1">
                             <button type="button" onclick="openWhatsAppDirect('${o.id}')" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">WhatsApp</button>
                             <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Histórico</button>
                           </div>
-                          <div class="flex items-center gap-1">
+                          <div class="flex gap-1">
                             <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Anex.${atts.length ? ` (${atts.length})` : ''}</button>
                             <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-semibold">Editar</button>
                             <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-semibold">Excl.</button>
@@ -1714,243 +2232,30 @@
       renderOrders();
     }
 
-    function bindEvents() {
-      const btnTopMenu = document.getElementById('btnTopMenu');
-      const topMenuDropdown = document.getElementById('topMenuDropdown');
-      if (btnTopMenu && topMenuDropdown) {
-        btnTopMenu.addEventListener('click', (e) => { e.stopPropagation(); topMenuDropdown.classList.toggle('hidden'); });
-      }
-      const btnStatusMenu = document.getElementById('btnStatusMenu');
-      const statusMenuDropdown = document.getElementById('statusMenuDropdown');
-      if (btnStatusMenu && statusMenuDropdown) {
-        btnStatusMenu.addEventListener('click', (e) => { e.stopPropagation(); statusMenuDropdown.classList.toggle('hidden'); });
-      }
-      document.addEventListener('click', () => {
-        topMenuDropdown?.classList.add('hidden');
-        statusMenuDropdown?.classList.add('hidden');
-      });
-
-      document.getElementById('btnNewOrder')?.addEventListener('click', openNewOrderModal);
-      document.getElementById('btnExportExcel')?.addEventListener('click', exportExcel);
-      document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
-      document.getElementById('btnExportBackup')?.addEventListener('click', exportBackupJson);
-      document.getElementById('btnImportBackup')?.addEventListener('click', () => document.getElementById('backupFileInput')?.click());
-      document.getElementById('btnLinkLocalFile')?.addEventListener('click', linkLocalDataFile);
-      document.getElementById('btnManageTemplates')?.addEventListener('click', openTemplatesModal);
-      document.getElementById('btnImportPdf')?.addEventListener('click', () => document.getElementById('pdfFileInput')?.click());
-      document.getElementById('btnImportFolder')?.addEventListener('click', () => document.getElementById('pdfFolderInput')?.click());
-
-      document.getElementById('btnConfirmModalOk')?.addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeConfirmModal();
-        if (typeof cb === 'function') cb();
-      });
-
-      document.getElementById('searchInput')?.addEventListener('input', (e) => {
-        currentSearch = e.target.value || '';
-        renderOrders();
-      });
-
-      document.getElementById('pdfFileInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar PDFs Importados'));
-      document.getElementById('pdfFolderInput')?.addEventListener('change', (e) => handlePdfBatchInput(e, 'Revisar Pedidos da Pasta'));
-
-      document.getElementById('templateSearchInput')?.addEventListener('input', renderTemplatesList);
-      document.getElementById('templateFilterStatus')?.addEventListener('change', renderTemplatesList);
-      document.getElementById('templateForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
-        const item = {
-          title: document.getElementById('templateTitle').value.trim(),
-          status: document.getElementById('templateStatus').value,
-          text: document.getElementById('templateText').value.trim()
-        };
-        if (!item.title || !item.text) return;
-        if (idx >= 0 && msgTemplates[idx]) {
-          msgTemplates[idx] = item;
-          showToast('Modelo atualizado!');
-        } else {
-          msgTemplates.unshift(item);
-          showToast('Modelo adicionado!');
-        }
-        saveTemplates();
-        resetTemplateForm();
-        renderTemplatesList();
-      });
-
-      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
-        currentSort = e.target.value;
-        document.getElementById('customDateBar')?.classList.toggle('hidden', currentSort !== 'custom');
-        renderOrders();
-      });
-
-      document.getElementById('msgFilterSelect')?.addEventListener('change', (e) => {
-        currentMsgFilter = e.target.value || '';
-        renderOrders();
-      });
-
-      document.getElementById('customDateFrom')?.addEventListener('change', (e) => {
-        customDateFrom = e.target.value || '';
-        renderOrders();
-      });
-      document.getElementById('customDateTo')?.addEventListener('change', (e) => {
-        customDateTo = e.target.value || '';
-        renderOrders();
-      });
-
-      document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
-      document.getElementById('btnBulkApply')?.addEventListener('click', () => {
-        const st = document.getElementById('bulkStatusSelect')?.value;
-        if (!st || !selectedIds.size) return;
-        const updated = [];
-        selectedIds.forEach(id => {
-          const o = orders.find(x => x.id === id);
-          if (o && o.status !== st) {
-            o.status = st;
-            o.history.push({ date: new Date().toISOString(), status: st, note: `Status alterado em lote para "${st}".`, auto: true });
-            updated.push(o);
-          }
-        });
-        saveOrders({ bulkOrders: updated });
-        renderAll();
-        showToast('Status atualizado em lote!');
-      });
-      document.getElementById('btnBulkDelete')?.addEventListener('click', () => {
-        if (!selectedIds.size) return;
-        const idsToDelete = Array.from(selectedIds);
-        openConfirmModal(
-          'Excluir Pedidos Selecionados',
-          `Deseja realmente excluir ${idsToDelete.length} pedido(s) selecionado(s)?`,
-          () => {
-            orders = orders.filter(o => !selectedIds.has(o.id));
-            selectedIds.clear();
-            saveOrders({ deletedIds: idsToDelete });
-            renderAll();
-            showToast('Pedidos selecionados excluídos.');
-          }
-        );
-      });
-
-      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('orderId').value;
-        const files = Array.from(document.getElementById('orderAttachmentInput')?.files || []);
-        const validNewAtts = (await Promise.all(files.map(file =>
-          (file.type || '').startsWith('image/')
-            ? compressImageFile(file)
-            : new Promise(resolve => {
-                if (file.size > 2 * 1024 * 1024) return resolve(null);
-                const r = new FileReader();
-                r.onload = () => resolve({ name: file.name, type: file.type, dataUrl: r.result, size: file.size });
-                r.onerror = () => resolve(null);
-                r.readAsDataURL(file);
-              })
-        ))).filter(Boolean);
-
-        const data = {
-          client: document.getElementById('orderClient').value.trim(),
-          orderNumber: document.getElementById('orderNumber').value.trim(),
-          nfe: document.getElementById('orderNfe').value.trim(),
-          phone: document.getElementById('orderPhone').value.trim(),
-          status: document.getElementById('orderStatus').value,
-          shipDate: document.getElementById('orderShipDate').value,
-          etaDate: document.getElementById('orderEtaDate').value,
-          carrier: document.getElementById('orderCarrier').value.trim(),
-          tracking: document.getElementById('orderTracking').value.trim(),
-          notes: document.getElementById('orderNotes').value.trim()
-        };
-
-        let targetOrder = null;
-        if (id) {
-          const o = orders.find(x => x.id === id);
-          if (o) {
-            const oldStatus = o.status;
-            Object.assign(o, data);
-            if (validNewAtts.length) setOrderAttachments(o, [...getOrderAttachments(o), ...validNewAtts]);
-            if (oldStatus !== data.status) {
-              o.history.push({ date: new Date().toISOString(), status: data.status, note: `Status alterado de "${oldStatus}" para "${data.status}".`, auto: true });
-            }
-            targetOrder = o;
-          }
-          showToast('Pedido atualizado!');
-        } else {
-          targetOrder = {
-            id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            ...data,
-            attachments: validNewAtts,
-            attachment: null,
-            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.', auto: true }],
-            createdAt: new Date().toISOString()
-          };
-          orders.unshift(targetOrder);
-          showToast('Pedido cadastrado!');
-        }
-        saveOrders({ updatedOrder: targetOrder });
-        closeOrderModal();
-        renderAll();
-      });
-
-      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (!val) return;
-        const [status, note] = val.split('|');
-        if (status) document.getElementById('historyNewStatus').value = status;
-        if (note) document.getElementById('historyNewNote').value = note;
-      });
-
-      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const o = orders.find(x => x.id === currentHistoryOrderId);
-        if (!o) return;
-        const newStatus = document.getElementById('historyNewStatus').value;
-        const note = document.getElementById('historyNewNote').value.trim();
-        if (!note) return;
-        o.status = newStatus;
-        o.history = Array.isArray(o.history) ? o.history : [];
-        const newEntry = { date: new Date().toISOString(), status: newStatus, note, auto: false };
-        o.history.push(newEntry);
-        selectedHistoryKeys.add(getHistoryItemKey(newEntry));
-        document.getElementById('historyNewNote').value = '';
-        saveOrders({ updatedOrder: o });
-        renderHistoryTimeline(o);
-        renderAll();
-        showToast('Etapa registrada no histórico!');
-      });
-
-      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
-        const id = pendingQuickAttachOrderId;
-        const files = Array.from(e.target.files || []);
-        e.target.value = '';
-        await processAttachmentFilesForOrder(id, files);
-      });
-
-      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            if (Array.isArray(parsed)) {
-              orders = parsed.map(o => ({ ...o, history: Array.isArray(o.history) ? o.history : [], attachments: getOrderAttachments(o) }));
-              saveOrders();
-              renderAll();
-              showToast(`Backup restaurado (${orders.length} pedidos).`);
-            }
-          } catch (err) {
-            showToast('Arquivo de backup inválido.');
-          }
-        };
-        reader.readAsText(file);
-      });
-    }
-
     function initApp() {
-      loadTemplates();
-      loadOrders();
-      bindEvents();
-      renderHistoryTemplateOptions();
-      renderAll();
+      try {
+        loadTemplates();
+        renderHistoryTemplateOptions();
+        renderMsgFilterOptions();
+      } catch (e) {
+        console.warn('Erro ao carregar modelos:', e);
+      }
+      try {
+        loadOrders();
+      } catch (e) {
+        console.warn('Erro ao carregar pedidos:', e);
+        orders = (Array.isArray(SAMPLE_ORDERS) ? SAMPLE_ORDERS : []).map(o => ({ ...o, history: [...(o.history || [])], attachments: [...(o.attachments || [])] }));
+      }
+      try {
+        bindEvents();
+      } catch (e) {
+        console.error('Erro ao registrar eventos:', e);
+      }
+      try {
+        renderAll();
+      } catch (e) {
+        console.error('Erro ao renderizar tela:', e);
+      }
     }
 
     if (document.readyState === 'loading') {
@@ -1960,7 +2265,6 @@
     }
   </script>
 
-  <!-- Integração Firebase Firestore -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1987,18 +2291,25 @@
       try {
         const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
         const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
+
         if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
           setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
           return;
         }
+
         const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rastreio-pos-venda';
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const userCred = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
-          ? await signInWithCustomToken(auth, __initial_auth_token)
-          : await signInAnonymously(auth);
-        if (!userCred.user) return;
+
+        let userCred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          userCred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          userCred = await signInAnonymously(auth);
+        }
+        const user = userCred.user;
+        if (!user) return;
 
         const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
         const syncedIds = new Set();
@@ -2024,7 +2335,9 @@
             syncOrdersToCloud();
           } else {
             orders = remoteList;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch (e) {}
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            } catch (e) {}
             renderAll();
             isApplyingRemote = false;
           }
@@ -2034,37 +2347,17 @@
           setCloudStatus('Erro na nuvem', 'bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500');
         });
 
-        async function syncOrdersToCloud(meta = null) {
-          if (isApplyingRemote) return;
+        async function syncOrdersToCloud() {
+          if (!user || isApplyingRemote) return;
           try {
-            if (meta && meta.updatedOrder) {
-              const o = meta.updatedOrder;
-              await setDoc(doc(ordersCol, o.id), { ...o, history: Array.isArray(o.history) ? o.history : [], attachments: getOrderAttachments(o), attachment: null });
-              syncedIds.add(o.id);
-              return;
-            }
-            if (meta && meta.deletedId) {
-              await deleteDoc(doc(ordersCol, meta.deletedId));
-              syncedIds.delete(meta.deletedId);
-              return;
-            }
-            if (meta && Array.isArray(meta.deletedIds) && meta.deletedIds.length) {
-              for (const did of meta.deletedIds) {
-                await deleteDoc(doc(ordersCol, did));
-                syncedIds.delete(did);
-              }
-              return;
-            }
-            if (meta && Array.isArray(meta.bulkOrders) && meta.bulkOrders.length) {
-              for (const o of meta.bulkOrders) {
-                await setDoc(doc(ordersCol, o.id), { ...o, history: Array.isArray(o.history) ? o.history : [], attachments: getOrderAttachments(o), attachment: null });
-                syncedIds.add(o.id);
-              }
-              return;
-            }
             const currentIds = new Set(orders.map(o => o.id));
             for (const o of orders) {
-              await setDoc(doc(ordersCol, o.id), { ...o, history: Array.isArray(o.history) ? o.history : [], attachments: getOrderAttachments(o), attachment: null });
+              const payload = {
+                ...o,
+                history: Array.isArray(o.history) ? o.history : [],
+                attachments: getOrderAttachments(o)
+              };
+              await setDoc(doc(ordersCol, o.id), payload);
               syncedIds.add(o.id);
             }
             for (const oldId of Array.from(syncedIds)) {
@@ -2074,16 +2367,17 @@
               }
             }
           } catch (err) {
-            console.warn('Falha ao sincronizar com a nuvem:', err);
+            console.warn('Falha ao enviar alterações para a nuvem:', err);
           }
         }
 
         const originalSaveOrders = window.saveOrders;
-        window.saveOrders = function (meta) {
+        window.saveOrders = function () {
           if (typeof originalSaveOrders === 'function') originalSaveOrders();
-          syncOrdersToCloud(meta);
+          syncOrdersToCloud();
         };
       } catch (err) {
+        console.warn('Não foi possível iniciar o Firebase:', err);
         setCloudStatus('Modo local', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500');
       }
     }
