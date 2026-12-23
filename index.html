@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
@@ -23,6 +24,7 @@
   <!-- Input oculto para restaurar backup JSON -->
   <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
   <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
+  <input id="pdfImportInput" type="file" accept="application/pdf" class="hidden" />
 
   <!-- =========================================================
        MODAL: TELA DE LOGIN (SEM MODO DEMO / SEM LOGIN ANÔNIMO)
@@ -104,6 +106,7 @@
             </div>
             <div class="py-1 border-b border-slate-100">
               <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Dados e Backup</p>
+              <button type="button" onclick="closeTopMenu(); document.getElementById('pdfImportInput').click();" class="w-full px-4 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50">Importar Pedido de PDF</button>
               <button type="button" onclick="closeTopMenu(); exportCsv();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Exportar CSV</button>
               <button type="button" onclick="closeTopMenu(); exportBackupJson();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Baixar Backup JSON</button>
               <button type="button" onclick="closeTopMenu(); document.getElementById('backupFileInput').click();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Restaurar Backup JSON</button>
@@ -241,12 +244,50 @@
             <input id="orderTracking" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade de Destino</label>
+            <input id="orderCity" type="text" placeholder="Ex.: Goiânia, Anápolis, Rio Verde" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">UF (Estado)</label>
+            <select id="orderUf" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="">Selecionar UF...</option>
+              <option value="GO">GO (Goiás)</option>
+              <option value="DF">DF (Distrito Federal)</option>
+              <option value="TO">TO (Tocantins)</option>
+              <option value="MT">MT (Mato Grosso)</option>
+              <option value="MS">MS (Mato Grosso do Sul)</option>
+              <option value="MG">MG (Minas Gerais)</option>
+              <option value="SP">SP (São Paulo)</option>
+              <option value="RJ">RJ (Rio de Janeiro)</option>
+              <option value="ES">ES (Espírito Santo)</option>
+              <option value="BA">BA (Bahia)</option>
+              <option value="PR">PR (Paraná)</option>
+              <option value="SC">SC (Santa Catarina)</option>
+              <option value="RS">RS (Rio Grande do Sul)</option>
+              <option value="PA">PA (Pará)</option>
+              <option value="MA">MA (Maranhão)</option>
+              <option value="PI">PI (Piauí)</option>
+              <option value="CE">CE (Ceará)</option>
+              <option value="RN">RN (Rio Grande do Norte)</option>
+              <option value="PB">PB (Paraíba)</option>
+              <option value="PE">PE (Pernambuco)</option>
+              <option value="AL">AL (Alagoas)</option>
+              <option value="SE">SE (Sergipe)</option>
+              <option value="RO">RO (Rondônia)</option>
+              <option value="AC">AC (Acre)</option>
+              <option value="AM">AM (Amazonas)</option>
+              <option value="RR">RR (Roraima)</option>
+              <option value="AP">AP (Amapá)</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
             <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
             <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <p id="orderEtaHint" class="text-[10px] text-slate-500 mt-1">Se vazio ao mudar para Despachado, calcula automático pela UF.</p>
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
@@ -450,6 +491,87 @@
   <div id="toast" class="hidden fixed bottom-4 right-4 z-[110] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
 
   <!-- =========================================================
+       MODAL: REVISÃO DE IMPORTAÇÃO DE PDF
+       ========================================================= -->
+  <div id="pdfImportModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Revisar Pedido Importado (PDF)</h2>
+          <p id="pdfImportFileName" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="closePdfImportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="pdfImportForm" class="p-5 overflow-y-auto flex-1 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
+            <input id="pdfClient" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº do Pedido *</label>
+            <input id="pdfOrderNumber" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
+            <input id="pdfNfe" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="pdfPhone" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
+            <input id="pdfCarrier" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade de Destino</label>
+            <input id="pdfCity" type="text" placeholder="Ex.: Goiânia" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">UF (Estado)</label>
+            <select id="pdfUf" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="">Selecionar UF...</option>
+              <option value="GO">GO</option><option value="DF">DF</option><option value="TO">TO</option><option value="MT">MT</option><option value="MS">MS</option>
+              <option value="MG">MG</option><option value="SP">SP</option><option value="RJ">RJ</option><option value="ES">ES</option><option value="BA">BA</option>
+              <option value="PR">PR</option><option value="SC">SC</option><option value="RS">RS</option><option value="PA">PA</option><option value="MA">MA</option>
+              <option value="PI">PI</option><option value="CE">CE</option><option value="RN">RN</option><option value="PB">PB</option><option value="PE">PE</option>
+              <option value="AL">AL</option><option value="SE">SE</option><option value="RO">RO</option><option value="AC">AC</option><option value="AM">AM</option>
+              <option value="RR">RR</option><option value="AP">AP</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status inicial</label>
+            <select id="pdfStatus" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
+            <input id="pdfEtaDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
+            <textarea id="pdfNotes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+          </div>
+          <label class="sm:col-span-2 flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+            <input id="pdfAttachOriginal" type="checkbox" checked class="rounded text-blue-600" />
+            <span>Vincular este PDF como anexo do pedido</span>
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closePdfImportModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Criar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
        LÓGICA DA APLICAÇÃO (MODO LOCAL COMPLETO + HOOKS FIREBASE)
        ========================================================= -->
   <script>
@@ -566,6 +688,95 @@
     let pendingQuickAttachOrderId = null;
     let confirmCallback = null;
     let toastTimer = null;
+    let pendingImportedPdfFile = null;
+
+    // Prazos médios em dias úteis saindo de Goiânia - GO
+    const ETA_BUSINESS_DAYS_BY_UF = {
+      GO: 2, DF: 2,
+      MG: 4, TO: 4, MT: 5, MS: 5, SP: 5,
+      PR: 6, RJ: 6, ES: 6, BA: 7, SC: 7, RS: 8,
+      MA: 8, PI: 8, PA: 9, PE: 9, CE: 9, PB: 9, RN: 9, AL: 9, SE: 9,
+      RO: 10, AC: 12, AM: 12, RR: 14, AP: 14
+    };
+
+    function addBusinessDays(dateStr, businessDays) {
+      const base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+      if (isNaN(base.getTime())) return getLocalDateIso();
+      let added = 0;
+      while (added < businessDays) {
+        base.setDate(base.getDate() + 1);
+        const day = base.getDay();
+        if (day !== 0 && day !== 6) added++;
+      }
+      return getLocalDateIso(base);
+    }
+
+    function computeAutoEta(uf, shipDate) {
+      const code = String(uf || '').trim().toUpperCase();
+      const days = ETA_BUSINESS_DAYS_BY_UF[code] || 5;
+      return { etaDate: addBusinessDays(shipDate || getLocalDateIso(), days), days, uf: code || 'padrão' };
+    }
+
+    function maybeApplyAutoEta(orderObj) {
+      if (!orderObj || orderObj.status !== 'Despachado') return false;
+      if (orderObj.etaDate && String(orderObj.etaDate).trim() !== '') return false;
+      const calc = computeAutoEta(orderObj.uf, orderObj.shipDate || getLocalDateIso());
+      orderObj.etaDate = calc.etaDate;
+      orderObj.etaAuto = true;
+      orderObj.etaAutoNote = `Previsão preenchida automaticamente (+${calc.days} dias úteis para ${calc.uf})`;
+      orderObj.history = Array.isArray(orderObj.history) ? orderObj.history : [];
+      orderObj.history.push({
+        date: new Date().toISOString(),
+        status: 'Despachado',
+        note: `${orderObj.etaAutoNote} — data estimada: ${formatDateBR(calc.etaDate)}.`
+      });
+      return true;
+    }
+
+    function closePdfImportModal() {
+      document.getElementById('pdfImportModal')?.classList.add('hidden');
+      pendingImportedPdfFile = null;
+    }
+
+    async function handlePdfImportFile(file) {
+      if (!file) return;
+      pendingImportedPdfFile = file;
+      document.getElementById('pdfImportFileName').textContent = file.name;
+      document.getElementById('pdfImportForm').reset();
+      document.getElementById('pdfAttachOriginal').checked = true;
+      document.getElementById('pdfStatus').value = 'Em separação';
+
+      let fullText = '';
+      if (window.pdfjsLib) {
+        try {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const pages = Math.min(pdf.numPages, 3);
+          for (let p = 1; p <= pages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            fullText += ' ' + content.items.map(it => it.str).join(' ');
+          }
+        } catch (err) {
+          console.warn('Falha ao ler texto do PDF:', err);
+        }
+      }
+
+      // Extração automática básica a partir do texto do PDF / nome do arquivo
+      const numMatch = fullText.match(/pedido\s*(?:n[º°o.]*|#)?\s*(\d{3,10})/i) || file.name.match(/(\d{4,8})/);
+      const nfeMatch = fullText.match(/nf-?e?\s*(?:n[º°o.]*)?\s*(\d{3,9})/i);
+      const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}-?\d{4}/);
+      const ufMatch = fullText.match(/\b(GO|DF|TO|MT|MS|MG|SP|RJ|ES|BA|PR|SC|RS|PA|MA|PI|CE|RN|PB|PE|AL|SE|RO|AC|AM|RR|AP)\b/);
+
+      document.getElementById('pdfOrderNumber').value = numMatch ? numMatch[1] : '';
+      document.getElementById('pdfNfe').value = nfeMatch ? nfeMatch[1] : '';
+      document.getElementById('pdfPhone').value = phoneMatch ? phoneMatch[0] : '';
+      document.getElementById('pdfUf').value = ufMatch ? ufMatch[1] : '';
+      document.getElementById('pdfClient').value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+
+      document.getElementById('pdfImportModal').classList.remove('hidden');
+    }
 
     // ---------------------------------------------------------
     // UTILITÁRIOS
@@ -1007,8 +1218,11 @@
       document.getElementById('orderStatus').value = o.status || 'Em separação';
       document.getElementById('orderCarrier').value = o.carrier || '';
       document.getElementById('orderTracking').value = o.tracking || '';
+      document.getElementById('orderCity').value = o.city || '';
+      document.getElementById('orderUf').value = o.uf || '';
       document.getElementById('orderShipDate').value = o.shipDate || '';
       document.getElementById('orderEtaDate').value = o.etaDate || '';
+      document.getElementById('orderEtaHint').textContent = o.etaAutoNote || 'Se vazio ao mudar para Despachado, calcula automático pela UF.';
       document.getElementById('orderNotes').value = o.notes || '';
       const atts = Array.isArray(o.attachments) ? o.attachments : [];
       document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) vinculado(s) (${formatFileSize(getTotalAttachmentsSize(o))}).` : '';
@@ -1414,8 +1628,10 @@
                   <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Saída</span><span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span></div>
                   <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Previsão</span><span class="font-medium ${late ? 'text-rose-600 font-bold' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span></div>
                   <div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Transportadora: </span><span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span></div>
+                  ${(o.city || o.uf) ? `<div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Destino: </span><span class="font-medium text-slate-800">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - '))}</span></div>` : ''}
                   ${o.tracking ? `<div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Rastreio: </span><span class="font-mono text-slate-700">${escapeHtml(o.tracking)}</span></div>` : ''}
                 </div>
+                ${o.etaAutoNote ? `<p class="text-[10px] font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-2 py-1">${escapeHtml(o.etaAutoNote)}</p>` : ''}
 
                 ${o.notes ? `<p class="text-[11px] text-slate-600 line-clamp-1"><span class="font-semibold text-slate-700">Obs:</span> ${escapeHtml(o.notes)}</p>` : ''}
                 ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última etapa:</span> ${escapeHtml(last.note)}</p>` : ''}
@@ -1565,6 +1781,8 @@
           status: document.getElementById('orderStatus').value,
           carrier: document.getElementById('orderCarrier').value.trim(),
           tracking: document.getElementById('orderTracking').value.trim(),
+          city: document.getElementById('orderCity').value.trim(),
+          uf: document.getElementById('orderUf').value.trim().toUpperCase(),
           shipDate: document.getElementById('orderShipDate').value,
           etaDate: document.getElementById('orderEtaDate').value,
           notes: document.getElementById('orderNotes').value.trim()
@@ -1573,6 +1791,7 @@
         if (id) {
           targetOrder = orders.find(x => x.id === id);
           if (targetOrder) Object.assign(targetOrder, data);
+          if (targetOrder && !data.etaDate) maybeApplyAutoEta(targetOrder);
           showToast('Pedido atualizado!');
         } else {
           targetOrder = {
@@ -1582,6 +1801,7 @@
             history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.' }],
             createdAt: new Date().toISOString()
           };
+          maybeApplyAutoEta(targetOrder);
           orders.unshift(targetOrder);
           showToast('Pedido cadastrado!');
         }
@@ -1610,11 +1830,50 @@
         o.status = st;
         o.history = Array.isArray(o.history) ? o.history : [];
         o.history.push({ date: new Date().toISOString(), status: st, note });
+        const autoFilled = maybeApplyAutoEta(o);
         saveOrders();
         document.getElementById('historyNewNote').value = '';
         renderHistoryTimeline(o);
         renderAll();
-        showToast('Etapa registrada!');
+        showToast(autoFilled ? 'Etapa registrada e previsão preenchida automaticamente!' : 'Etapa registrada!');
+      });
+
+      // Importação de PDF
+      document.getElementById('pdfImportInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) handlePdfImportFile(file);
+      });
+
+      document.getElementById('pdfImportForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newOrder = {
+          id: 'ord-' + Date.now(),
+          client: document.getElementById('pdfClient').value.trim(),
+          orderNumber: document.getElementById('pdfOrderNumber').value.trim(),
+          nfe: document.getElementById('pdfNfe').value.trim(),
+          phone: document.getElementById('pdfPhone').value.trim(),
+          carrier: document.getElementById('pdfCarrier').value.trim(),
+          tracking: '',
+          city: document.getElementById('pdfCity').value.trim(),
+          uf: document.getElementById('pdfUf').value.trim().toUpperCase(),
+          status: document.getElementById('pdfStatus').value,
+          shipDate: getLocalDateIso(),
+          etaDate: document.getElementById('pdfEtaDate').value,
+          notes: document.getElementById('pdfNotes').value.trim(),
+          attachments: [],
+          history: [{ date: new Date().toISOString(), status: document.getElementById('pdfStatus').value, note: 'Pedido importado via PDF.' }],
+          createdAt: new Date().toISOString()
+        };
+        maybeApplyAutoEta(newOrder);
+        if (document.getElementById('pdfAttachOriginal').checked && pendingImportedPdfFile) {
+          await processFilesForOrder(newOrder, [pendingImportedPdfFile]);
+        }
+        orders.unshift(newOrder);
+        saveOrders();
+        closePdfImportModal();
+        renderAll();
+        showToast(`Pedido #${newOrder.orderNumber} importado do PDF!`);
       });
 
       // Modelos
