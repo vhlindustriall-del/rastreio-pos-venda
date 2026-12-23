@@ -955,15 +955,27 @@
       document.getElementById('kpiPos').textContent = orders.filter(o => o.status === 'Pós-venda concluído').length;
 
       const filtered = orders.filter(o => {
-        if (sf === '__atrasados__') { if (!isLate(o)) return false; }
-        else if (sf && o.status !== sf) return false;
-        if (!orderMatchesDateRange(o, dateFrom, dateTo)) return false;
-        const histJoined = (o.history || []).map(getHistoryText).join(' ').toLowerCase();
-        if (mf && !histJoined.includes(mf)) return false;
-        if (q) {
-          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.city, o.uf, o.notes, histJoined].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (sf === '__atrasados__') {
+          if (!isLate(o)) return false;
+        } else if (sf && o.status !== sf) {
+          return false;
         }
+
+        if (!orderMatchesDateRange(o, dateFrom, dateTo)) return false;
+
+        if (mf) {
+          const histText = (o.history || []).map(h => getHistoryText(h)).join(' ').toLowerCase();
+          if (!histText.includes(mf)) return false;
+        }
+
+        if (q) {
+          const histText = (o.history || []).map(h => getHistoryText(h)).join(' ');
+          const haystack = [
+            o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.city, o.uf, o.notes, histText
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
         return true;
       });
 
@@ -1277,8 +1289,15 @@
         const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/);
         if (phoneMatch) document.getElementById('fPhone').value = phoneMatch[0].trim();
 
-        const carrierMatch = fullText.match(/(?:Transportadora|Transp\.?|Entrega)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&]{2,40}?)(?=\s+(?:Fone|Telefone|Placa|Frete|CPF|CNPJ|Endere[cç]o|Pedido)\b|$)/i);
-        if (carrierMatch) document.getElementById('fCarrier').value = carrierMatch[1].replace(/\s{2,}/g, ' ').trim();
+        const carrierMatch = fullText.match(/(?:Transportadora|Transp\.?|Entrega)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&]{2,40}?)(?=\s+(?:Fone|Telefone|Placa|Frete|CPF|CNPJ|Endere[cç]o|Pedido)\b|$)/i)
+          || fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,35})/i);
+        if (carrierMatch) {
+          const carrier = carrierMatch[1]
+            .replace(/\.{2,}.*$/, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+          if (carrier.length >= 3) document.getElementById('fCarrier').value = carrier;
+        }
 
         const cityUf = fullText.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
         if (cityUf) {
