@@ -1290,7 +1290,8 @@
         if (phoneMatch) document.getElementById('fPhone').value = phoneMatch[0].trim();
 
         const carrierMatch = fullText.match(/(?:Transportadora|Transp\.?|Entrega)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&]{2,40}?)(?=\s+(?:Fone|Telefone|Placa|Frete|CPF|CNPJ|Endere[cç]o|Pedido)\b|$)/i)
-          || fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,35})/i);
+          || fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,35})/i)
+          || fullText.match(/\b((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)\s+[A-ZÀ-Ú0-9\.\-&]{1,25})/i);
         if (carrierMatch) {
           const carrier = carrierMatch[1]
             .replace(/\.{2,}.*$/, '')
