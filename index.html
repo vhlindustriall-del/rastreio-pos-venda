@@ -1288,29 +1288,6 @@
       document.getElementById('orderModal').classList.remove('hidden');
     }
 
-    function openEditModal(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      document.getElementById('orderModalTitle').textContent = `Editar Pedido #${o.orderNumber}`;
-      document.getElementById('orderId').value = o.id;
-      document.getElementById('orderClient').value = o.client || '';
-      document.getElementById('orderNumber').value = o.orderNumber || '';
-      document.getElementById('orderNfe').value = o.nfe || '';
-      document.getElementById('orderPhone').value = o.phone || '';
-      document.getElementById('orderStatus').value = o.status || 'Em separação';
-      document.getElementById('orderCarrier').value = o.carrier || '';
-      document.getElementById('orderTracking').value = o.tracking || '';
-      document.getElementById('orderCity').value = o.city || '';
-      document.getElementById('orderUf').value = o.uf || '';
-      document.getElementById('orderShipDate').value = o.shipDate || '';
-      document.getElementById('orderEtaDate').value = o.etaDate || '';
-      document.getElementById('orderEtaHint').textContent = o.etaAutoNote || 'Se vazio ao mudar para Despachado, calcula automático pela UF.';
-      document.getElementById('orderNotes').value = o.notes || '';
-      const atts = Array.isArray(o.attachments) ? o.attachments : [];
-      document.getElementById('orderAttachmentInfo').textContent = atts.length ? `${atts.length} anexo(s) vinculado(s) (${formatFileSize(getTotalAttachmentsSize(o))}).` : '';
-      document.getElementById('orderModal').classList.remove('hidden');
-    }
-
     function closeOrderModal() {
       document.getElementById('orderModal').classList.add('hidden');
     }
