@@ -98,33 +98,79 @@
     </section>
 
     <!-- Filtros -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col sm:flex-row gap-2.5">
-      <input
-        id="searchInput"
-        type="text"
-        oninput="renderOrders()"
-        placeholder="Buscar cliente, pedido, NF-e, transportadora..."
-        class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <div class="flex gap-2">
-        <select
-          id="statusFilter"
-          onchange="renderOrders()"
-          class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+    <section class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="searchInput"
+          type="text"
+          oninput="renderOrders()"
+          placeholder="Buscar cliente, pedido, NF-e, telefone, transportadora ou histórico..."
+          class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <select
+            id="statusFilter"
+            onchange="renderOrders()"
+            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:flex-none"
+          >
+            <option value="">Todos os status</option>
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+          <input
+            id="messageFilter"
+            type="text"
+            list="messageFilterOptions"
+            oninput="renderOrders()"
+            placeholder="Filtrar por mensagem..."
+            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:w-48"
+          />
+          <datalist id="messageFilterOptions"></datalist>
+          <select
+            id="sortFilter"
+            onchange="onSortFilterChange()"
+            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:flex-none"
+            title="Ordenar lista"
+          >
+            <option value="newest">🕒 Último lançamento</option>
+            <option value="oldest">🕒 Mais antigos</option>
+            <option value="client_az">🔤 Cliente (A → Z)</option>
+            <option value="client_za">🔤 Cliente (Z → A)</option>
+            <option value="order_desc">🔢 Pedido (maior → menor)</option>
+            <option value="eta_asc">📅 Previsão mais próxima</option>
+          </select>
+          <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
+            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-xs" title="Visualizar em Cards">⊞ Cards</button>
+            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition text-slate-500 hover:text-slate-800" title="Visualizar em Lista">☰ Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros por Período (Horário local do Brasil) -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+        <button
+          id="todayFilterBtn"
+          type="button"
+          onclick="toggleTodayFilter()"
+          class="border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl transition"
         >
-          <option value="">Todos os status</option>
-          <option value="Em separação">Em separação</option>
-          <option value="Despachado">Despachado</option>
-          <option value="Entregue">Entregue</option>
-          <option value="Pós-venda concluído">Pós-venda concluído</option>
-        </select>
-        <button onclick="clearFilters()" class="border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm px-3 py-2 rounded-xl whitespace-nowrap">
+          📅 Movimento do dia
+        </button>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">De:</span>
+          <input id="dateFrom" type="date" onchange="onCustomDateFilterChange()" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">Até:</span>
+          <input id="dateTo" type="date" onchange="onCustomDateFilterChange()" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button type="button" onclick="setTodayDateRange()" class="text-blue-600 hover:bg-blue-50 font-medium px-2.5 py-1.5 rounded-lg transition">Hoje</button>
+        <button type="button" onclick="clearDateFilters()" class="text-slate-500 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition">Limpar datas</button>
+        <button type="button" onclick="clearFilters()" class="ml-auto border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium px-3 py-1.5 rounded-xl whitespace-nowrap">
           Limpar filtros
         </button>
-        <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
-          <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-xs" title="Visualizar em Cards">⊞ Cards</button>
-          <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition text-slate-500 hover:text-slate-800" title="Visualizar em Lista">☰ Lista</button>
-        </div>
       </div>
     </section>
 
@@ -411,7 +457,8 @@
     let activeHistoryOrderId = null;
     let activeAttachmentOrderId = null;
     let viewMode = localStorage.getItem('rastreio_view_mode_v1') || 'cards';
-
+    let sortMode = localStorage.getItem('rastreio_sort_mode_v1') || 'newest';
+    let todayOnlyFilter = false;
     // Utilitários gerais
     function getLocalDateIso() {
       const d = new Date();
@@ -458,7 +505,119 @@
     function clearFilters() {
       document.getElementById('searchInput').value = '';
       document.getElementById('statusFilter').value = '';
+      document.getElementById('messageFilter').value = '';
+      sortMode = 'newest';
+      const sortEl = document.getElementById('sortFilter');
+      if (sortEl) sortEl.value = 'newest';
+      try { localStorage.setItem('rastreio_sort_mode_v1', 'newest'); } catch (e) {}
+      clearDateFilters(false);
       renderOrders();
+    }
+
+    function onSortFilterChange() {
+      sortMode = document.getElementById('sortFilter')?.value || 'newest';
+      try { localStorage.setItem('rastreio_sort_mode_v1', sortMode); } catch (e) {}
+      renderOrders();
+    }
+
+    function getOrderSortTimestamp(o) {
+      if (o && o.id && /^ord_\d+$/.test(o.id)) {
+        const ts = Number(o.id.replace('ord_', ''));
+        if (!Number.isNaN(ts)) return ts;
+      }
+      if (o && o.shipDate) {
+        const ts = Date.parse(o.shipDate + 'T00:00:00');
+        if (!Number.isNaN(ts)) return ts;
+      }
+      return 0;
+    }
+
+    function toggleTodayFilter() {
+      todayOnlyFilter = !todayOnlyFilter;
+      const btn = document.getElementById('todayFilterBtn');
+      if (todayOnlyFilter) {
+        const today = getLocalDateIso();
+        document.getElementById('dateFrom').value = today;
+        document.getElementById('dateTo').value = today;
+        btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+        btn?.classList.remove('text-slate-700', 'border-slate-200');
+      } else {
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+        btn?.classList.add('text-slate-700', 'border-slate-200');
+      }
+      renderOrders();
+    }
+
+    function setTodayDateRange() {
+      const today = getLocalDateIso();
+      todayOnlyFilter = true;
+      document.getElementById('dateFrom').value = today;
+      document.getElementById('dateTo').value = today;
+      const btn = document.getElementById('todayFilterBtn');
+      btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+      btn?.classList.remove('text-slate-700', 'border-slate-200');
+      renderOrders();
+    }
+
+    function onCustomDateFilterChange() {
+      const from = document.getElementById('dateFrom')?.value || '';
+      const to = document.getElementById('dateTo')?.value || '';
+      const today = getLocalDateIso();
+      todayOnlyFilter = (from === today && to === today);
+      const btn = document.getElementById('todayFilterBtn');
+      if (todayOnlyFilter) {
+        btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+        btn?.classList.remove('text-slate-700', 'border-slate-200');
+      } else {
+        btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+        btn?.classList.add('text-slate-700', 'border-slate-200');
+      }
+      renderOrders();
+    }
+
+    function clearDateFilters(shouldRender = true) {
+      todayOnlyFilter = false;
+      const df = document.getElementById('dateFrom');
+      const dt = document.getElementById('dateTo');
+      if (df) df.value = '';
+      if (dt) dt.value = '';
+      const btn = document.getElementById('todayFilterBtn');
+      btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+      btn?.classList.add('text-slate-700', 'border-slate-200');
+      if (shouldRender) renderOrders();
+    }
+
+    function populateMessageFilterOptions() {
+      const dl = document.getElementById('messageFilterOptions');
+      if (!dl) return;
+      const titles = [...new Set(templates.map(t => t.title).filter(Boolean))];
+      dl.innerHTML = titles.map(t => `<option value="${t.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+
+    function historyDateBrToIso(brDateStr) {
+      if (!brDateStr) return '';
+      const m = String(brDateStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (!m) return '';
+      return `${m[3]}-${m[2]}-${m[1]}`;
+    }
+
+    function orderMatchesDateRange(o, fromIso, toIso) {
+      if (!fromIso && !toIso) return true;
+      const dates = new Set();
+      if (o.shipDate) dates.add(o.shipDate);
+      if (Array.isArray(o.history)) {
+        o.history.forEach(h => {
+          const iso = historyDateBrToIso(h.date);
+          if (iso) dates.add(iso);
+        });
+      }
+      if (!dates.size) return false;
+      for (const d of dates) {
+        if ((!fromIso || d >= fromIso) && (!toIso || d <= toIso)) return true;
+      }
+      return false;
     }
 
     function statusBadgeClass(status) {
@@ -550,6 +709,9 @@
     function renderOrders() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const sf = document.getElementById('statusFilter')?.value || '';
+      const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
+      const dateFrom = document.getElementById('dateFrom')?.value || '';
+      const dateTo = document.getElementById('dateTo')?.value || '';
 
       document.getElementById('kpiTotal').textContent = orders.length;
       document.getElementById('kpiSep').textContent = orders.filter(o => o.status === 'Em separação').length;
@@ -560,9 +722,43 @@
 
       const filtered = orders.filter(o => {
         if (sf && o.status !== sf) return false;
+        if (!orderMatchesDateRange(o, dateFrom, dateTo)) return false;
+
+        const histText = Array.isArray(o.history)
+          ? o.history.map(h => `${h.status || ''} ${h.text || ''}`).join(' ').toLowerCase()
+          : '';
+
+        if (mf && !histText.includes(mf)) {
+          const matchedTpl = templates.find(t => (t.title || '').toLowerCase() === mf);
+          if (!matchedTpl || !histText.includes((matchedTpl.text || '').slice(0, 25).toLowerCase())) {
+            return false;
+          }
+        }
+
         if (!q) return true;
-        const hay = `${o.client} ${o.orderNumber} ${o.nfe} ${o.carrier} ${o.city} ${o.uf} ${o.phone}`.toLowerCase();
+        const hay = `${o.client} ${o.orderNumber} ${o.nfe} ${o.carrier} ${o.city} ${o.uf} ${o.phone} ${histText}`.toLowerCase();
         return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        switch (sortMode) {
+          case 'oldest':
+            return getOrderSortTimestamp(a) - getOrderSortTimestamp(b);
+          case 'client_az':
+            return (a.client || '').localeCompare(b.client || '', 'pt-BR', { sensitivity: 'base' });
+          case 'client_za':
+            return (b.client || '').localeCompare(a.client || '', 'pt-BR', { sensitivity: 'base' });
+          case 'order_desc':
+            return (parseInt(b.orderNumber, 10) || 0) - (parseInt(a.orderNumber, 10) || 0);
+          case 'eta_asc': {
+            const ea = a.etaDate || '9999-12-31';
+            const eb = b.etaDate || '9999-12-31';
+            return ea.localeCompare(eb);
+          }
+          case 'newest':
+          default:
+            return getOrderSortTimestamp(b) - getOrderSortTimestamp(a);
+        }
       });
 
       const container = document.getElementById('ordersContainer');
@@ -606,15 +802,19 @@
                         ${o.etaDate ? `${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}` : '—'}
                       </td>
                       <td class="px-4 py-3 whitespace-nowrap">
-                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1 border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">
-                          📎 <span>${attCount}</span>
+                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'} px-2.5 py-1 rounded-lg text-xs font-medium transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
+                          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                          <span>Anexos</span>
+                          ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : ''}
                         </button>
                       </td>
                       <td class="px-4 py-3 whitespace-nowrap text-right">
                         <div class="inline-flex items-center gap-1.5">
                           <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-lg">Editar</button>
                           <button onclick="openHistoryModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 rounded-lg">Zap</button>
-                          <button onclick="deleteOrder('${o.id}')" class="border border-rose-200 hover:bg-rose-50 text-rose-600 px-2 py-1 rounded-lg" title="Excluir">&times;</button>
+                          <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50/70 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 px-2 py-1 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -647,9 +847,14 @@
           </div>
           <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
             <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg">Editar</button>
-            <button onclick="openAttachmentsModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg" title="Anexos">📎 ${attCount}</button>
+            <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'} text-xs font-medium px-2.5 py-1.5 rounded-lg transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+              ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : '<span>0</span>'}
+            </button>
             <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Histórico / Zap</button>
-            <button onclick="deleteOrder('${o.id}')" class="border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs px-2.5 py-1.5 rounded-lg" title="Excluir">&times;</button>
+            <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50/70 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-1.5 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
           </div>
         </article>
       `;
@@ -974,15 +1179,30 @@
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum registro ainda.</p>`;
         return;
       }
-      list.innerHTML = hist.map(h => `
+      const formatHistoryDate = (val) => {
+        if (!val) return '';
+        const str = String(val);
+        if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+          const d = new Date(str);
+          if (!Number.isNaN(d.getTime())) {
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          }
+        }
+        return str;
+      };
+      list.innerHTML = hist.map(h => {
+        const msg = h.text || h.message || h.note || h.obs || h.description || h.msg || 'Registro sem descrição.';
+        const dateStr = formatHistoryDate(h.date || h.createdAt || h.timestamp);
+        return `
         <div class="border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(h.status)}">${h.status}</span>
-            <span class="text-[11px] text-slate-400">${h.date}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(h.status)}">${h.status || 'Atualização'}</span>
+            <span class="text-[11px] text-slate-400">${dateStr}</span>
           </div>
-          <p class="text-xs text-slate-700 whitespace-pre-line">${h.text}</p>
+          <p class="text-xs text-slate-700 whitespace-pre-line">${msg}</p>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function copyHistoryMessage() {
@@ -1074,6 +1294,7 @@
       e.target.reset();
       renderTemplatesList();
       populateHistoryTemplateSelect();
+      populateMessageFilterOptions();
       showToast('Modelo adicionado!');
     }
 
@@ -1082,6 +1303,7 @@
       saveTemplates();
       renderTemplatesList();
       populateHistoryTemplateSelect();
+      populateMessageFilterOptions();
       showToast('Modelo removido.');
     }
 
@@ -1310,8 +1532,11 @@
     }
 
     loadTemplates();
+    populateMessageFilterOptions();
     loadOrders();
     loadUsers();
+    const initialSortEl = document.getElementById('sortFilter');
+    if (initialSortEl) initialSortEl.value = sortMode;
     setViewMode(viewMode);
   </script>
 
