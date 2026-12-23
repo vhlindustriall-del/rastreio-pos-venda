@@ -5,100 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rastreio Pós-Venda — Saída e Chegada</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .hidden-force { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-200/80 text-slate-800 min-h-screen">
 
+  <!-- Toast de notificações -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all"></div>
+
   <!-- Cabeçalho -->
-  <header class="bg-white border-b border-slate-300/80 shadow-xs sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm text-lg">
           🚚
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-slate-900 leading-tight truncate">Rastreio Pós-Venda</h1>
-          <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sistema pronto
-          </span>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openModal('loginModal')" title="Entrar no Firebase" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="statusBadgeText">Sistema pronto</span>
+            </button>
+          </div>
         </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0 relative">
-        <button onclick="openOrderModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
-          + Novo Pedido
-        </button>
-        <button id="topMenuBtn" onclick="toggleTopMenu()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5">
-          <span>☰</span> <span class="hidden sm:inline">Menu</span>
-        </button>
-
-        <!-- Dropdown Menu -->
-        <div id="topMenuDropdown" class="hidden absolute right-0 top-12 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
-          <button onclick="closeTopMenu(); openFirebaseUsageModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>📊</span> Uso do Firebase
-          </button>
-          <button onclick="closeTopMenu(); openTemplatesModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>💬</span> Modelos de Mensagens
-          </button>
-          <button onclick="closeTopMenu(); openUsersModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>👥</span> Usuários
-          </button>
-          <div class="border-t border-slate-100 my-1"></div>
-          <button onclick="closeTopMenu(); exportCsv();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>⬇️</span> Exportar CSV
-          </button>
-          <button onclick="closeTopMenu(); exportJsonBackup();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>💾</span> Backup JSON
-          </button>
-          <button onclick="closeTopMenu(); document.getElementById('restoreJsonInput').click();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-            <span>📂</span> Restaurar JSON
-          </button>
-          <div class="border-t border-slate-100 my-1"></div>
-          <button onclick="closeTopMenu(); handleLogout();" class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
-            <span>🚪</span> Sair
-          </button>
-        </div>
-        <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleRestoreJson(event)" />
       </div>
     </div>
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-4">
 
-    <!-- KPIs (3 por linha no celular, 6 no desktop) -->
+    <!-- KPIs Interativos (3 por linha no celular, 6 no desktop) -->
     <section class="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3">
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      <button type="button" id="kpiCard_all" onclick="setStatusFilter('')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total</p>
         <p id="kpiTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">0</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      </button>
+      <button type="button" id="kpiCard_sep" onclick="setStatusFilter('Em separação')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Separação</p>
         <p id="kpiSep" class="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5">0</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      </button>
+      <button type="button" id="kpiCard_desp" onclick="setStatusFilter('Despachado')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Despachado</p>
         <p id="kpiDesp" class="text-xl sm:text-2xl font-bold text-blue-600 mt-0.5">0</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      </button>
+      <button type="button" id="kpiCard_atras" onclick="setStatusFilter('__atrasados__')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Atrasados</p>
         <p id="kpiAtras" class="text-xl sm:text-2xl font-bold text-rose-600 mt-0.5">0</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      </button>
+      <button type="button" id="kpiCard_ent" onclick="setStatusFilter('Entregue')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Entregue</p>
         <p id="kpiEnt" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5">0</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      </button>
+      <button type="button" id="kpiCard_pos" onclick="setStatusFilter('Pós-venda concluído')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">Pós-venda</p>
         <p id="kpiPos" class="text-xl sm:text-2xl font-bold text-violet-600 mt-0.5">0</p>
-      </div>
+      </button>
     </section>
 
-    <!-- Filtros -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+    <!-- Barra de Filtros Compacta -->
+    <section class="bg-white border border-slate-300 rounded-2xl p-3 shadow-sm space-y-2.5">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <input
           id="searchInput"
@@ -107,18 +81,7 @@
           placeholder="Buscar cliente, pedido, NF-e, telefone, transportadora ou histórico..."
           class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <div class="flex flex-wrap sm:flex-nowrap gap-2">
-          <select
-            id="statusFilter"
-            onchange="renderOrders()"
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:flex-none"
-          >
-            <option value="">Todos os status</option>
-            <option value="Em separação">Em separação</option>
-            <option value="Despachado">Despachado</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Pós-venda concluído">Pós-venda concluído</option>
-          </select>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
           <select
             id="sortFilter"
             onchange="onSortFilterChange()"
@@ -127,118 +90,146 @@
           >
             <option value="newest">🕒 Último lançamento</option>
             <option value="oldest">🕒 Mais antigos</option>
-            <option value="client_az">🔤 Cliente (A → Z)</option>
-            <option value="client_za">🔤 Cliente (Z → A)</option>
+            <option value="az">🔤 Cliente (A → Z)</option>
+            <option value="za">🔤 Cliente (Z → A)</option>
             <option value="order_desc">🔢 Pedido (maior → menor)</option>
             <option value="eta_asc">📅 Previsão mais próxima</option>
           </select>
+
           <button
-            id="toggleExtraFiltersBtn"
             type="button"
+            id="toggleExtraFiltersBtn"
             onclick="toggleExtraFilters()"
-            class="relative inline-flex items-center gap-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition shrink-0"
-            title="Abrir filtros por data e mensagem"
+            class="relative border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
           >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
             <span>Filtros</span>
-            <span id="extraFiltersBadge" class="hidden w-2 h-2 rounded-full bg-blue-600"></span>
+            <span id="extraFiltersDot" class="hidden w-2 h-2 rounded-full bg-blue-600 absolute -top-0.5 -right-0.5"></span>
           </button>
+
           <button
             type="button"
             onclick="clearFilters()"
-            class="inline-flex items-center gap-1 border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-600 text-xs font-semibold px-3 py-2 rounded-xl transition shrink-0 whitespace-nowrap"
-            title="Limpar todos os filtros"
+            class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl cursor-pointer whitespace-nowrap"
           >
-            <span>Limpar filtros</span>
+            Limpar filtros
           </button>
-          <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-100 shrink-0">
-            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-xs" title="Visualizar em Cards">⊞ Cards</button>
-            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition text-slate-500 hover:text-slate-800" title="Visualizar em Lista">☰ Lista</button>
+
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5">
+            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">
+              ⊞ Cards
+            </button>
+            <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+              ☰ Lista
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Painel retrátil de Filtros Avançados (Datas + Mensagem) -->
-      <div id="extraFiltersPanel" class="hidden flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100 text-xs">
+      <!-- Painel retrátil de filtros extras -->
+      <div id="extraFiltersPanel" class="hidden pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
         <button
-          id="todayFilterBtn"
           type="button"
-          onclick="toggleTodayFilter()"
-          class="border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl transition"
+          id="todayOnlyBtn"
+          onclick="toggleTodayOnly()"
+          class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
         >
-          📅 Movimento do dia
+          <span>📅</span><span>Movimento do dia</span>
         </button>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-500">De:</span>
-          <input id="dateFrom" type="date" onchange="onCustomDateFilterChange()" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-500">Até:</span>
-          <input id="dateTo" type="date" onchange="onCustomDateFilterChange()" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <input
-          id="messageFilter"
-          type="text"
-          list="messageFilterOptions"
-          oninput="renderOrders()"
-          placeholder="Filtrar por mensagem..."
-          class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-44"
-        />
-        <datalist id="messageFilterOptions"></datalist>
-        <button type="button" onclick="setTodayDateRange()" class="text-blue-600 hover:bg-blue-50 font-medium px-2.5 py-1.5 rounded-lg transition">Hoje</button>
-        <button type="button" onclick="clearDateFilters()" class="text-slate-500 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition">Limpar datas</button>
-        <button type="button" onclick="clearFilters()" class="ml-auto border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium px-3 py-1.5 rounded-xl whitespace-nowrap">
-          Limpar filtros
-        </button>
-      </div>
-    </section>
 
-    <!-- Lista de Pedidos -->
-    <section id="ordersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
-  </main>
-
-  <!-- Modal Novo / Editar Pedido -->
-  <div id="orderModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="flex items-center gap-1.5 text-xs text-slate-600">
+          <span>De:</span>
+          <input id="dateFrom" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex items-center gap-1.5 text-xs text-slate-600">
+          <span>Até:</span>
+          <input id="dateTo" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+  <!-- Modal: Visualizar Pedido -->
+  <div id="viewOrderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h2 id="orderModalTitle" class="font-bold text-slate-900">Novo Pedido</h2>
-        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h2 id="viewOrderTitle" class="text-base font-bold text-slate-900">Detalhes do Pedido</h2>
+          <p id="viewOrderSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('viewOrderModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <form id="orderForm" onsubmit="handleSaveOrder(event)" class="p-5 space-y-3.5">
+      <div id="viewOrderBody" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/70">
+        <button type="button" onclick="closeModal('viewOrderModal')" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer">Fechar</button>
+        <button type="button" onclick="editFromViewModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Editar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Novo / Editar Pedido -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
+        <button type="button" onclick="closeModal('orderModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="orderForm" onsubmit="handleSaveOrder(event)" class="p-5 space-y-4">
         <input type="hidden" id="orderId" />
 
         <!-- Importar PDF -->
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between gap-2">
-          <div class="text-xs text-blue-900">
-            <p class="font-semibold">Importar PDF do Pedido</p>
-            <p class="text-blue-700">Preenche cliente, nº, telefone, destino e transportadora.</p>
+        <label class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-3 text-sm font-semibold cursor-pointer transition">
+          <span>📄</span>
+          <span>Importar PDF do Pedido de Venda (preenchimento automático)</span>
+          <input type="file" accept="application/pdf,.pdf" onchange="handleImportPdf(event)" class="hidden" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente *</label>
+            <input id="fClient" required type="text" placeholder="Nome / Razão Social" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <label class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer shrink-0">
-            Selecionar PDF
-            <input type="file" id="pdfImportInput" accept="application/pdf" class="hidden" onchange="handleImportPdf(event)" />
-          </label>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nº Pedido *</label>
+            <input id="fOrderNumber" required type="text" placeholder="Ex.: 06523" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NF-e</label>
+            <input id="fNfe" type="text" placeholder="Nº da nota" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Telefone / WhatsApp</label>
+            <input id="fPhone" type="text" placeholder="(62) 99999-9999" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cidade de Destino</label>
+            <input id="fCity" type="text" placeholder="Ex.: MINEIROS" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">UF</label>
+            <input id="fUf" type="text" maxlength="2" placeholder="GO" class="w-full uppercase border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Cliente *</label>
-            <input id="fClient" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Transportadora</label>
+            <input id="fCarrier" type="text" placeholder="Ex.: TRANSP. G5" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Nº do Pedido</label>
-            <input id="fOrderNumber" placeholder="06523" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Código de Rastreio</label>
+            <input id="fTracking" type="text" placeholder="Opcional" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">NF-e</label>
-            <input id="fNfe" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Telefone / WhatsApp</label>
-            <input id="fPhone" placeholder="(64) 99999-9999" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
-            <select id="fStatus" onchange="autoFillEtaIfNeeded()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="fStatus" onchange="onOrderStatusChange()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="Em separação">Em separação</option>
               <option value="Despachado">Despachado</option>
               <option value="Entregue">Entregue</option>
@@ -246,64 +237,57 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Cidade</label>
-            <input id="fCity" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Data de Saída</label>
+            <input id="fShipDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">UF</label>
-            <input id="fUf" maxlength="2" placeholder="GO" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Transportadora</label>
-            <input id="fCarrier" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Previsão de Entrega</label>
-            <input id="fEtaDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Observações</label>
-            <textarea id="fNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Previsão de Entrega</label>
+            <input id="fEtaDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Salvar Pedido</button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+          <textarea id="fNotes" rows="2" placeholder="Anotações internas..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Salvar Pedido</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Histórico e WhatsApp -->
-  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+  <!-- Modal: Histórico e WhatsApp -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
         <div>
-          <h2 class="font-bold text-slate-900">Histórico e WhatsApp</h2>
-          <p id="historySubtitle" class="text-xs text-slate-500"></p>
+          <h2 class="text-base font-bold text-slate-900">Histórico e WhatsApp</h2>
+          <p id="historySubtitle" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        <button type="button" onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <select id="historyStatus" onchange="populateHistoryTemplateSelect()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+          <select id="historyStatus" onchange="populateHistoryTemplateSelect()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
-          <select id="historyTemplate" onchange="applySelectedTemplate()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+          <select id="historyTemplateSelect" onchange="applyHistoryTemplate()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">Selecione uma mensagem...</option>
           </select>
         </div>
 
-        <textarea id="historyMessage" rows="3" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="historyMessage" rows="3" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
 
         <div class="flex flex-wrap justify-end gap-2">
-          <button onclick="copyHistoryMessage()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl">Copiar</button>
-          <button onclick="sendHistoryWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Enviar WhatsApp</button>
-          <button onclick="registerHistoryStep()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Registrar Etapa</button>
+          <button type="button" onclick="copyHistoryMessage()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium cursor-pointer">Copiar</button>
+          <button type="button" onclick="sendHistoryWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Enviar WhatsApp</button>
+          <button type="button" onclick="addHistoryEntry()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">Registrar Etapa</button>
         </div>
 
         <div id="historyList" class="space-y-2.5 pt-2 border-t border-slate-100"></div>
@@ -311,114 +295,109 @@
     </div>
   </div>
 
-  <!-- Modal Modelos de Mensagens -->
-  <div id="templatesModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+  <!-- Modal: Anexos -->
+  <div id="attachmentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
         <div>
-          <h2 class="font-bold text-slate-900">Modelos de Mensagens</h2>
-          <p class="text-[11px] text-slate-500">18 modelos prontos por etapa</p>
+          <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
+          <p id="attachmentsSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('attachmentsModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <label id="attachmentDropZone" class="flex items-center justify-center gap-2.5 border-2 border-dashed border-blue-200 bg-blue-50/50 hover:bg-blue-50 text-blue-700 rounded-2xl p-5 text-sm font-semibold cursor-pointer transition text-center">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+          </svg>
+          <span>Clique ou arraste imagem/PDF aqui (imagens são compactadas automaticamente)</span>
+          <input type="file" accept="image/*,application/pdf,.pdf" onchange="handleAttachmentUpload(event)" class="hidden" />
+        </label>
+        <div id="attachmentsList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Prévia de Anexo -->
+  <div id="previewModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+        <h3 id="previewTitle" class="text-sm font-bold text-slate-900 truncate">Prévia</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewOpenLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Abrir em nova aba</a>
+          <a id="previewDownloadLink" href="#" download class="px-3 py-1.5 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700">Baixar</a>
+          <button type="button" onclick="closeModal('previewModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer px-1">&times;</button>
+        </div>
+      </div>
+      <div id="previewBody" class="p-4 bg-slate-100 flex-1 overflow-auto flex items-center justify-center min-h-[300px]"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Modelos de Mensagens -->
+  <div id="templatesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 sticky top-0 bg-white z-10">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
+          <p id="templatesCountLabel" class="text-xs text-slate-500">18 modelos prontos por etapa</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="restoreDefaultTemplates()" class="text-xs font-medium text-blue-600 hover:bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg transition">Restaurar 18 padrões</button>
-          <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+          <button type="button" onclick="restoreDefaultTemplates()" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer">Restaurar 18 padrões</button>
+          <button type="button" onclick="closeModal('templatesModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
         </div>
       </div>
       <div class="p-5 space-y-4">
-        <form onsubmit="handleAddTemplate(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="tplStatus" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+        <form onsubmit="handleAddTemplate(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="tplStatus" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="Em separação">Em separação</option>
               <option value="Despachado">Despachado</option>
               <option value="Entregue">Entregue</option>
               <option value="Pós-venda concluído">Pós-venda concluído</option>
             </select>
-            <input id="tplTitle" required placeholder="Título do modelo" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm" />
+            <input id="tplTitle" required type="text" placeholder="Título do modelo" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <textarea id="tplText" required rows="2" placeholder="Texto da mensagem..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm"></textarea>
-          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">+ Adicionar Modelo</button>
+          <textarea id="tplText" required rows="2" placeholder="Texto da mensagem..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">+ Adicionar Modelo</button>
         </form>
 
-        <!-- Busca e Filtro de Modelos -->
-        <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-          <input
-            id="tplSearchInput"
-            type="text"
-            oninput="renderTemplatesList()"
-            placeholder="Buscar modelo por título ou texto..."
-            class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <select
-            id="tplFilterStatus"
-            onchange="renderTemplatesList()"
-            class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
+        <!-- Busca e filtro de modelos -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="tplSearchInput" type="text" oninput="renderTemplatesList()" placeholder="Buscar modelo por título ou texto..." class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="tplFilterStatus" onchange="renderTemplatesList()" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">Todos os tipos</option>
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
-          <button
-            type="button"
-            onclick="clearTemplatesFilters()"
-            class="border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs px-2.5 py-1.5 rounded-lg whitespace-nowrap"
-          >
-            Limpar
-          </button>
+          <button type="button" onclick="clearTemplatesFilter()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer">Limpar</button>
         </div>
 
-        <div id="templatesList" class="space-y-2"></div>
+        <div id="templatesList" class="space-y-2.5"></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Uso do Firebase -->
-  <div id="firebaseUsageModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="font-bold text-slate-900">Uso do Firebase (Gratuito)</h2>
-          <p class="text-xs text-slate-500">Estimativa baseada nos dados e operações deste dispositivo</p>
-        </div>
-        <button onclick="closeFirebaseUsageModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
-      </div>
-      <div id="firebaseUsageBody" class="p-5 space-y-4"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between">
-        <button onclick="resetFirebaseUsageCounters()" class="text-xs text-slate-600 hover:text-slate-900 font-medium">Zerar contadores de hoje</button>
-        <button onclick="closeFirebaseUsageModal()" class="text-xs font-semibold bg-slate-800 text-white px-3.5 py-1.5 rounded-lg">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Gerenciador de Usuários -->
-  <div id="usersModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+  <!-- Modal: Usuários -->
+  <div id="usersModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="font-bold text-slate-900">Gerenciador de Usuários</h2>
-          <p class="text-xs text-slate-500">Cadastro, edição, perfis (Admin/Operador) e status</p>
-        </div>
-        <button onclick="closeUsersModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h2 class="text-base font-bold text-slate-900">Usuários</h2>
+        <button type="button" onclick="closeModal('usersModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-5 space-y-4">
-        <form id="userForm" onsubmit="handleSaveUser(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <input type="hidden" id="uId" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="uName" required placeholder="Nome completo" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-            <input id="uEmail" required type="email" placeholder="E-mail" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-            <select id="uRole" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+        <form onsubmit="handleAddUser(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="usrName" required type="text" placeholder="Nome" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white" />
+            <input id="usrEmail" required type="email" placeholder="E-mail" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="flex items-center gap-2.5">
+            <select id="usrRole" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
               <option value="Operador">Operador</option>
               <option value="Admin">Admin</option>
             </select>
-            <select id="uStatus" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
-              <option value="Ativo">Ativo</option>
-              <option value="Inativo">Inativo</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="submit" id="uSubmitBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">+ Adicionar Usuário</button>
-            <button type="button" id="uCancelEditBtn" onclick="resetUserForm()" class="hidden text-xs text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg">Cancelar edição</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">+ Adicionar Usuário</button>
           </div>
         </form>
         <div id="usersList" class="space-y-2"></div>
@@ -426,288 +405,149 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-[60]"></div>
-
-  <!-- Modal Anexos do Pedido -->
-  <div id="attachmentsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="font-bold text-slate-900">Anexos do Pedido</h2>
-          <p id="attachmentsSubtitle" class="text-xs text-slate-500"></p>
-        </div>
-        <button onclick="closeAttachmentsModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+  <!-- Modal: Uso do Firebase -->
+  <div id="fbUsageModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Uso do Firebase (Hoje)</h2>
+        <button type="button" onclick="closeModal('fbUsageModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-4">
-        <label class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 hover:border-blue-400 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-4 cursor-pointer transition text-sm font-medium">
-          <span>📎</span> Adicionar imagem ou PDF (imagens são compactadas automaticamente)
-          <input type="file" id="attachmentFileInput" accept="image/*,application/pdf" class="hidden" onchange="handleAddAttachment(event)" />
-        </label>
-        <div id="attachmentsList" class="space-y-2"></div>
+      <div class="p-5 space-y-3 text-sm">
+        <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Leituras</span><strong id="fbReads">0</strong></div>
+        <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Escritas</span><strong id="fbWrites">0</strong></div>
+        <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Exclusões</span><strong id="fbDeletes">0</strong></div>
+        <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Espaço estimado (pedidos)</span><strong id="fbStorage">0 KB</strong></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Pré-visualização de Anexo -->
-  <div id="attachmentPreviewModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[65] items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100">
-        <h3 id="previewTitle" class="font-semibold text-sm text-slate-900 truncate">Pré-visualização</h3>
-        <div class="flex items-center gap-2 shrink-0">
-          <a id="previewOpenLink" href="#" target="_blank" class="text-xs font-medium text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg">Abrir em nova aba</a>
-          <a id="previewDownloadLink" href="#" download class="text-xs font-medium bg-slate-800 text-white px-2.5 py-1.5 rounded-lg">Baixar</a>
-          <button onclick="closeAttachmentPreview()" class="text-slate-400 hover:text-slate-600 text-xl leading-none ml-1">&times;</button>
-        </div>
+  <!-- Modal: Login Firebase -->
+  <div id="loginModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-2xl shadow-sm">🚚</div>
+        <h2 class="text-lg font-bold text-slate-900 pt-1">Rastreio Pós-Venda</h2>
+        <p class="text-xs text-slate-500">Entre com sua conta para sincronizar na nuvem</p>
       </div>
-      <div id="previewBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-100 min-h-[260px]"></div>
-    </div>
-  </div>
-
-  <!-- Modal de Login (Firebase Auth) -->
-  <div id="authModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[70] items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
-      <div class="px-6 pt-6 pb-4 text-center">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-sm mb-3">🚚</div>
-        <h2 class="font-bold text-slate-900 text-lg">Rastreio Pós-Venda</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Entre com sua conta para acessar os pedidos na nuvem</p>
-      </div>
-      <form onsubmit="handleFirebaseLogin(event)" class="px-6 pb-6 space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">E-mail</label>
-          <input id="authEmail" type="email" required placeholder="seu@email.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Senha</label>
-          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <p id="authError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-        <button id="authSubmitBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
-          Entrar
-        </button>
-        <button type="button" onclick="handlePasswordReset()" class="w-full text-xs text-slate-500 hover:text-blue-600 py-1 transition">
-          Esqueci minha senha / Recuperar acesso
-        </button>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <input id="loginEmail" type="email" required placeholder="E-mail" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="loginPassword" type="password" required placeholder="Senha" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm cursor-pointer">Entrar</button>
+        <button type="button" onclick="handlePasswordReset()" class="w-full text-xs text-blue-600 hover:underline font-medium cursor-pointer">Recuperar acesso</button>
       </form>
     </div>
   </div>
 
+  <!-- Script Principal -->
   <script>
     const STORAGE_KEY_ORDERS = 'rastreio_orders_v1';
     const STORAGE_KEY_TEMPLATES = 'rastreio_templates_v1';
-    const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
     const STORAGE_KEY_USERS = 'rastreio_users_v1';
+    const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
 
     const DEFAULT_TEMPLATES = [
-      // Em separação (5)
       { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Olá! Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou sua retirada em nossa loja.' },
       { id: 't2', status: 'Em separação', title: 'Confirmação de coleta agendada', text: 'Olá! Tudo bem?\nPassando para confirmar que a sua coleta está agendada.\n\nData: [Inserir data] - Horário: [Inserir horário/período]' },
       { id: 't3', status: 'Em separação', title: 'Lembrete de retirada na loja', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
       { id: 't4', status: 'Em separação', title: 'Pedido em separação e conferência', text: 'Olá! Seu pedido foi confirmado e já está em separação e conferência na nossa expedição. Assim que for despachado, avisamos por aqui!' },
-      { id: 't5', status: 'Em separação', title: 'Nota Fiscal emitida', text: 'Olá! A Nota Fiscal (NF-e) do seu pedido já foi emitida. Agora seguimos com os preparativos finais para o envio.' },
-
-      // Despachado (5)
+      { id: 't5', status: 'Em separação', title: 'Nota fiscal emitida', text: 'Olá! A Nota Fiscal do seu pedido já foi emitida e encaminhada para expedição. Em breve será coletado pela transportadora.' },
       { id: 't6', status: 'Despachado', title: 'Pedido despachado', text: 'Olá! Seu pedido foi despachado pela transportadora. Qualquer dúvida estamos à disposição!' },
-      { id: 't7', status: 'Despachado', title: 'Previsão de entrega', text: 'Olá! Seu pedido segue em transporte com previsão estimada de entrega conforme combinado. Seguimos acompanhando!' },
-      { id: 't8', status: 'Despachado', title: 'Pedido em trânsito', text: 'Olá! Passando para informar que seu pedido continua em trânsito para a sua cidade. Qualquer novidade, te avisamos por aqui!' },
-      { id: 't9', status: 'Despachado', title: 'Aviso de possível atraso', text: 'Olá! Identificamos uma pequena oscilação no prazo da transportadora para o seu pedido, mas já estamos cobrando prioridade na entrega.' },
-      { id: 't10', status: 'Despachado', title: 'Saiu para entrega', text: 'Olá! Ótima notícia: seu pedido saiu para entrega hoje. Pedimos que mantenha alguém no local para o recebimento.' },
-
-      // Entregue (4)
+      { id: 't7', status: 'Despachado', title: 'Envio de comprovante / minuta', text: 'Olá! Segue o comprovante de despacho do seu pedido. Estamos acompanhando a entrega junto à transportadora.' },
+      { id: 't8', status: 'Despachado', title: 'Atualização de trânsito', text: 'Olá! Passando para atualizar que seu pedido segue em trânsito com previsão de entrega dentro do prazo informado.' },
+      { id: 't9', status: 'Despachado', title: 'Previsão de entrega hoje', text: 'Olá! Consta que seu pedido está em rota de entrega. Por favor, verifique se há alguém disponível para recebimento.' },
+      { id: 't10', status: 'Despachado', title: 'Aviso de atraso / ocorrência', text: 'Olá! Identificamos uma pequena pendência na entrega junto à transportadora e já estamos cobrando agilidade. Avisamos assim que houver novidade!' },
       { id: 't11', status: 'Entregue', title: 'Confirmação de entrega', text: 'Olá! Consta que seu pedido foi entregue. Deu tudo certo com o recebimento?' },
-      { id: 't12', status: 'Entregue', title: 'Conferência de volumes e itens', text: 'Olá! Confirmando a entrega do seu pedido: todos os volumes e itens chegaram em perfeito estado?' },
-      { id: 't13', status: 'Entregue', title: 'Solicitação de foto do canhoto', text: 'Olá! Tudo certo com o recebimento? Se possível, nos envie uma confirmação de que o material foi recebido corretamente.' },
-      { id: 't14', status: 'Entregue', title: 'Suporte pós-entrega', text: 'Olá! Seu pedido foi entregue com sucesso. Caso precise de qualquer auxílio técnico ou suporte na utilização, estamos à disposição!' },
-
-      // Pós-venda concluído (4)
+      { id: 't12', status: 'Entregue', title: 'Conferência dos itens', text: 'Olá! Poderia confirmar se os volumes e itens chegaram certinhos e em perfeitas condições?' },
+      { id: 't13', status: 'Entregue', title: 'Apoio pós-entrega', text: 'Olá! Seu pedido consta como entregue. Se precisar de qualquer suporte ou informação técnica, conte com a gente!' },
+      { id: 't14', status: 'Entregue', title: 'Solicitar assinatura / canhoto', text: 'Olá! Consegue nos confirmar o nome de quem recebeu o pedido para finalizarmos o rastreio aqui?' },
       { id: 't15', status: 'Pós-venda concluído', title: 'Agradecimento', text: 'Agradecemos a preferência! Estamos sempre à disposição para o que precisar.' },
-      { id: 't16', status: 'Pós-venda concluído', title: 'Pesquisa de satisfação', text: 'Olá! De 0 a 10, como você avalia a sua experiência de compra e entrega com a nossa equipe? Seu feedback é muito importante!' },
-      { id: 't17', status: 'Pós-venda concluído', title: 'Convite para próximo pedido', text: 'Obrigado por confiar na VHL! Sempre que precisar de novos materiais ou reposição, é só nos chamar por aqui.' },
-      { id: 't18', status: 'Pós-venda concluído', title: 'Encerramento do atendimento', text: 'Atendimento pós-venda concluído com sucesso! Agradecemos pela parceria e desejamos ótimos negócios.' }
+      { id: 't16', status: 'Pós-venda concluído', title: 'Pesquisa rápida de satisfação', text: 'Olá! De 0 a 10, como você avalia a agilidade da nossa expedição e o atendimento pós-venda? Sua opinião é muito importante!' },
+      { id: 't17', status: 'Pós-venda concluído', title: 'Recompra / suporte futuro', text: 'Obrigado por comprar com a gente! Quando precisar de novas peças ou equipamentos, é só chamar por aqui.' },
+      { id: 't18', status: 'Pós-venda concluído', title: 'Encerramento do acompanhamento', text: 'Atendimento pós-venda finalizado com sucesso! Muito obrigado pela confiança e parceria.' }
     ];
+
+    const UF_BUSINESS_DAYS = {
+      GO: 2, DF: 2, MG: 4, TO: 4, MT: 5, MS: 5, SP: 4, RJ: 5, ES: 5,
+      PR: 5, SC: 6, RS: 6, BA: 6, SE: 7, AL: 7, PE: 7, PB: 7, RN: 8,
+      CE: 8, PI: 7, MA: 7, PA: 8, AP: 10, AM: 10, RR: 12, AC: 12, RO: 9
+    };
 
     let orders = [];
     let templates = [];
     let users = [];
-    let activeHistoryOrderId = null;
-    let activeAttachmentOrderId = null;
-    let viewMode = localStorage.getItem('rastreio_view_mode_v1') || 'cards';
-    let sortMode = localStorage.getItem('rastreio_sort_mode_v1') || 'newest';
+    let currentHistoryOrderId = null;
+    let currentAttachmentsOrderId = null;
+    let pendingImportedPdf = null;
+    let viewMode = 'cards';
+    let sortMode = 'newest';
     let todayOnlyFilter = false;
+    let activeStatusFilter = '';
+
+    try { viewMode = localStorage.getItem('rastreio_view_mode_v1') || 'cards'; } catch (e) {}
+    try { sortMode = localStorage.getItem('rastreio_sort_mode_v1') || 'newest'; } catch (e) {}
+
     // Utilitários gerais
-    function getLocalDateIso() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getLocalDateIso(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function formatNowBr() {
-      const d = new Date();
-      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const now = new Date();
+      return now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatAnyDateBr(val) {
+      if (!val) return '';
+      if (typeof val === 'string' && /^\d{2}\/\d{2}\/\d{4}/.test(val)) return val;
+      const d = new Date(val);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+      return String(val);
+    }
+
+    function formatDateBrShort(iso) {
+      if (!iso) return '';
+      const parts = String(iso).slice(0, 10).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
     }
 
     function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return '0 B';
-      const units = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 0;
+      const idx = dataUrl.indexOf(',');
+      const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+      return Math.round((b64.length * 3) / 4);
     }
 
-    function toggleTopMenu() {
-      const dd = document.getElementById('topMenuDropdown');
-      if (dd) dd.classList.toggle('hidden');
+    function getHistoryText(h) {
+      if (!h) return '';
+      if (typeof h === 'string') return h;
+      return h.text || h.message || h.note || h.obs || h.description || h.msg || '';
     }
 
-    function closeTopMenu() {
-      const dd = document.getElementById('topMenuDropdown');
-      if (dd) dd.classList.add('hidden');
-    }
-
-    function toggleExtraFilters() {
-      const panel = document.getElementById('extraFiltersPanel');
-      if (!panel) return;
-      const isHidden = panel.classList.contains('hidden');
-      if (isHidden) {
-        panel.classList.remove('hidden');
-        panel.classList.add('flex');
-      } else {
-        panel.classList.add('hidden');
-        panel.classList.remove('flex');
+    function addBusinessDays(isoDate, days) {
+      const base = isoDate ? new Date(isoDate + 'T12:00:00') : new Date();
+      let added = 0;
+      while (added < days) {
+        base.setDate(base.getDate() + 1);
+        const wd = base.getDay();
+        if (wd !== 0 && wd !== 6) added++;
       }
-    }
-
-    function updateExtraFiltersBadge() {
-      const badge = document.getElementById('extraFiltersBadge');
-      if (!badge) return;
-      const hasDate = !!(document.getElementById('dateFrom')?.value || document.getElementById('dateTo')?.value);
-      const hasMsg = !!(document.getElementById('messageFilter')?.value || '').trim();
-      badge.classList.toggle('hidden', !(hasDate || hasMsg));
-    }
-
-    function clearFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('statusFilter').value = '';
-      document.getElementById('messageFilter').value = '';
-      sortMode = 'newest';
-      const sortEl = document.getElementById('sortFilter');
-      if (sortEl) sortEl.value = 'newest';
-      try { localStorage.setItem('rastreio_sort_mode_v1', 'newest'); } catch (e) {}
-      clearDateFilters(false);
-      renderOrders();
-    }
-
-    function onSortFilterChange() {
-      sortMode = document.getElementById('sortFilter')?.value || 'newest';
-      try { localStorage.setItem('rastreio_sort_mode_v1', sortMode); } catch (e) {}
-      renderOrders();
-    }
-
-    function getOrderSortTimestamp(o) {
-      if (o && o.id && /^ord_\d+$/.test(o.id)) {
-        const ts = Number(o.id.replace('ord_', ''));
-        if (!Number.isNaN(ts)) return ts;
-      }
-      if (o && o.shipDate) {
-        const ts = Date.parse(o.shipDate + 'T00:00:00');
-        if (!Number.isNaN(ts)) return ts;
-      }
-      return 0;
-    }
-
-    function toggleTodayFilter() {
-      todayOnlyFilter = !todayOnlyFilter;
-      const btn = document.getElementById('todayFilterBtn');
-      if (todayOnlyFilter) {
-        const today = getLocalDateIso();
-        document.getElementById('dateFrom').value = today;
-        document.getElementById('dateTo').value = today;
-        btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-        btn?.classList.remove('text-slate-700', 'border-slate-200');
-      } else {
-        document.getElementById('dateFrom').value = '';
-        document.getElementById('dateTo').value = '';
-        btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-        btn?.classList.add('text-slate-700', 'border-slate-200');
-      }
-      renderOrders();
-    }
-
-    function setTodayDateRange() {
-      const today = getLocalDateIso();
-      todayOnlyFilter = true;
-      document.getElementById('dateFrom').value = today;
-      document.getElementById('dateTo').value = today;
-      const btn = document.getElementById('todayFilterBtn');
-      btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-      btn?.classList.remove('text-slate-700', 'border-slate-200');
-      renderOrders();
-    }
-
-    function onCustomDateFilterChange() {
-      const from = document.getElementById('dateFrom')?.value || '';
-      const to = document.getElementById('dateTo')?.value || '';
-      const today = getLocalDateIso();
-      todayOnlyFilter = (from === today && to === today);
-      const btn = document.getElementById('todayFilterBtn');
-      if (todayOnlyFilter) {
-        btn?.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-        btn?.classList.remove('text-slate-700', 'border-slate-200');
-      } else {
-        btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-        btn?.classList.add('text-slate-700', 'border-slate-200');
-      }
-      renderOrders();
-    }
-
-    function clearDateFilters(shouldRender = true) {
-      todayOnlyFilter = false;
-      const df = document.getElementById('dateFrom');
-      const dt = document.getElementById('dateTo');
-      if (df) df.value = '';
-      if (dt) dt.value = '';
-      const btn = document.getElementById('todayFilterBtn');
-      btn?.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-      btn?.classList.add('text-slate-700', 'border-slate-200');
-      if (shouldRender) renderOrders();
-    }
-
-    function populateMessageFilterOptions() {
-      const dl = document.getElementById('messageFilterOptions');
-      if (!dl) return;
-      const titles = [...new Set(templates.map(t => t.title).filter(Boolean))];
-      dl.innerHTML = titles.map(t => `<option value="${t.replace(/"/g, '&quot;')}"></option>`).join('');
-    }
-
-    function historyDateBrToIso(brDateStr) {
-      if (!brDateStr) return '';
-      const m = String(brDateStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
-      if (!m) return '';
-      return `${m[3]}-${m[2]}-${m[1]}`;
-    }
-
-    function orderMatchesDateRange(o, fromIso, toIso) {
-      if (!fromIso && !toIso) return true;
-      const dates = new Set();
-      if (o.shipDate) dates.add(o.shipDate);
-      if (Array.isArray(o.history)) {
-        o.history.forEach(h => {
-          const iso = historyDateBrToIso(h.date);
-          if (iso) dates.add(iso);
-        });
-      }
-      if (!dates.size) return false;
-      for (const d of dates) {
-        if ((!fromIso || d >= fromIso) && (!toIso || d <= toIso)) return true;
-      }
-      return false;
+      return getLocalDateIso(base);
     }
 
     function statusBadgeClass(status) {
@@ -721,44 +561,106 @@
     }
 
     function isLate(o) {
-      if (!o || !o.etaDate) return false;
-      if (o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
-      return o.etaDate < getLocalDateIso();
+      if (!o || o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
+      if (!o.etaDate) return false;
+      return String(o.etaDate).slice(0, 10) < getLocalDateIso();
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function toggleTopMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
+    }
+
+    function closeTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('topMenuDropdown');
+      const btn = document.getElementById('topMenuBtn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn?.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    // Armazenamento local & métricas
     function getFbUsage() {
       const today = getLocalDateIso();
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FB_USAGE) || '{}');
-        if (raw.date === today) {
-          return {
-            date: today,
-            reads: Number(raw.reads) || 0,
-            writes: Number(raw.writes) || 0,
-            deletes: Number(raw.deletes) || 0
-          };
-        }
+        const u = JSON.parse(localStorage.getItem(STORAGE_KEY_FB_USAGE) || '{}');
+        if (u.date === today) return u;
       } catch (e) {}
-      return { date: today, reads: 0, writes: 0, deletes: 0 };
+      return { date: today, read: 0, write: 0, del: 0 };
     }
 
-    function addFbUsage(type, count = 1) {
+    function addFbUsage(kind, amount = 1) {
       const u = getFbUsage();
-      if (type === 'read') u.reads += count;
-      if (type === 'write') u.writes += count;
-      if (type === 'delete') u.deletes += count;
+      u[kind] = (u[kind] || 0) + amount;
       try { localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u)); } catch (e) {}
+    }
+
+    function openFbUsageModal() {
+      const u = getFbUsage();
+      document.getElementById('fbReads').textContent = u.read || 0;
+      document.getElementById('fbWrites').textContent = u.write || 0;
+      document.getElementById('fbDeletes').textContent = u.del || 0;
+      const bytes = new Blob([JSON.stringify(orders)]).size;
+      document.getElementById('fbStorage').textContent = formatBytes(bytes);
+      openModal('fbUsageModal');
+    }
+
+    function loadOrders() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
+        orders = Array.isArray(saved) ? saved : [];
+      } catch (e) { orders = []; }
+      if (orders.length === 0) {
+        orders = [{
+          id: 'ord_demo_1',
+          client: 'ADEMILSOM FERREIRA DA SILVA',
+          orderNumber: '06523',
+          nfe: '',
+          phone: '(64)99642-1172',
+          status: 'Em separação',
+          carrier: 'TRANSP. G5',
+          tracking: '',
+          city: 'MINEIROS',
+          uf: 'GO',
+          shipDate: getLocalDateIso(),
+          etaDate: '',
+          notes: '',
+          createdAt: new Date().toISOString(),
+          attachments: [],
+          history: [{ date: formatNowBr(), status: 'Em separação', text: 'Pedido cadastrado no sistema.' }]
+        }];
+        saveOrders();
+      }
+      if (orders.length > 0) addFbUsage('read', orders.length);
+    }
+
+    function saveOrders() {
+      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) {}
     }
 
     function loadTemplates() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_TEMPLATES) || 'null');
-        if (Array.isArray(saved) && saved.length > 0) {
-          templates = saved;
-          return;
-        }
+        if (Array.isArray(saved) && saved.length > 0) { templates = saved; return; }
       } catch (e) {}
-      templates = [...DEFAULT_TEMPLATES];
+      templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
       saveTemplates();
     }
 
@@ -766,43 +668,189 @@
       try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates)); } catch (e) {}
     }
 
-    function loadOrders() {
+    function loadUsers() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
-        orders = Array.isArray(saved) ? saved : [];
-      } catch (e) {
-        orders = [];
-      }
-      if (orders.length > 0) {
-        addFbUsage('read', orders.length);
-      }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) { users = saved; return; }
+      } catch (e) {}
+      users = [{ id: 'u1', name: 'Administrador', email: 'admin@empresa.com', role: 'Admin', active: true }];
+      saveUsers();
     }
 
-    function saveOrders() {
-      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) {}
+    function saveUsers() {
+      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); } catch (e) {}
     }
 
+    // Visualização, ordenação e filtros
     function setViewMode(mode) {
       viewMode = mode === 'list' ? 'list' : 'cards';
       try { localStorage.setItem('rastreio_view_mode_v1', viewMode); } catch (e) {}
-      const cardsBtn = document.getElementById('viewCardsBtn');
-      const listBtn = document.getElementById('viewListBtn');
-      if (cardsBtn && listBtn) {
-        const activeCls = 'bg-white text-slate-900 shadow-xs';
-        const inactiveCls = 'text-slate-500 hover:text-slate-800';
-        cardsBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${viewMode === 'cards' ? activeCls : inactiveCls}`;
-        listBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${viewMode === 'list' ? activeCls : inactiveCls}`;
-      }
+      updateViewModeButtons();
       renderOrders();
+    }
+
+    function updateViewModeButtons() {
+      const c = document.getElementById('viewCardsBtn');
+      const l = document.getElementById('viewListBtn');
+      if (!c || !l) return;
+      if (viewMode === 'cards') {
+        c.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
+        l.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        l.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
+        c.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+    }
+
+    function onSortFilterChange() {
+      const el = document.getElementById('sortFilter');
+      sortMode = el ? el.value : 'newest';
+      try { localStorage.setItem('rastreio_sort_mode_v1', sortMode); } catch (e) {}
+      renderOrders();
+    }
+
+    function toggleExtraFilters() {
+      document.getElementById('extraFiltersPanel')?.classList.toggle('hidden');
+    }
+
+    function toggleTodayOnly() {
+      todayOnlyFilter = !todayOnlyFilter;
+      if (todayOnlyFilter) {
+        const today = getLocalDateIso();
+        document.getElementById('dateFrom').value = today;
+        document.getElementById('dateTo').value = today;
+      } else {
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+      }
+      updateTodayOnlyBtn();
+      renderOrders();
+    }
+
+    function updateTodayOnlyBtn() {
+      const btn = document.getElementById('todayOnlyBtn');
+      if (!btn) return;
+      btn.className = todayOnlyFilter
+        ? 'border border-blue-500 bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer'
+        : 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer';
+    }
+
+    function setDatesToday() {
+      const today = getLocalDateIso();
+      document.getElementById('dateFrom').value = today;
+      document.getElementById('dateTo').value = today;
+      todayOnlyFilter = true;
+      updateTodayOnlyBtn();
+      renderOrders();
+    }
+
+    function clearDateFilters(rerender = true) {
+      todayOnlyFilter = false;
+      const df = document.getElementById('dateFrom');
+      const dt = document.getElementById('dateTo');
+      if (df) df.value = '';
+      if (dt) dt.value = '';
+      updateTodayOnlyBtn();
+      if (rerender) renderOrders();
+    }
+
+    function updateExtraFiltersBadge() {
+      const dot = document.getElementById('extraFiltersDot');
+      if (!dot) return;
+      const active = todayOnlyFilter ||
+        !!(document.getElementById('dateFrom')?.value) ||
+        !!(document.getElementById('dateTo')?.value) ||
+        !!(document.getElementById('messageFilter')?.value || '').trim();
+      dot.classList.toggle('hidden', !active);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      activeStatusFilter = '';
+      document.getElementById('messageFilter').value = '';
+      sortMode = 'newest';
+      const sortEl = document.getElementById('sortFilter');
+      if (sortEl) sortEl.value = 'newest';
+      try { localStorage.setItem('rastreio_sort_mode_v1', 'newest'); } catch (e) {}
+      clearDateFilters(false);
+      renderOrders();
+    }
+
+    function setStatusFilter(status) {
+      activeStatusFilter = (activeStatusFilter === status && status !== '') ? '' : status;
+      renderOrders();
+    }
+    window.setStatusFilter = setStatusFilter;
+
+    function updateKpiActiveStyles() {
+      const map = [
+        { id: 'kpiCard_all', val: '', active: 'bg-slate-100 ring-2 ring-slate-800 border-slate-500 shadow-md -translate-y-0.5 opacity-100' },
+        { id: 'kpiCard_sep', val: 'Em separação', active: 'bg-amber-50 ring-2 ring-amber-500 border-amber-400 shadow-md -translate-y-0.5 opacity-100' },
+        { id: 'kpiCard_desp', val: 'Despachado', active: 'bg-blue-50 ring-2 ring-blue-500 border-blue-400 shadow-md -translate-y-0.5 opacity-100' },
+        { id: 'kpiCard_atras', val: '__atrasados__', active: 'bg-rose-50 ring-2 ring-rose-500 border-rose-400 shadow-md -translate-y-0.5 opacity-100' },
+        { id: 'kpiCard_ent', val: 'Entregue', active: 'bg-emerald-50 ring-2 ring-emerald-500 border-emerald-400 shadow-md -translate-y-0.5 opacity-100' },
+        { id: 'kpiCard_pos', val: 'Pós-venda concluído', active: 'bg-violet-50 ring-2 ring-violet-500 border-violet-400 shadow-md -translate-y-0.5 opacity-100' }
+      ];
+      const base = 'text-left border rounded-2xl p-3 sm:p-4 transition-all duration-150 cursor-pointer';
+      const inactiveClass = activeStatusFilter
+        ? 'bg-white border-slate-200 shadow-sm opacity-70 hover:opacity-100 hover:shadow-md'
+        : 'bg-white border-slate-200 shadow-sm hover:shadow-md';
+      map.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const isActive = activeStatusFilter === item.val;
+        el.className = isActive ? `${base} ${item.active}` : `${base} ${inactiveClass}`;
+      });
+    }
+    window.updateKpiActiveStyles = updateKpiActiveStyles;
+
+    function orderMatchesDateRange(o, from, to) {
+      if (!from && !to) return true;
+      const dates = [];
+      if (o.shipDate) dates.push(String(o.shipDate).slice(0, 10));
+      if (o.createdAt) dates.push(String(o.createdAt).slice(0, 10));
+      (o.history || []).forEach(h => {
+        const d = h?.date || '';
+        const m = String(d).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) dates.push(`${m[3]}-${m[2]}-${m[1]}`);
+        else if (/^\d{4}-\d{2}-\d{2}/.test(String(d))) dates.push(String(d).slice(0, 10));
+      });
+      return dates.some(d => (!from || d >= from) && (!to || d <= to));
+    }
+
+    function getOrderSortTimestamp(o) {
+      const c = o.createdAt || o.updatedAt || o.shipDate || '';
+      const t = new Date(c).getTime();
+      return isNaN(t) ? 0 : t;
+    }
+
+    function attachBtnHtml(orderId, count) {
+      const has = count > 0;
+      const cls = has
+        ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700'
+        : 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-600';
+      const badge = has ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold">${count}</span>` : '';
+      return `<button type="button" onclick="openAttachmentsModal('${orderId}')" title="Anexos" class="${cls} px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+        ${badge}
+      </button>`;
+    }
+
+    function deleteBtnHtml(orderId) {
+      return `<button type="button" onclick="deleteOrder('${orderId}')" title="Excluir pedido" class="p-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+      </button>`;
     }
 
     function renderOrders() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const sf = document.getElementById('statusFilter')?.value || '';
+      const sf = activeStatusFilter;
       const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
       const dateFrom = document.getElementById('dateFrom')?.value || '';
       const dateTo = document.getElementById('dateTo')?.value || '';
+
       updateExtraFiltersBadge();
+      updateKpiActiveStyles();
 
       document.getElementById('kpiTotal').textContent = orders.length;
       document.getElementById('kpiSep').textContent = orders.filter(o => o.status === 'Em separação').length;
@@ -812,288 +860,407 @@
       document.getElementById('kpiPos').textContent = orders.filter(o => o.status === 'Pós-venda concluído').length;
 
       const filtered = orders.filter(o => {
-        if (sf && o.status !== sf) return false;
+        if (sf === '__atrasados__') { if (!isLate(o)) return false; }
+        else if (sf && o.status !== sf) return false;
         if (!orderMatchesDateRange(o, dateFrom, dateTo)) return false;
-
-        const histText = Array.isArray(o.history)
-          ? o.history.map(h => `${h.status || ''} ${h.text || ''}`).join(' ').toLowerCase()
-          : '';
-
-        if (mf && !histText.includes(mf)) {
-          const matchedTpl = templates.find(t => (t.title || '').toLowerCase() === mf);
-          if (!matchedTpl || !histText.includes((matchedTpl.text || '').slice(0, 25).toLowerCase())) {
-            return false;
-          }
+        const histJoined = (o.history || []).map(getHistoryText).join(' ').toLowerCase();
+        if (mf && !histJoined.includes(mf)) return false;
+        if (q) {
+          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.city, o.uf, o.notes, histJoined].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
         }
-
-        if (!q) return true;
-        const hay = `${o.client} ${o.orderNumber} ${o.nfe} ${o.carrier} ${o.city} ${o.uf} ${o.phone} ${histText}`.toLowerCase();
-        return hay.includes(q);
+        return true;
       });
 
       filtered.sort((a, b) => {
         switch (sortMode) {
-          case 'oldest':
-            return getOrderSortTimestamp(a) - getOrderSortTimestamp(b);
-          case 'client_az':
-            return (a.client || '').localeCompare(b.client || '', 'pt-BR', { sensitivity: 'base' });
-          case 'client_za':
-            return (b.client || '').localeCompare(a.client || '', 'pt-BR', { sensitivity: 'base' });
-          case 'order_desc':
-            return (parseInt(b.orderNumber, 10) || 0) - (parseInt(a.orderNumber, 10) || 0);
-          case 'eta_asc': {
-            const ea = a.etaDate || '9999-12-31';
-            const eb = b.etaDate || '9999-12-31';
-            return ea.localeCompare(eb);
-          }
-          case 'newest':
-          default:
-            return getOrderSortTimestamp(b) - getOrderSortTimestamp(a);
+          case 'oldest': return getOrderSortTimestamp(a) - getOrderSortTimestamp(b);
+          case 'az': return (a.client || '').localeCompare(b.client || '', 'pt-BR');
+          case 'za': return (b.client || '').localeCompare(a.client || '', 'pt-BR');
+          case 'order_desc': return String(b.orderNumber || '').localeCompare(String(a.orderNumber || ''), 'pt-BR', { numeric: true });
+          case 'eta_asc': return (a.etaDate || '9999-99-99').localeCompare(b.etaDate || '9999-99-99');
+          default: return getOrderSortTimestamp(b) - getOrderSortTimestamp(a);
         }
       });
 
       const container = document.getElementById('ordersContainer');
-      if (!filtered.length) {
-        container.className = 'grid grid-cols-1';
-        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm bg-white border border-slate-200 rounded-2xl">Nenhum pedido encontrado.</div>`;
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-300 rounded-2xl p-10 text-center text-slate-500 text-sm shadow-sm">Nenhum pedido encontrado com os filtros atuais.</div>`;
         return;
       }
 
       if (viewMode === 'list') {
-        container.className = 'block';
-        container.innerHTML = `
-          <div class="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 border-b-2 border-slate-300 text-slate-700 uppercase tracking-wide text-[11px]">
-                  <th class="px-5 py-3.5 font-semibold">Pedido</th>
-                  <th class="px-5 py-3.5 font-semibold">Cliente / Destino</th>
-                  <th class="px-5 py-3.5 font-semibold">Status</th>
-                  <th class="px-5 py-3.5 font-semibold">Transportadora</th>
-                  <th class="px-5 py-3.5 font-semibold">Previsão</th>
-                  <th class="px-5 py-3.5 font-semibold">Anexos</th>
-                  <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-300/70">
-                ${filtered.map(o => {
-                  const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
-                  return `
-                    <tr class="odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/60 transition">
-                      <td class="px-5 py-4 font-mono font-bold text-slate-800 whitespace-nowrap">#${o.orderNumber || '---'}</td>
-                      <td class="px-5 py-4 min-w-[200px]">
-                        <p class="font-bold text-slate-900 text-[13px] leading-snug">${o.client}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
-                      </td>
-                      <td class="px-5 py-4 whitespace-nowrap">
-                        <span class="text-[11px] font-semibold px-3 py-1 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
-                      </td>
-                      <td class="px-5 py-4 text-slate-700">${o.carrier || '—'}</td>
-                      <td class="px-5 py-4 whitespace-nowrap text-slate-700">
-                        ${o.etaDate ? `${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}` : '—'}
-                      </td>
-                      <td class="px-5 py-4 whitespace-nowrap">
-                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'} px-2.5 py-1.5 rounded-lg text-xs font-medium transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
-                          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                          <span>Anexos</span>
-                          ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : ''}
-                        </button>
-                      </td>
-                      <td class="px-5 py-4 whitespace-nowrap text-right">
-                        <div class="inline-flex items-center gap-2">
-                          <button onclick="openOrderModal('${o.id}')" class="border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium px-3 py-1.5 rounded-lg">Editar</button>
-                          <button onclick="openHistoryModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">Zap</button>
-                          <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-1.5 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
+        const rows = filtered.map(o => {
+          const late = isLate(o);
+          const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
+          return `<tr class="even:bg-slate-50/70 hover:bg-blue-50/40 transition">
+            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 font-semibold text-slate-800 whitespace-nowrap cursor-pointer">#${escapeHtml(o.orderNumber || '—')}</td>
+            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 cursor-pointer">
+              <div class="font-bold text-slate-900">${escapeHtml(o.client)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado')}</div>
+            </td>
+            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 text-xs text-slate-700 cursor-pointer">
+              <div>${escapeHtml(o.carrier || '—')}</div>
+              <div class="text-slate-500">${escapeHtml(o.phone || '')}</div>
+            </td>
+            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 whitespace-nowrap cursor-pointer">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+              ${late ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Atrasado</span>' : ''}
+            </td>
+            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 text-xs text-slate-600 whitespace-nowrap cursor-pointer">${o.etaDate ? formatDateBrShort(o.etaDate) : '—'}</td>
+            <td class="py-4 px-5 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openOrderModal('${o.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
+                ${attachBtnHtml(o.id, attCount)}
+                <button type="button" onclick="openHistoryModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+                ${deleteBtnHtml(o.id)}
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+
+        container.innerHTML = `<div class="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 border-b-2 border-slate-300 text-[11px] uppercase tracking-wider text-slate-600">
+              <tr>
+                <th class="py-3 px-5">Pedido</th>
+                <th class="py-3 px-5">Cliente / Destino</th>
+                <th class="py-3 px-5">Transportadora / Tel</th>
+                <th class="py-3 px-5">Status</th>
+                <th class="py-3 px-5">Previsão</th>
+                <th class="py-3 px-5 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300/70 text-sm">${rows}</tbody>
+          </table>
+        </div>`;
         return;
       }
 
-      container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
-      container.innerHTML = filtered.map(o => {
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${filtered.map(o => {
+        const late = isLate(o);
         const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
-        return `
-        <article class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-semibold px-3 py-1 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
-              <span class="text-xs font-mono font-semibold text-slate-600">#${o.orderNumber || '---'}</span>
+        return `<article class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div onclick="openViewOrderModal('${o.id}')" class="space-y-2.5 cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+                ${late ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Atrasado</span>' : ''}
+              </div>
+              <span class="text-xs font-bold text-slate-500">#${escapeHtml(o.orderNumber || '—')}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-[15px] leading-snug">${o.client}</h3>
-            <p class="text-xs text-slate-500 mt-1">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
-            <div class="mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5">
-              ${o.carrier ? `<p><strong class="text-slate-800">Transportadora:</strong> ${o.carrier}</p>` : ''}
-              ${o.phone ? `<p><strong class="text-slate-800">Telefone:</strong> ${o.phone}</p>` : ''}
-              ${o.etaDate ? `<p><strong class="text-slate-800">Previsão:</strong> ${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}</p>` : ''}
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(o.client)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado')}</p>
+            </div>
+            <div class="text-xs text-slate-600 space-y-0.5 pt-1">
+              ${o.carrier ? `<p><strong class="text-slate-700">Transportadora:</strong> ${escapeHtml(o.carrier)}</p>` : ''}
+              ${o.phone ? `<p><strong class="text-slate-700">Telefone:</strong> ${escapeHtml(o.phone)}</p>` : ''}
+              ${o.nfe ? `<p><strong class="text-slate-700">NF-e:</strong> ${escapeHtml(o.nfe)}</p>` : ''}
+              ${o.etaDate ? `<p><strong class="text-slate-700">Previsão:</strong> ${formatDateBrShort(o.etaDate)}</p>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-2 pt-3 border-t border-slate-200">
-            <button onclick="openOrderModal('${o.id}')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl">Editar</button>
-            <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'} text-xs font-medium px-3 py-2 rounded-xl transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-              ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : '<span>0</span>'}
-            </button>
-            <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">Histórico / Zap</button>
-            <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-2 rounded-xl transition" title="Excluir pedido" aria-label="Excluir pedido">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
+            ${attachBtnHtml(o.id, attCount)}
+            <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+            ${deleteBtnHtml(o.id)}
           </div>
-        </article>
-      `;
-      }).join('');
+        </article>`;
+      }).join('')}</div>`;
     }
 
-    function openOrderModal(id = null) {
-      document.getElementById('orderForm').reset();
-      document.getElementById('orderId').value = id || '';
-      document.getElementById('orderModalTitle').textContent = id ? 'Editar Pedido' : 'Novo Pedido';
-      if (id) {
-        const o = orders.find(x => x.id === id);
+    // CRUD Pedidos
+    let currentViewOrderId = null;
+
+    function openViewOrderModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      currentViewOrderId = orderId;
+      const late = isLate(o);
+      document.getElementById('viewOrderTitle').textContent = o.client || 'Detalhes do Pedido';
+      document.getElementById('viewOrderSubtitle').textContent = `Pedido #${o.orderNumber || '—'}`;
+      document.getElementById('viewOrderBody').innerHTML = `
+        <div class="flex items-center gap-2 flex-wrap pb-2 border-b border-slate-100">
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+          ${late ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Atrasado</span>' : ''}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">NF-e</span><strong class="text-slate-800">${escapeHtml(o.nfe || '—')}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">Telefone / WhatsApp</span><strong class="text-slate-800">${escapeHtml(o.phone || '—')}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">Destino</span><strong class="text-slate-800">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - ') || '—')}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">Transportadora</span><strong class="text-slate-800">${escapeHtml(o.carrier || '—')}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">Rastreio</span><strong class="text-slate-800">${escapeHtml(o.tracking || '—')}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-3"><span class="text-slate-500 block">Saída / Previsão</span><strong class="text-slate-800">${o.shipDate ? formatDateBrShort(o.shipDate) : '—'} • ${o.etaDate ? formatDateBrShort(o.etaDate) : '—'}</strong></div>
+        </div>
+        ${o.notes ? `<div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs"><span class="text-amber-800 font-semibold block mb-1">Observações</span><p class="text-slate-700 whitespace-pre-wrap">${escapeHtml(o.notes)}</p></div>` : ''}
+      `;
+      openModal('viewOrderModal');
+    }
+
+    function editFromViewModal() {
+      const id = currentViewOrderId;
+      closeModal('viewOrderModal');
+      if (id) openOrderModal(id);
+    }
+
+    function openOrderModal(orderId = '') {
+      pendingImportedPdf = null;
+      const form = document.getElementById('orderForm');
+      form.reset();
+      document.getElementById('orderId').value = orderId || '';
+      document.getElementById('orderModalTitle').textContent = orderId ? 'Editar Pedido' : 'Novo Pedido';
+
+      if (orderId) {
+        const o = orders.find(x => x.id === orderId);
         if (o) {
           document.getElementById('fClient').value = o.client || '';
           document.getElementById('fOrderNumber').value = o.orderNumber || '';
           document.getElementById('fNfe').value = o.nfe || '';
           document.getElementById('fPhone').value = o.phone || '';
-          document.getElementById('fStatus').value = o.status || 'Em separação';
           document.getElementById('fCity').value = o.city || '';
           document.getElementById('fUf').value = o.uf || '';
           document.getElementById('fCarrier').value = o.carrier || '';
+          document.getElementById('fTracking').value = o.tracking || '';
+          document.getElementById('fStatus').value = o.status || 'Em separação';
+          document.getElementById('fShipDate').value = o.shipDate || '';
           document.getElementById('fEtaDate').value = o.etaDate || '';
           document.getElementById('fNotes').value = o.notes || '';
         }
+      } else {
+        document.getElementById('fShipDate').value = getLocalDateIso();
       }
-      const m = document.getElementById('orderModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      openModal('orderModal');
     }
 
-    function closeOrderModal() {
-      const m = document.getElementById('orderModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function autoFillEtaIfNeeded() {
+    function onOrderStatusChange() {
       const status = document.getElementById('fStatus').value;
       const etaEl = document.getElementById('fEtaDate');
-      if (status !== 'Despachado' || etaEl.value) return;
-      const uf = (document.getElementById('fUf').value || '').toUpperCase().trim();
-      const businessDaysMap = { GO: 2, DF: 2, MT: 4, MS: 4, TO: 4, MG: 4, SP: 4, RJ: 5, PR: 5, SC: 6, RS: 7, BA: 6, PE: 8, CE: 9 };
-      const days = businessDaysMap[uf] || 6;
-      const d = new Date();
-      let added = 0;
-      while (added < days) {
-        d.setDate(d.getDate() + 1);
-        if (d.getDay() !== 0 && d.getDay() !== 6) added++;
+      if (status === 'Despachado' && !etaEl.value) {
+        const uf = (document.getElementById('fUf').value || '').trim().toUpperCase();
+        const days = UF_BUSINESS_DAYS[uf] || 5;
+        const baseDate = document.getElementById('fShipDate').value || getLocalDateIso();
+        etaEl.value = addBusinessDays(baseDate, days);
+        showToast(`Previsão calculada automaticamente (${days} dias úteis).`);
       }
-      etaEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function handleSaveOrder(e) {
       e.preventDefault();
-      const id = document.getElementById('orderId').value;
+      const id = document.getElementById('orderId').value || ('ord_' + Date.now());
+      const existing = orders.find(o => o.id === id);
       const rawNum = document.getElementById('fOrderNumber').value.trim();
       const orderNumber = /^\d+$/.test(rawNum) ? rawNum.padStart(5, '0') : rawNum;
+      const newStatus = document.getElementById('fStatus').value;
+
       const data = {
+        id,
         client: document.getElementById('fClient').value.trim(),
         orderNumber,
         nfe: document.getElementById('fNfe').value.trim(),
         phone: document.getElementById('fPhone').value.trim(),
-        status: document.getElementById('fStatus').value,
-        city: document.getElementById('fCity').value.trim().toUpperCase(),
+        city: document.getElementById('fCity').value.trim(),
         uf: document.getElementById('fUf').value.trim().toUpperCase(),
         carrier: document.getElementById('fCarrier').value.trim(),
+        tracking: document.getElementById('fTracking').value.trim(),
+        status: newStatus,
+        shipDate: document.getElementById('fShipDate').value,
         etaDate: document.getElementById('fEtaDate').value,
-        notes: document.getElementById('fNotes').value.trim()
+        notes: document.getElementById('fNotes').value.trim(),
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        attachments: Array.isArray(existing?.attachments) ? [...existing.attachments] : [],
+        history: Array.isArray(existing?.history) ? [...existing.history] : [{ date: formatNowBr(), status: newStatus, text: 'Pedido cadastrado no sistema.' }]
       };
-      if (id) {
-        const idx = orders.findIndex(x => x.id === id);
-        if (idx >= 0) orders[idx] = { ...orders[idx], ...data };
-        showToast('Pedido atualizado!');
+
+      if (pendingImportedPdf) {
+        data.attachments.push(pendingImportedPdf);
+        pendingImportedPdf = null;
+      }
+
+      if (existing) {
+        const idx = orders.findIndex(o => o.id === id);
+        orders[idx] = data;
       } else {
-        orders.unshift({
-          id: 'ord_' + Date.now(),
-          ...data,
-          shipDate: getLocalDateIso(),
-          history: [{ date: formatNowBr(), status: data.status, text: 'Pedido cadastrado no sistema.' }]
-        });
-        showToast('Pedido criado!');
+        orders.unshift(data);
       }
-      addFbUsage('write', 1);
+
       saveOrders();
-      closeOrderModal();
+      if (window.fbSaveOrder) window.fbSaveOrder(data);
+      addFbUsage('write', 1);
+      closeModal('orderModal');
       renderOrders();
-      if (window.saveOrderToCloud) {
-        const savedOrder = id ? orders.find(x => x.id === id) : orders[0];
-        if (savedOrder) window.saveOrderToCloud(savedOrder);
-      }
+      showToast(existing ? 'Pedido atualizado!' : 'Pedido criado!');
     }
 
     function deleteOrder(id) {
-      if (!confirm('Deseja realmente excluir este pedido?')) return;
-      orders = orders.filter(o => o.id !== id);
-      addFbUsage('delete', 1);
-      saveOrders();
-      renderOrders();
-      if (window.deleteOrderFromCloud) window.deleteOrderFromCloud(id);
-      showToast('Pedido excluído.');
-    }
-
-    function openAttachmentsModal(id) {
-      activeAttachmentOrderId = id;
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      document.getElementById('attachmentsSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || '---'}`;
-      renderAttachmentsList(o);
-      const m = document.getElementById('attachmentsModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      orders = orders.filter(x => x.id !== id);
+      saveOrders();
+      if (window.fbDeleteOrder) window.fbDeleteOrder(id);
+      addFbUsage('del', 1);
+      renderOrders();
+      showToast(`Pedido #${o.orderNumber || ''} excluído.`);
     }
 
-    function closeAttachmentsModal() {
-      const m = document.getElementById('attachmentsModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+    // Importar PDF
+    async function handleImportPdf(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        if (!window.pdfjsLib) { showToast('Leitor de PDF indisponível.'); return; }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let fullText = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          fullText += ' ' + content.items.map(it => it.str).join(' ');
+        }
+
+        const numMatch = fullText.match(/Pedido\s*(?:n[º°]?|:)?\s*(\d{3,6})/i);
+        if (numMatch) document.getElementById('fOrderNumber').value = numMatch[1].padStart(5, '0');
+
+        const cliMatch = fullText.match(/Cliente\s*[:\-]?\s*([A-ZÀ-Ú0-9\s\.\-&]{4,60})/i);
+        if (cliMatch) document.getElementById('fClient').value = cliMatch[1].trim();
+
+        const cityUf = fullText.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
+        if (cityUf) {
+          document.getElementById('fCity').value = cityUf[1].trim();
+          document.getElementById('fUf').value = cityUf[2].toUpperCase();
+        }
+
+        const dataUrl = await fileToDataUrl(file);
+        pendingImportedPdf = {
+          id: 'att_' + Date.now(),
+          name: file.name,
+          type: 'application/pdf',
+          size: file.size,
+          dataUrl
+        };
+        showToast('PDF importado! Confira os campos e salve.');
+      } catch (err) {
+        showToast('Não foi possível ler o PDF.');
+      } finally {
+        event.target.value = '';
+      }
     }
 
-    function renderAttachmentsList(o) {
-      const el = document.getElementById('attachmentsList');
-      const list = Array.isArray(o.attachments) ? o.attachments : [];
-      if (!list.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum anexo adicionado a este pedido.</p>`;
+    // Histórico & WhatsApp
+    function openHistoryModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      currentHistoryOrderId = orderId;
+      document.getElementById('historySubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || ''}`;
+      document.getElementById('historyStatus').value = o.status || 'Em separação';
+      document.getElementById('historyMessage').value = '';
+      populateHistoryTemplateSelect();
+      renderHistoryList(o);
+      openModal('historyModal');
+    }
+
+    function populateHistoryTemplateSelect() {
+      const status = document.getElementById('historyStatus')?.value || '';
+      const sel = document.getElementById('historyTemplateSelect');
+      if (!sel) return;
+      const list = templates.filter(t => !status || t.status === status);
+      sel.innerHTML = `<option value="">Selecione uma mensagem...</option>` +
+        list.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
+    }
+
+    function applyHistoryTemplate() {
+      const id = document.getElementById('historyTemplateSelect')?.value;
+      const t = templates.find(x => x.id === id);
+      if (t) document.getElementById('historyMessage').value = t.text;
+    }
+
+    function renderHistoryList(o) {
+      const el = document.getElementById('historyList');
+      if (!el) return;
+      const hist = Array.isArray(o.history) ? o.history : [];
+      if (hist.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum registro ainda.</p>`;
         return;
       }
-      el.innerHTML = list.map((att, idx) => {
-        const isImg = (att.type || '').startsWith('image/') || (att.dataUrl || '').startsWith('data:image/');
-        const name = att.name || `Anexo ${idx + 1}`;
-        return `
-          <div class="border border-slate-200 rounded-xl p-2.5 flex items-center gap-3">
-            <button onclick="previewAttachment(${idx})" class="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 text-lg">
-              ${isImg ? `<img src="${att.dataUrl}" alt="${name}" class="w-full h-full object-cover" />` : '📄'}
-            </button>
-            <div class="min-w-0 flex-1">
-              <button onclick="previewAttachment(${idx})" class="text-xs font-semibold text-slate-800 hover:text-blue-600 truncate block max-w-full text-left">${name}</button>
-              <p class="text-[11px] text-slate-400">${att.size ? formatBytes(att.size) : (isImg ? 'Imagem' : 'PDF')}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="previewAttachment(${idx})" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs px-2.5 py-1 rounded-lg">Visualizar</button>
-              <button onclick="deleteAttachment(${idx})" class="text-rose-500 hover:bg-rose-50 text-xs px-2 py-1 rounded-lg">Excluir</button>
-            </div>
+      el.innerHTML = hist.map(h => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(h.status || o.status)}">${escapeHtml(h.status || o.status)}</span>
+            <span class="text-[11px] text-slate-500">${escapeHtml(formatAnyDateBr(h.date))}</span>
           </div>
-        `;
-      }).join('');
+          <p class="text-xs text-slate-700 whitespace-pre-wrap">${escapeHtml(getHistoryText(h))}</p>
+        </div>
+      `).join('');
     }
 
-    function compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
+    function addHistoryEntry() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const status = document.getElementById('historyStatus').value;
+      const text = document.getElementById('historyMessage').value.trim();
+      if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
+      o.status = status;
+      o.updatedAt = new Date().toISOString();
+      o.history = Array.isArray(o.history) ? o.history : [];
+      o.history.unshift({ date: formatNowBr(), status, text });
+      saveOrders();
+      if (window.fbSaveOrder) window.fbSaveOrder(o);
+      addFbUsage('write', 1);
+      document.getElementById('historyMessage').value = '';
+      renderHistoryList(o);
+      renderOrders();
+      showToast('Etapa registrada!');
+    }
+
+    function copyHistoryMessage() {
+      const msgEl = document.getElementById('historyMessage');
+      const text = (msgEl?.value || '').trim();
+      if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
+      try {
+        msgEl.select();
+        document.execCommand('copy');
+        showToast('Mensagem copiada!');
+      } catch (e) {
+        showToast('Não foi possível copiar.');
+      }
+    }
+
+    function sendHistoryWhatsApp() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const digits = String(o.phone || '').replace(/\D/g, '');
+      const text = (document.getElementById('historyMessage').value || '').trim();
+      const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // Anexos com Drag & Drop e compactação
+    function openAttachmentsModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      currentAttachmentsOrderId = orderId;
+      document.getElementById('attachmentsSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || ''}`;
+      renderAttachmentsList(o);
+      openModal('attachmentsModal');
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageToDataUrl(file, maxSize = 1280, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1102,10 +1269,9 @@
           img.onerror = reject;
           img.onload = () => {
             let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const ratio = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * ratio);
-              height = Math.round(height * ratio);
+            if (width > maxSize || height > maxSize) {
+              if (width > height) { height = Math.round((height * maxSize) / width); width = maxSize; }
+              else { width = Math.round((width * maxSize) / height); height = maxSize; }
             }
             const canvas = document.createElement('canvas');
             canvas.width = width;
@@ -1119,281 +1285,157 @@
       });
     }
 
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
+    async function processAttachmentFile(file) {
+      const o = orders.find(x => x.id === currentAttachmentsOrderId);
+      if (!o || !file) return;
+      try {
+        const isImg = (file.type || '').startsWith('image/');
+        const dataUrl = isImg ? await compressImageToDataUrl(file) : await fileToDataUrl(file);
+        const size = estimateDataUrlBytes(dataUrl);
+        o.attachments = Array.isArray(o.attachments) ? o.attachments : [];
+        o.attachments.push({
+          id: 'att_' + Date.now(),
+          name: file.name,
+          type: isImg ? 'image/jpeg' : (file.type || 'application/pdf'),
+          size,
+          dataUrl
+        });
+        saveOrders();
+        if (window.fbSaveOrder) window.fbSaveOrder(o);
+        addFbUsage('write', 1);
+        renderAttachmentsList(o);
+        renderOrders();
+        showToast('Anexo adicionado!');
+      } catch (e) {
+        showToast('Erro ao processar o arquivo.');
+      }
+    }
+
+    function handleAttachmentUpload(event) {
+      const file = event.target.files?.[0];
+      if (file) processAttachmentFile(file);
+      event.target.value = '';
+    }
+
+    function setupDropZone() {
+      const dz = document.getElementById('attachmentDropZone');
+      if (!dz) return;
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.add('border-blue-500', 'bg-blue-100');
+      }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.remove('border-blue-500', 'bg-blue-100');
+      }));
+      dz.addEventListener('drop', e => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) processAttachmentFile(file);
       });
     }
 
-    async function handleAddAttachment(event) {
-      const file = event.target.files?.[0];
-      const o = orders.find(x => x.id === activeAttachmentOrderId);
-      if (!file || !o) return;
-      try {
-        const isImg = file.type.startsWith('image/');
-        const dataUrl = isImg ? await compressImageToDataUrl(file) : await fileToDataUrl(file);
-        const approxSize = Math.round((dataUrl.length * 3) / 4);
-        if (approxSize > 800 * 1024) {
-          showToast('Arquivo muito grande para o limite de 1 MB por pedido no Firebase.');
-          return;
-        }
-        if (!Array.isArray(o.attachments)) o.attachments = [];
-        o.attachments.push({
-          name: file.name,
-          type: isImg ? 'image/jpeg' : file.type,
-          size: approxSize,
-          dataUrl,
-          addedAt: formatNowBr()
-        });
-        addFbUsage('write', 1);
-        saveOrders();
-        renderAttachmentsList(o);
-        renderOrders();
-        if (window.saveOrderToCloud) window.saveOrderToCloud(o);
-        showToast('Anexo adicionado!');
-      } catch (e) {
-        showToast('Erro ao processar anexo.');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    function previewAttachment(idx) {
-      const o = orders.find(x => x.id === activeAttachmentOrderId);
-      const att = o?.attachments?.[idx];
-      if (!att || !att.dataUrl) return;
-      const isImg = (att.type || '').startsWith('image/') || att.dataUrl.startsWith('data:image/');
-      document.getElementById('previewTitle').textContent = att.name || 'Anexo';
-      const openLink = document.getElementById('previewOpenLink');
-      const dlLink = document.getElementById('previewDownloadLink');
-      openLink.href = att.dataUrl;
-      dlLink.href = att.dataUrl;
-      dlLink.download = att.name || 'anexo';
-      document.getElementById('previewBody').innerHTML = isImg
-        ? `<img src="${att.dataUrl}" alt="${att.name || ''}" class="max-h-[70vh] max-w-full rounded-lg shadow" />`
-        : `<iframe src="${att.dataUrl}" class="w-full h-[70vh] rounded-lg bg-white border border-slate-200"></iframe>`;
-      const m = document.getElementById('attachmentPreviewModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeAttachmentPreview() {
-      const m = document.getElementById('attachmentPreviewModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      document.getElementById('previewBody').innerHTML = '';
-    }
-
-    function deleteAttachment(idx) {
-      const o = orders.find(x => x.id === activeAttachmentOrderId);
-      if (!o || !Array.isArray(o.attachments)) return;
-      o.attachments.splice(idx, 1);
-      addFbUsage('write', 1);
-      saveOrders();
-      renderAttachmentsList(o);
-      renderOrders();
-      if (window.saveOrderToCloud) window.saveOrderToCloud(o);
-      showToast('Anexo removido.');
-    }
-
-    async function handleImportPdf(event) {
-      const file = event.target.files?.[0];
-      if (!file || typeof pdfjsLib === 'undefined') return;
-      try {
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        let text = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          text += content.items.map(it => it.str).join(' ') + '\n';
-        }
-        const mOrder = text.match(/Pedido[^\d]{0,15}(\d{3,6})/i);
-        if (mOrder) document.getElementById('fOrderNumber').value = mOrder[1].padStart(5, '0');
-        const mClient = text.match(/Raz[ãa]o\s*Social[:\s]+([A-ZÀ-Ú0-9\s.&'-]{3,60})/i);
-        if (mClient) document.getElementById('fClient').value = mClient[1].trim();
-        const mCityUf = text.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/);
-        if (mCityUf) {
-          document.getElementById('fCity').value = mCityUf[1].trim();
-          document.getElementById('fUf').value = mCityUf[2].trim();
-        }
-        showToast('PDF lido com sucesso!');
-      } catch (err) {
-        showToast('Não foi possível ler o PDF.');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    function openHistoryModal(id) {
-      activeHistoryOrderId = id;
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      document.getElementById('historySubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || '---'}`;
-      document.getElementById('historyStatus').value = o.status || 'Em separação';
-      document.getElementById('historyMessage').value = '';
-      populateHistoryTemplateSelect();
-      renderHistoryList(o);
-      const m = document.getElementById('historyModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeHistoryModal() {
-      const m = document.getElementById('historyModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function populateHistoryTemplateSelect() {
-      const status = document.getElementById('historyStatus')?.value;
-      const sel = document.getElementById('historyTemplate');
-      if (!sel) return;
-      const filtered = templates.filter(t => t.status === status);
-      sel.innerHTML = `<option value="">Selecione uma mensagem...</option>` +
-        filtered.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
-    }
-
-    function applySelectedTemplate() {
-      const id = document.getElementById('historyTemplate')?.value;
-      const t = templates.find(x => x.id === id);
-      if (t) document.getElementById('historyMessage').value = t.text;
-    }
-
-    function renderHistoryList(o) {
-      const list = document.getElementById('historyList');
-      const hist = o.history || [];
-      if (!hist.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum registro ainda.</p>`;
+    function renderAttachmentsList(o) {
+      const el = document.getElementById('attachmentsList');
+      if (!el) return;
+      const list = Array.isArray(o.attachments) ? o.attachments : [];
+      if (list.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum anexo neste pedido.</p>`;
         return;
       }
-      const formatHistoryDate = (val) => {
-        if (!val) return '';
-        const str = String(val);
-        if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
-          const d = new Date(str);
-          if (!Number.isNaN(d.getTime())) {
-            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-          }
-        }
-        return str;
-      };
-      list.innerHTML = hist.map(h => {
-        const msg = h.text || h.message || h.note || h.obs || h.description || h.msg || 'Registro sem descrição.';
-        const dateStr = formatHistoryDate(h.date || h.createdAt || h.timestamp);
-        return `
-        <div class="border border-slate-200 rounded-xl p-3">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(h.status)}">${h.status || 'Atualização'}</span>
-            <span class="text-[11px] text-slate-400">${dateStr}</span>
+      el.innerHTML = list.map(att => {
+        const isImg = (att.type || '').startsWith('image/') || (att.dataUrl || '').startsWith('data:image/');
+        const sizeBytes = att.size || estimateDataUrlBytes(att.dataUrl);
+        return `<div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="previewAttachment('${att.id}')">
+            ${isImg
+              ? `<img src="${att.dataUrl}" alt="" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
+              : `<div class="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-lg shrink-0">📄</div>`}
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(att.name)}</p>
+              <p class="text-[11px] text-slate-500">${formatBytes(sizeBytes)}</p>
+            </div>
           </div>
-          <p class="text-xs text-slate-700 whitespace-pre-line">${msg}</p>
-        </div>
-      `;
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="previewAttachment('${att.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Visualizar</button>
+            <button type="button" onclick="deleteAttachment('${att.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">Excluir</button>
+          </div>
+        </div>`;
       }).join('');
     }
 
-    async function copyHistoryMessage() {
-      const msgEl = document.getElementById('historyMessage');
-      const text = (msgEl?.value || '').trim();
-      if (!msgEl || !text) {
-        showToast('Digite ou selecione uma mensagem primeiro.');
-        return;
-      }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          msgEl.select();
-          document.execCommand('copy');
-        }
-        showToast('Mensagem copiada!');
-      } catch (e) {
-        msgEl.select();
-        document.execCommand('copy');
-        showToast('Mensagem copiada!');
-      }
+    function previewAttachment(attId) {
+      const o = orders.find(x => x.id === currentAttachmentsOrderId);
+      const att = o?.attachments?.find(a => a.id === attId);
+      if (!att) return;
+      document.getElementById('previewTitle').textContent = att.name;
+      document.getElementById('previewOpenLink').href = att.dataUrl;
+      const dl = document.getElementById('previewDownloadLink');
+      dl.href = att.dataUrl;
+      dl.download = att.name;
+      const isImg = (att.type || '').startsWith('image/') || (att.dataUrl || '').startsWith('data:image/');
+      document.getElementById('previewBody').innerHTML = isImg
+        ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="max-h-[70vh] rounded-xl shadow" />`
+        : `<iframe src="${att.dataUrl}" class="w-full h-[70vh] rounded-xl bg-white border border-slate-200"></iframe>`;
+      openModal('previewModal');
     }
 
-    function sendHistoryWhatsApp() {
-      const o = orders.find(x => x.id === activeHistoryOrderId);
-      const text = (document.getElementById('historyMessage')?.value || '').trim();
-      if (!o || !text) {
-        showToast('Selecione ou digite uma mensagem.');
-        return;
-      }
-      const phone = (o.phone || '').replace(/\D/g, '');
-      const fullPhone = phone.length >= 10 ? (phone.startsWith('55') ? phone : '55' + phone) : '';
-      const url = fullPhone
-        ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank');
-    }
-
-    function registerHistoryStep() {
-      const o = orders.find(x => x.id === activeHistoryOrderId);
+    function deleteAttachment(attId) {
+      const o = orders.find(x => x.id === currentAttachmentsOrderId);
       if (!o) return;
-      const status = document.getElementById('historyStatus').value;
-      const text = (document.getElementById('historyMessage').value || '').trim() || `Status atualizado para ${status}.`;
-      o.status = status;
-      o.history = [{ date: formatNowBr(), status, text }, ...(o.history || [])];
-      addFbUsage('write', 1);
+      o.attachments = (o.attachments || []).filter(a => a.id !== attId);
       saveOrders();
-      renderHistoryList(o);
+      if (window.fbSaveOrder) window.fbSaveOrder(o);
+      addFbUsage('write', 1);
+      renderAttachmentsList(o);
       renderOrders();
-      if (window.saveOrderToCloud) window.saveOrderToCloud(o);
-      showToast('Etapa registrada!');
+      showToast('Anexo excluído.');
     }
 
+    // Modelos de Mensagens
     function openTemplatesModal() {
       renderTemplatesList();
-      const m = document.getElementById('templatesModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      openModal('templatesModal');
     }
-    function closeTemplatesModal() {
-      const m = document.getElementById('templatesModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+
+    function restoreDefaultTemplates() {
+      templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+      saveTemplates();
+      renderTemplatesList();
+      populateHistoryTemplateSelect();
+      showToast('18 modelos padrão restaurados!');
+    }
+
+    function clearTemplatesFilter() {
+      document.getElementById('tplSearchInput').value = '';
+      document.getElementById('tplFilterStatus').value = '';
+      renderTemplatesList();
     }
 
     function renderTemplatesList() {
       const el = document.getElementById('templatesList');
+      if (!el) return;
       const q = (document.getElementById('tplSearchInput')?.value || '').trim().toLowerCase();
       const sf = document.getElementById('tplFilterStatus')?.value || '';
-
       const filtered = templates.filter(t => {
         if (sf && t.status !== sf) return false;
-        if (!q) return true;
-        return `${t.title || ''} ${t.text || ''} ${t.status || ''}`.toLowerCase().includes(q);
+        if (q && !(t.title + ' ' + t.text).toLowerCase().includes(q)) return false;
+        return true;
       });
-
-      if (!filtered.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum modelo encontrado para este filtro.</p>`;
+      document.getElementById('templatesCountLabel').textContent = `${templates.length} modelos cadastrados`;
+      if (filtered.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum modelo encontrado.</p>`;
         return;
       }
-
       el.innerHTML = filtered.map(t => `
-        <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(t.status)}">${t.status}</span>
-            <p class="font-semibold text-xs text-slate-900 mt-1">${t.title}</p>
-            <p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${t.text}</p>
+        <div class="border border-slate-200 rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+            <button type="button" onclick="deleteTemplate('${t.id}')" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">Excluir</button>
           </div>
-          <button onclick="deleteTemplate('${t.id}')" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs shrink-0">Excluir</button>
+          <p class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</p>
+          <p class="text-xs text-slate-600 whitespace-pre-wrap">${escapeHtml(t.text)}</p>
         </div>
       `).join('');
-    }
-
-    function clearTemplatesFilters() {
-      const s = document.getElementById('tplSearchInput');
-      const f = document.getElementById('tplFilterStatus');
-      if (s) s.value = '';
-      if (f) f.value = '';
-      renderTemplatesList();
     }
 
     function handleAddTemplate(e) {
@@ -1407,7 +1449,6 @@
       e.target.reset();
       renderTemplatesList();
       populateHistoryTemplateSelect();
-      populateMessageFilterOptions();
       showToast('Modelo adicionado!');
     }
 
@@ -1416,119 +1457,42 @@
       saveTemplates();
       renderTemplatesList();
       populateHistoryTemplateSelect();
-      populateMessageFilterOptions();
       showToast('Modelo removido.');
     }
 
-    function restoreDefaultTemplates() {
-      templates = [...DEFAULT_TEMPLATES];
-      saveTemplates();
-      renderTemplatesList();
-      populateHistoryTemplateSelect();
-      populateMessageFilterOptions();
-      showToast('18 modelos padrão restaurados!');
-    }
-
-    function loadUsers() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '[]');
-        users = Array.isArray(saved) ? saved : [];
-      } catch (e) {
-        users = [];
-      }
-      if (users.length === 0) {
-        users = [
-          { id: 'u_admin_1', name: 'Administrador', email: 'admin@vhl.com.br', role: 'Admin', status: 'Ativo' }
-        ];
-        saveUsers();
-      }
-    }
-
-    function saveUsers() {
-      try {
-        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
-      } catch (e) {}
-    }
-
+    // Usuários
     function openUsersModal() {
-      resetUserForm();
       renderUsersList();
-      const m = document.getElementById('usersModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeUsersModal() {
-      const m = document.getElementById('usersModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function resetUserForm() {
-      const form = document.getElementById('userForm');
-      if (form) form.reset();
-      document.getElementById('uId').value = '';
-      document.getElementById('uSubmitBtn').textContent = '+ Adicionar Usuário';
-      document.getElementById('uCancelEditBtn').classList.add('hidden');
+      openModal('usersModal');
     }
 
     function renderUsersList() {
       const el = document.getElementById('usersList');
       if (!el) return;
-      if (!users.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum usuário cadastrado.</p>`;
-        return;
-      }
       el.innerHTML = users.map(u => `
         <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <p class="font-semibold text-xs text-slate-900">${u.name}</p>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${u.role === 'Admin' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}">${u.role}</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${u.status === 'Ativo' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.status}</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5 truncate">${u.email}</p>
+          <div>
+            <p class="text-xs font-bold text-slate-800">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(u.role)})</span></p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(u.email)}</p>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="editUser('${u.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 px-2 py-1 rounded-lg text-xs">Editar</button>
-            <button onclick="deleteUser('${u.id}')" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs">Excluir</button>
-          </div>
+          <button type="button" onclick="deleteUser('${u.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">Excluir</button>
         </div>
       `).join('');
     }
 
-    function handleSaveUser(e) {
+    function handleAddUser(e) {
       e.preventDefault();
-      const id = document.getElementById('uId').value;
-      const data = {
-        name: document.getElementById('uName').value.trim(),
-        email: document.getElementById('uEmail').value.trim().toLowerCase(),
-        role: document.getElementById('uRole').value,
-        status: document.getElementById('uStatus').value
-      };
-      if (id) {
-        const idx = users.findIndex(x => x.id === id);
-        if (idx >= 0) users[idx] = { ...users[idx], ...data };
-        showToast('Usuário atualizado!');
-      } else {
-        users.unshift({ id: 'u_' + Date.now(), ...data });
-        showToast('Usuário adicionado!');
-      }
+      users.push({
+        id: 'u_' + Date.now(),
+        name: document.getElementById('usrName').value.trim(),
+        email: document.getElementById('usrEmail').value.trim(),
+        role: document.getElementById('usrRole').value,
+        active: true
+      });
       saveUsers();
-      resetUserForm();
+      e.target.reset();
       renderUsersList();
-    }
-
-    function editUser(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById('uId').value = u.id;
-      document.getElementById('uName').value = u.name;
-      document.getElementById('uEmail').value = u.email;
-      document.getElementById('uRole').value = u.role;
-      document.getElementById('uStatus').value = u.status;
-      document.getElementById('uSubmitBtn').textContent = 'Salvar Alterações';
-      document.getElementById('uCancelEditBtn').classList.remove('hidden');
+      showToast('Usuário adicionado!');
     }
 
     function deleteUser(id) {
@@ -1538,111 +1502,38 @@
       showToast('Usuário removido.');
     }
 
-    function handleLogout() {
-      if (window.firebaseLogout) {
-        window.firebaseLogout();
-      } else {
-        showToast('Sessão encerrada.');
-      }
-    }
-
-    function openFirebaseUsageModal() {
-      const u = getFbUsage();
-      const STORAGE_LIMIT = 1024 * 1024 * 1024;
-      const READ_LIMIT = 50000;
-      const WRITE_LIMIT = 20000;
-      const DELETE_LIMIT = 20000;
-      const DOC_LIMIT = 1024 * 1024;
-
-      let totalBytes = 0;
-      let heaviest = null;
-      for (const o of orders) {
-        const size = new Blob([JSON.stringify(o)]).size;
-        totalBytes += size;
-        if (!heaviest || size > heaviest.size) {
-          heaviest = { orderNumber: o.orderNumber || '---', client: o.client || 'Sem nome', size };
-        }
-      }
-
-      const barColor = (pct) => pct >= 85 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500';
-      const renderBar = (label, used, limit, pct) => `
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="font-medium text-slate-700">${label}</span>
-            <span class="text-slate-500">${used} / ${limit} (${pct.toFixed(pct < 1 ? 2 : 1)}%)</span>
-          </div>
-          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full ${barColor(pct)}" style="width: ${Math.min(100, Math.max(pct, 0.5))}%"></div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('firebaseUsageBody').innerHTML = `
-        <p class="text-xs text-slate-600"><strong>${orders.length}</strong> pedido(s) carregados. Os contadores diários zeram todo dia automaticamente.</p>
-        ${renderBar('Armazenamento total', formatBytes(totalBytes), '1 GB', (totalBytes / STORAGE_LIMIT) * 100)}
-        ${renderBar('Leituras hoje', u.reads.toLocaleString('pt-BR'), '50.000', (u.reads / READ_LIMIT) * 100)}
-        ${renderBar('Escritas hoje', u.writes.toLocaleString('pt-BR'), '20.000', (u.writes / WRITE_LIMIT) * 100)}
-        ${renderBar('Exclusões hoje', u.deletes.toLocaleString('pt-BR'), '20.000', (u.deletes / DELETE_LIMIT) * 100)}
-        ${heaviest ? `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-            <p class="font-semibold text-slate-700">Pedido mais pesado</p>
-            <p class="text-slate-600 mt-0.5">#${heaviest.orderNumber} — ${heaviest.client}</p>
-            <p class="text-slate-500">${formatBytes(heaviest.size)} de 1 MB (${((heaviest.size / DOC_LIMIT) * 100).toFixed(2)}% do limite por pedido)</p>
-          </div>
-        ` : ''}
-      `;
-      const m = document.getElementById('firebaseUsageModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeFirebaseUsageModal() {
-      const m = document.getElementById('firebaseUsageModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function resetFirebaseUsageCounters() {
-      localStorage.removeItem(STORAGE_KEY_FB_USAGE);
-      openFirebaseUsageModal();
-      showToast('Contadores de hoje zerados.');
-    }
-
+    // Exportações e Backup
     function exportCsv() {
-      const header = ['Pedido', 'Cliente', 'NF-e', 'Status', 'Cidade', 'UF', 'Transportadora', 'Telefone', 'Previsão'];
-      const rows = orders.map(o => [o.orderNumber, o.client, o.nfe, o.status, o.city, o.uf, o.carrier, o.phone, o.etaDate]);
-      const csv = [header, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const headers = ['Pedido', 'Cliente', 'NF-e', 'Telefone', 'Cidade', 'UF', 'Transportadora', 'Status', 'Previsao'];
+      const rows = orders.map(o => [o.orderNumber, o.client, o.nfe, o.phone, o.city, o.uf, o.carrier, o.status, o.etaDate]
+        .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `rastreio-pedidos-${getLocalDateIso()}.csv`;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `rastreio-pos-venda-${getLocalDateIso()}.csv`;
       a.click();
+      showToast('CSV exportado!');
     }
 
     function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify({ orders, templates }, null, 2)], { type: 'application/json' });
+      const payload = JSON.stringify({ orders, templates, users, exportedAt: new Date().toISOString() }, null, 2);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
       a.download = `backup-rastreio-${getLocalDateIso()}.json`;
       a.click();
+      showToast('Backup JSON baixado!');
     }
 
-    function handleRestoreJson(event) {
+    function importJsonBackup(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.orders)) {
-            orders = data.orders;
-            saveOrders();
-            if (window.syncOrdersToCloud) window.syncOrdersToCloud();
-          }
-          if (Array.isArray(data.templates)) {
-            templates = data.templates;
-            saveTemplates();
-          }
+          if (Array.isArray(data.orders)) { orders = data.orders; saveOrders(); }
+          if (Array.isArray(data.templates)) { templates = data.templates; saveTemplates(); }
+          if (Array.isArray(data.users)) { users = data.users; saveUsers(); }
           renderOrders();
           showToast(`${orders.length} pedido(s) restaurado(s)!`);
         } catch (e) {
@@ -1653,20 +1544,27 @@
       event.target.value = '';
     }
 
+    // Placeholders de Auth (substituídos pelo módulo Firebase abaixo)
+    window.handleLogin = (e) => { e.preventDefault(); closeModal('loginModal'); };
+    window.handleLogout = () => { showToast('Você está no modo local.'); };
+    window.handlePasswordReset = () => { showToast('Informe seu e-mail no campo acima.'); };
+
+    // Inicialização
     loadTemplates();
-    populateMessageFilterOptions();
-    loadOrders();
     loadUsers();
-    const initialSortEl = document.getElementById('sortFilter');
-    if (initialSortEl) initialSortEl.value = sortMode;
-    setViewMode(viewMode);
+    loadOrders();
+    const sortElInit = document.getElementById('sortFilter');
+    if (sortElInit) sortElInit.value = sortMode;
+    updateViewModeButtons();
+    setupDropZone();
+    renderOrders();
   </script>
 
-  <!-- Firebase Auth + Firestore (rastreio-s-c) -->
+  <!-- Firebase (Auth + Firestore em tempo real) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
@@ -1678,132 +1576,77 @@
       measurementId: "G-GHNHJBE3W3"
     };
 
-    const appId = 'rastreio-pos-venda';
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const ordersCol = collection(db, 'artifacts', 'rastreio-pos-venda', 'public', 'data', 'orders');
+      let unsubOrders = null;
 
-    let unsubscribeOrders = null;
+      window.fbSaveOrder = async (order) => {
+        try { await setDoc(doc(ordersCol, order.id), order); } catch (e) { console.warn('Erro ao salvar no Firebase:', e); }
+      };
 
-    function openAuthModal() {
-      const m = document.getElementById('authModal');
-      if (!m) return;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
+      window.fbDeleteOrder = async (id) => {
+        try { await deleteDoc(doc(ordersCol, id)); } catch (e) { console.warn('Erro ao excluir no Firebase:', e); }
+      };
 
-    function closeAuthModal() {
-      const m = document.getElementById('authModal');
-      if (!m) return;
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        closeAuthModal();
-        if (unsubscribeOrders) unsubscribeOrders();
-        unsubscribeOrders = onSnapshot(
-          ordersCol,
-          (snapshot) => {
-            const cloudOrders = [];
-            snapshot.forEach((d) => cloudOrders.push({ id: d.id, ...d.data() }));
-            orders = cloudOrders;
-            saveOrders();
-            addFbUsage('read', Math.max(snapshot.docChanges().length, 1));
-            renderOrders();
-          },
-          (err) => {
-            console.error('Erro ao ler pedidos do Firestore:', err);
-            showToast('Sem permissão ou erro ao sincronizar com a nuvem.');
-          }
-        );
-      } else {
-        if (unsubscribeOrders) {
-          unsubscribeOrders();
-          unsubscribeOrders = null;
-        }
-        openAuthModal();
-      }
-    });
-
-    window.handleFirebaseLogin = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const errEl = document.getElementById('authError');
-      const btn = document.getElementById('authSubmitBtn');
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Entrando...';
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        showToast('Conectado à nuvem!');
-      } catch (err) {
-        errEl.textContent = 'E-mail ou senha inválidos. Verifique seus dados.';
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Entrar';
-      }
-    };
-
-    window.handlePasswordReset = async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      const errEl = document.getElementById('authError');
-      if (!email) {
-        errEl.textContent = 'Digite seu e-mail acima para receber o link de recuperação.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      try {
-        await sendPasswordResetEmail(auth, email);
+      window.handleLogin = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
         errEl.classList.add('hidden');
-        showToast('Link de recuperação enviado para seu e-mail!');
-      } catch (err) {
-        errEl.textContent = 'Não foi possível enviar o e-mail de recuperação.';
-        errEl.classList.remove('hidden');
-      }
-    };
-
-    window.firebaseLogout = async () => {
-      try {
-        await signOut(auth);
-        showToast('Sessão encerrada.');
-      } catch (err) {
-        showToast('Erro ao sair.');
-      }
-    };
-
-    window.saveOrderToCloud = async (orderObj) => {
-      if (!auth.currentUser || !orderObj || !orderObj.id) return;
-      try {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderObj.id), orderObj);
-      } catch (err) {
-        console.error('Erro ao salvar pedido na nuvem:', err);
-        showToast('Erro ao sincronizar pedido na nuvem.');
-      }
-    };
-
-    window.deleteOrderFromCloud = async (orderId) => {
-      if (!auth.currentUser || !orderId) return;
-      try {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId));
-      } catch (err) {
-        console.error('Erro ao excluir pedido na nuvem:', err);
-      }
-    };
-
-    window.syncOrdersToCloud = async () => {
-      if (!auth.currentUser) return;
-      for (const o of orders) {
-        if (o && o.id) {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
-          addFbUsage('write', 1);
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          closeModal('loginModal');
+        } catch (err) {
+          errEl.textContent = 'E-mail ou senha inválidos.';
+          errEl.classList.remove('hidden');
         }
-      }
-    };
+      };
+
+      window.handleLogout = async () => {
+        try { await signOut(auth); showToast('Sessão encerrada.'); } catch (e) {}
+      };
+
+      window.handlePasswordReset = async () => {
+        const email = document.getElementById('loginEmail').value.trim();
+        if (!email) { showToast('Digite seu e-mail primeiro.'); return; }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          showToast('E-mail de recuperação enviado!');
+        } catch (e) {
+          showToast('Erro ao enviar recuperação.');
+        }
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        const badgeText = document.getElementById('statusBadgeText');
+        if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+        if (!user) {
+          if (badgeText) badgeText.textContent = 'Modo local (Entrar)';
+          openModal('loginModal');
+          return;
+        }
+        if (badgeText) badgeText.textContent = 'Nuvem conectada';
+        closeModal('loginModal');
+        unsubOrders = onSnapshot(ordersCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          if (list.length > 0) {
+            orders = list;
+            saveOrders();
+            addFbUsage('read', list.length);
+            renderOrders();
+          }
+        }, (err) => {
+          console.warn('Firestore snapshot error:', err);
+        });
+      });
+    } catch (e) {
+      console.warn('Firebase init skipped:', e);
+    }
   </script>
 </body>
 </html>
