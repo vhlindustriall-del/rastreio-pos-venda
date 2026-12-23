@@ -1,42 +1,41 @@
-# Rastreio Pós-Venda — VHL Perfuração
+# Rastreio Pós-Venda — Saída e Chegada
 
-Aplicação web leve e responsiva para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase (Auth + Firestore)** e suporte a **backup local em JSON**.
+Aplicação web leve e responsiva em arquivo único (`index.html`) para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase (Auth + Firestore)** e suporte a **backup local em JSON**.
 
 ## ✨ Funcionalidades
 
-- **Painel de KPIs em tempo real:** Total, Em separação, Despachado, Atrasados, Entregue e Pós-venda concluído.
-  - No **celular**, os cards ficam em **grade compacta de 3 por linha**, otimizando o espaço de tela.
-- **Autenticação segura (Firebase Auth):**
-  - Login por **E-mail e senha** e opção de **Recuperar acesso** (sem modo demo e sem login anônimo).
-  - **Gerenciador de Usuários** integrado ao Menu (cadastro, edição, exclusão, perfis *Admin/Operador* e status).
-- **Previsão de Entrega automática (por UF):**
-  - Campo de **Destino (`Cidade / UF`)** no cadastro e na visualização dos pedidos.
-  - Ao alterar o status para **`Despachado`**, se a **Previsão de Entrega** estiver vazia, o sistema calcula a data automaticamente em **dias úteis** com base na UF de destino (saindo de Goiânia - GO) e registra a observação no histórico.
-  - Se você já tiver preenchido uma data manualmente, o sistema mantém a sua previsão.
-- **Preenchimento rápido via PDF (no topo de Novo Pedido):**
-  - Botão **Importar PDF** posicionado logo no topo do formulário **+ Novo Pedido**.
-  - Leitura automática do layout de **Pedido de Venda da VHL**, extraindo:
-    - **Cliente** (*Razão Social*)
-    - **Nº do Pedido** (formatado automaticamente com **5 dígitos**, ex.: `06523`)
-    - **Telefone / WhatsApp** do cliente (ignorando o telefone do cabeçalho da VHL)
-    - **Cidade de Destino e UF** (*Município - UF*)
-    - **Transportadora** e **Observações** (puxando somente o nome da transportadora e descartando textos fiscais/garantia do rodapé)
-  - O PDF importado também é **anexado automaticamente** ao pedido ao salvar.
-- **Filtros e visualização avançada:**
-  - **Busca geral:** Pesquisa por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
-  - **Filtro de Status** e **Filtro de Mensagens pesquisável** (alinhados corretamente tanto no celular quanto no desktop).
-  - **Filtros por período com horário local do Brasil:** **Movimento do dia** e **Período personalizado** (`De / Até` com atalhos **Hoje** e **Limpar datas**).
-  - Botão **Limpar filtros** para restaurar todos os filtros de uma vez.
-  - Alternância entre **Cards** e **Lista (tabela)**.
+- **KPIs interativos como filtros de status:**
+  - Cards de **Total**, **Separação**, **Despachado**, **Atrasados**, **Entregue** e **Pós-venda** funcionam diretamente como filtros (sem dropdown redundante de status), com **destaque visual** (anel, fundo colorido suave, elevação e esmaecimento dos inativos) no filtro ativo.
+  - No **celular**, os cards ficam em **grade compacta de 3 por linha**.
+- **Visualização detalhada ao clicar no pedido:**
+  - Ao clicar em um card ou linha da tabela, abre um modal com todos os dados do pedido e os botões **Editar** e **Fechar**.
+- **Ordenação por ordem de entrada e critérios múltiplos:**
+  - Ordenação padrão por **Último lançamento** (priorizando `createdAt`, com fallback para `updatedAt` e `shipDate`), além de **Mais antigos**, **Cliente (A → Z)**, **Cliente (Z → A)**, **Pedido (maior → menor)** e **Previsão mais próxima**.
+- **Barra de filtros compacta e painel retrátil:**
+  - Busca geral por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
+  - Botão retrátil **Filtros** (com indicador azul quando há filtro extra ativo) contendo **Movimento do dia**, período personalizado (**De / Até**, **Hoje**, **Limpar datas**) e **Filtrar por mensagem no histórico**.
+  - Botão **Limpar filtros** sempre acessível na barra principal.
+  - Alternância entre **Cards** (espaçamento e bordas reforçadas) e **Lista** (linhas alternadas suaves e divisórias nítidas).
+- **Segurança na exclusão e restauração:**
+  - Modal de **Confirmação de exclusão** antes de remover um pedido.
+  - Opção **Desfazer** no toast (e registro do último pedido excluído no `localStorage`) para restaurar rapidamente, inclusive sincronizando com o Firestore.
 - **Gestão Inteligente de Anexos:**
+  - Botão de anexos com ícone SVG e contador quando há arquivos.
+  - Suporte a **arrastar e soltar (drag & drop)** e seleção por clique.
   - **Compactação automática de imagens** (máx. `1280px`, JPEG qualidade `0.72` via `<canvas>`).
-  - Lista limpa com **Visualizar** e **Excluir** (clicando na miniatura ou no nome também abre a prévia).
-  - **Pré-visualização embutida (modal)** para imagens e PDFs, com os botões **Abrir em nova aba** e **Baixar**.
-- **WhatsApp Integrado e Modelos de Mensagens:**
-  - **18 modelos prontos** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*).
-  - **Gerenciador de Modelos** (criar, editar, excluir, buscar e filtrar por status).
-  - Botões **Copiar** e **Enviar WhatsApp** direto do histórico.
-- **Exportações e Backup:** Exportação para **CSV** e backup/restauração completa em **JSON**.
+  - Exibição do tamanho estimado/real em **KB/MB** tanto para **PDFs** quanto para **imagens** (incluindo anexos antigos sem campo `size`).
+  - Pré-visualização em modal por índice (compatível com anexos antigos sem `id`), com **Abrir em nova aba**, **Baixar** e **Excluir**.
+- **Histórico e WhatsApp:**
+  - Compatível com registros legados (`text`, `message`, `note`, `obs`, `description`, `msg`) e datas normalizadas no padrão brasileiro (`dd/mm/aaaa hh:mm`).
+  - Ordenação do histórico do **último registro para o mais antigo**.
+  - Filtro automático de modelos conforme o status selecionado, com botões **Copiar**, **Enviar WhatsApp** e **Registrar Etapa**.
+- **Modelos de Mensagens:**
+  - **18 modelos padrão** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*), com botão **Restaurar 18 padrões**, cadastro de novos modelos, exclusão, **busca por texto** e **filtro por tipo/etapa**.
+- **Preenchimento rápido via PDF:**
+  - Importação de PDF no topo do modal de pedido com leitura via `pdf.js` (extração inicial de pedido, cliente e cidade/UF) e anexação automática ao salvar.
+- **Autenticação, Usuários, Uso do Firebase e Backup:**
+  - Login por **E-mail e senha** e **Recuperar acesso** via Firebase Auth, com abertura automática do modal quando desconectado e badge clicável no cabeçalho.
+  - Gerenciamento de **Usuários** (local), **Uso do Firebase** (leituras, escritas, exclusões e espaço estimado do dia), exportação **CSV** e **Backup / Restauração JSON**.
 
 ## 🚀 Como Publicar no GitHub Pages
 
