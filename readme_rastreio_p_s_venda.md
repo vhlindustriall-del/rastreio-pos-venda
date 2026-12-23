@@ -1,29 +1,42 @@
-# Rastreio Pós-Venda — Saída e Chegada
+# Rastreio Pós-Venda — VHL Perfuração
 
-Aplicação web leve e responsiva para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase Firestore** e suporte a **backup local em JSON**.
+Aplicação web leve e responsiva para controle de expedição, rastreio de entregas, notas fiscais (NF-e), histórico de etapas, anexos e comunicação rápida via WhatsApp, com sincronização em tempo real na nuvem via **Firebase (Auth + Firestore)** e suporte a **backup local em JSON**.
 
 ## ✨ Funcionalidades
 
 - **Painel de KPIs em tempo real:** Total, Em separação, Despachado, Atrasados, Entregue e Pós-venda concluído.
+  - No **celular**, os cards ficam em **grade compacta de 3 por linha**, otimizando o espaço de tela.
+- **Autenticação segura (Firebase Auth):**
+  - Login por **E-mail e senha** e opção de **Recuperar acesso** (sem modo demo e sem login anônimo).
+  - **Gerenciador de Usuários** integrado ao Menu (cadastro, edição, exclusão, perfis *Admin/Operador* e status).
+- **Previsão de Entrega automática (por UF):**
+  - Campo de **Destino (`Cidade / UF`)** no cadastro e na visualização dos pedidos.
+  - Ao alterar o status para **`Despachado`**, se a **Previsão de Entrega** estiver vazia, o sistema calcula a data automaticamente em **dias úteis** com base na UF de destino (saindo de Goiânia - GO) e registra a observação no histórico.
+  - Se você já tiver preenchido uma data manualmente, o sistema mantém a sua previsão.
+- **Preenchimento rápido via PDF (no topo de Novo Pedido):**
+  - Botão **Importar PDF** posicionado logo no topo do formulário **+ Novo Pedido**.
+  - Leitura automática do layout de **Pedido de Venda da VHL**, extraindo:
+    - **Cliente** (*Razão Social*)
+    - **Nº do Pedido** (formatado automaticamente com **5 dígitos**, ex.: `06523`)
+    - **Telefone / WhatsApp** do cliente (ignorando o telefone do cabeçalho da VHL)
+    - **Cidade de Destino e UF** (*Município - UF*)
+    - **Transportadora** e **Observações** (puxando somente o nome da transportadora e descartando textos fiscais/garantia do rodapé)
+  - O PDF importado também é **anexado automaticamente** ao pedido ao salvar.
 - **Filtros e visualização avançada:**
-  - **Filtro de Mensagens pesquisável na tela principal:** Dropdown personalizado com campo de busca em tempo real pelo título, texto ou status da mensagem registrada no histórico.
-  - **Filtros por período:** **Movimento do Dia** (saída, criação ou histórico na data atual) e **Personalizado** (intervalo **De / Até** com atalhos **Hoje** e **Limpar**).
-  - **Busca geral ampliada:** Pesquisa por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
-  - Alterne entre **Cards** e **Lista (tabela)** de alto contraste e layout compacto — com botões de **Ações** empilhados em duas linhas para caber na tela sem rolagem horizontal.
-- **Gerenciador de Modelos de Mensagens:**
-  - Crie, edite e exclua modelos de mensagens rápidas usados no **Histórico de Etapas** (acessível pelo **Menu → Configurações** ou pelo botão **Editar** dentro do Histórico).
-  - Busca por título/texto e filtro por status dentro do gerenciador.
-  - **18 modelos prontos** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*), incluindo variações para **retirada na loja pelo cliente** e **por terceiro autorizado**.
-- **Sincronização em Tempo Real (Firebase Firestore):** Todos os pedidos, históricos e anexos são salvos e atualizados automaticamente em qualquer dispositivo.
+  - **Busca geral:** Pesquisa por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
+  - **Filtro de Status** e **Filtro de Mensagens pesquisável** (alinhados corretamente tanto no celular quanto no desktop).
+  - **Filtros por período com horário local do Brasil:** **Movimento do dia** e **Período personalizado** (`De / Até` com atalhos **Hoje** e **Limpar datas**).
+  - Botão **Limpar filtros** para restaurar todos os filtros de uma vez.
+  - Alternância entre **Cards** e **Lista (tabela)**.
 - **Gestão Inteligente de Anexos:**
-  - Upload por clique ou arrastar e soltar (imagens e PDFs de até 2 MB cada) com visualização em **Lista** ou **Cards**.
-  - **Compactação automática de imagens** (redimensiona até `1280px` e converte para JPEG qualidade `0.72` via `<canvas>`) antes de salvar, economizando espaço.
-  - Exibição do **tamanho de cada anexo** (`B`, `KB` ou `MB`) tanto em Cards quanto em Lista.
-- **Confirmação de exclusão:** Modal de confirmação (**Cancelar** / **Confirmar Exclusão**) para pedidos, lotes, anexos e modelos de mensagens.
-- **WhatsApp Integrado:** Envio direto de status atualizado, edição de mensagem personalizada e envio do histórico selecionado.
-- **Histórico de Etapas:** Linha do tempo com seleção de itens, filtros (`Todos`, `Por Status`, `Automáticos`) e uso rápido dos modelos de mensagens.
-- **Importação de PDFs:** Leitura automática de pedidos/NF-e em PDF (arquivo único, múltiplos ou pasta inteira) com tela de revisão.
-- **Exportações e Backup:** Exportação para **Excel (`.xlsx`)**, **CSV**, backup completo em **JSON** e opção de **Vincular Arquivo Local**.
+  - **Compactação automática de imagens** (máx. `1280px`, JPEG qualidade `0.72` via `<canvas>`).
+  - Lista limpa com **Visualizar** e **Excluir** (clicando na miniatura ou no nome também abre a prévia).
+  - **Pré-visualização embutida (modal)** para imagens e PDFs, com os botões **Abrir em nova aba** e **Baixar**.
+- **WhatsApp Integrado e Modelos de Mensagens:**
+  - **18 modelos prontos** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*).
+  - **Gerenciador de Modelos** (criar, editar, excluir, buscar e filtrar por status).
+  - Botões **Copiar** e **Enviar WhatsApp** direto do histórico.
+- **Exportações e Backup:** Exportação para **CSV** e backup/restauração completa em **JSON**.
 
 ## 🚀 Como Publicar no GitHub Pages
 
@@ -35,8 +48,10 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
 
 ## ☁️ Configuração do Firebase (Nuvem e Segurança)
 
-1. Acesse o [Firebase Console](https://console.firebase.google.com) e crie um projeto.
-2. Ative o **Firestore Database** e configure a aba **Regras** para exigir autenticação:
+O sistema utiliza o projeto Firebase **`rastreio-s-c`** com a coleção:
+`artifacts/rastreio-pos-venda/public/data/orders`
+
+1. No [Firebase Console](https://console.firebase.google.com), ative o **Firestore Database** e configure as **Regras** para exigir autenticação:
    ```javascript
    rules_version = '2';
    service cloud.firestore {
@@ -47,17 +62,11 @@ Aplicação web leve e responsiva para controle de expedição, rastreio de entr
      }
    }
    ```
-3. Em **Authentication → Método de login**, ative **E-mail/senha** (recomendado para produção) ou **Anônimo** (para testes rápidos).
-4. Em **Authentication → Configurações → Domínios autorizados**, adicione o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
-5. Em **Configurações do projeto → Seus apps (`</>` Web)**, copie o objeto `firebaseConfig` e cole em `DEFAULT_FIREBASE_CONFIG` no arquivo `index.html`.
+2. Em **Authentication → Método de login**, mantenha **E-mail/senha** ativo.
+3. Em **Authentication → Configurações → Domínios autorizados**, adicione o domínio do seu GitHub Pages (ex.: `seu-usuario.github.io`).
 
 ## 📱 Como Instalar como App
 
-- **Chrome / Edge (PC):** Abra o link do GitHub Pages → clique no ícone de instalação na barra de endereço (ou `⋮` → *Transmitir, salvar e compartilhar* → *Instalar página como aplicativo*).
+- **Chrome / Edge (PC):** Abra o link do GitHub Pages → clique no ícone de instalação na barra de endereço.
 - **Android (Chrome):** Menu `⋮` → *Adicionar à tela inicial* / *Instalar app*.
 - **iPhone / iPad (Safari):** Botão *Compartilhar* → *Adicionar à Tela de Início*.
-
-## 🔐 Recomendações de Segurança
-
-- Para uso em produção com dados reais de clientes, ative o login por **E-mail/senha** no Firebase Authentication e desative o provedor **Anônimo**.
-- Toda a comunicação entre o navegador, o GitHub Pages e o Firebase trafega via **HTTPS**.
