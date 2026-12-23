@@ -33,23 +33,23 @@
       <div class="flex items-center gap-2">
         <button onclick="openNewOrderModal()" class="px-3.5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition">
           + Novo Pedido
-        </button>
-
-        <div class="relative">
-          <button id="topMenuBtn" onclick="toggleTopMenu()" class="px-3 py-2 text-sm font-medium bg-white border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center gap-1.5">
-            <span>☰</span>
-            <span class="hidden sm:inline">Menu</span>
-          </button>
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-slate-200 p-2 z-40">
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-lg border border-slate-200 p-2 z-40">
             <button onclick="openFirebaseUsageModal(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
               <span>📊</span> Uso do Firebase
+            </button>
+            <button onclick="openTemplatesModal(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+              <span>💬</span> Modelos de Mensagens
             </button>
             <button onclick="exportCsv(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
               <span>⬇️</span> Exportar CSV
             </button>
-            <button onclick="openHistoryModal(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-              <span>💬</span> Testar Mensagens
+            <button onclick="exportBackupJson(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+              <span>💾</span> Backup JSON
             </button>
+            <label class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 cursor-pointer">
+              <span>📂</span> Restaurar JSON
+              <input id="restoreJsonInput" type="file" accept="application/json" class="hidden" onchange="importBackupJson(event); closeTopMenu();" />
+            </label>
           </div>
         </div>
       </div>
@@ -244,33 +244,33 @@
 
         <textarea id="historyMessage" rows="4" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
 
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button onclick="copyHistoryMessage()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Copiar</button>
-          <button onclick="sendHistoryWhatsApp()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">Enviar WhatsApp</button>
-          <button onclick="registerHistoryStep()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl">Registrar Etapa</button>
-        </div>
-
-        <div id="historyTimeline" class="space-y-2 pt-3 border-t border-slate-100">
-          <!-- Histórico do pedido -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Uso do Firebase (Plano Gratuito) -->
-  <div id="firebaseUsageModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+  <!-- Modal: Gerenciar Modelos de Mensagens -->
+  <div id="templatesModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Uso do Firebase (Gratuito)</h3>
-          <p class="text-xs text-slate-500">Estimativa baseada nos dados carregados e operações deste dispositivo</p>
+          <h3 class="text-base font-bold text-slate-900">Modelos de Mensagens</h3>
+          <p class="text-xs text-slate-500">Adicione ou remova mensagens rápidas por status</p>
         </div>
-        <button onclick="closeFirebaseUsageModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+        <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
       </div>
-      <div id="firebaseUsageBody" class="p-5 space-y-4 text-sm"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-        <button onclick="resetFirebaseUsageCounters()" class="text-xs text-slate-500 hover:text-rose-600 font-medium">Zerar contadores de hoje</button>
-        <button onclick="closeFirebaseUsageModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl">Fechar</button>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <form onsubmit="handleAddTemplate(event)" class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="tplStatus" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+            <input id="tplTitle" required type="text" placeholder="Título da mensagem..." class="px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <textarea id="tplText" required rows="2" placeholder="Texto da mensagem..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl resize-none"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl">+ Adicionar Modelo</button>
+          </div>
+        </form>
+        <div id="templatesList" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -842,6 +842,91 @@
       a.download = `rastreio-pos-venda-${getLocalDateIso()}.csv`;
       a.click();
       showToast('CSV exportado!');
+    }
+
+    function exportBackupJson() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), orders, templates };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-rastreio-${getLocalDateIso()}.json`;
+      a.click();
+      showToast('Backup JSON baixado!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.orders)) {
+            orders = data.orders;
+            saveOrders();
+          } else if (Array.isArray(data)) {
+            orders = data;
+            saveOrders();
+          }
+          if (Array.isArray(data.templates)) {
+            templates = data.templates;
+          }
+          renderOrders();
+          showToast(`${orders.length} pedido(s) restaurado(s)!`);
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openTemplatesModal() {
+      renderTemplatesList();
+      const modal = document.getElementById('templatesModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTemplatesModal() {
+      const modal = document.getElementById('templatesModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderTemplatesList() {
+      const box = document.getElementById('templatesList');
+      if (!box) return;
+      box.innerHTML = templates.map(t => `
+        <div class="p-3 border border-slate-200 rounded-xl bg-white flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(t.status)}">${t.status}</span>
+              <span class="text-xs font-bold text-slate-800">${t.title}</span>
+            </div>
+            <p class="text-xs text-slate-600 whitespace-pre-line">${t.text}</p>
+          </div>
+          <button onclick="deleteTemplate('${t.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2 py-1">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    function handleAddTemplate(e) {
+      e.preventDefault();
+      const status = document.getElementById('tplStatus').value;
+      const title = document.getElementById('tplTitle').value.trim();
+      const text = document.getElementById('tplText').value.trim();
+      if (!title || !text) return;
+      templates.unshift({ id: 't_' + Date.now(), status, title, text });
+      e.target.reset();
+      renderTemplatesList();
+      showToast('Modelo adicionado!');
+    }
+
+    function deleteTemplate(id) {
+      templates = templates.filter(t => t.id !== id);
+      renderTemplatesList();
+      showToast('Modelo removido.');
     }
 
     document.addEventListener('click', (e) => {
