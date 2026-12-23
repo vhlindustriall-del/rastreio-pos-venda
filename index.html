@@ -732,52 +732,101 @@
       orderObj.history.push({
         date: new Date().toISOString(),
         status: 'Despachado',
-        note: `${orderObj.etaAutoNote} — data estimada: ${formatDateBR(calc.etaDate)}.`
+        note: orderObj.etaAutoNote
       });
       return true;
-    }
-
-    function closePdfImportModal() {
-      document.getElementById('pdfImportModal')?.classList.add('hidden');
-      pendingImportedPdfFile = null;
     }
 
     async function handlePdfImportFile(file) {
       if (!file) return;
       pendingImportedPdfFile = file;
-
       let fullText = '';
-      if (window.pdfjsLib) {
-        try {
+      try {
+        if (window.pdfjsLib) {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const buf = await file.arrayBuffer();
           const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-          const pages = Math.min(pdf.numPages, 3);
-          for (let p = 1; p <= pages; p++) {
-            const page = await pdf.getPage(p);
+          for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
+            const page = await pdf.getPage(i);
             const content = await page.getTextContent();
             fullText += ' ' + content.items.map(it => it.str).join(' ');
           }
-        } catch (err) {
-          console.warn('Falha ao ler texto do PDF:', err);
+        }
+      } catch (e) {
+        console.warn('Falha ao extrair texto do PDF:', e);
+      }
+
+      // Extração inteligente para o layout de Pedido de Venda da VHL
+      const cleanText = fullText.replace(/\s+/g, ' ').trim();
+      const idxRazao = cleanText.search(/Raz[ãa]o\s+Social/i);
+      const clientSection = idxRazao >= 0 ? cleanText.slice(idxRazao) : cleanText;
+
+      // Cliente (Razão Social)
+      const clientMatch = clientSection.match(/Raz[ãa]o\s+Social\s*:?\s*(.+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[çc]o|Bairro|Munic[ií]pio|Cpf|Cnpj|$))/i);
+      const extractedClient = clientMatch ? clientMatch[1].replace(/\s+/g, ' ').trim() : '';
+
+      // Nº do Pedido (sempre formatado com 5 dígitos, ex.: 0000006523 -> 06523)
+      const orderNumMatch = cleanText.match(/N[º°o.]?\s*Pedido\s*:?\s*(\d+)/i);
+      const rawOrderNum = orderNumMatch ? orderNumMatch[1].replace(/^0+/, '') || orderNumMatch[1] : '';
+      const extractedOrderNum = rawOrderNum ? rawOrderNum.padStart(5, '0') : '';
+
+      // NF-e
+      const nfeMatch = cleanText.match(/NF-?e\s*(?:N[º°o.]?)?\s*:?\s*(\d+)/i);
+      const extractedNfe = nfeMatch ? nfeMatch[1].replace(/^0+/, '') || nfeMatch[1] : '';
+
+      // Telefone do cliente (ignora o telefone do cabeçalho da VHL: (62) 3291-2419)
+      const phoneMatch = clientSection.match(/Fone\s*:?\s*(\(?\d{2}\)?\s*\d{4,5}-?\d{4})/i);
+      let clientPhone = phoneMatch ? phoneMatch[1].trim() : '';
+      if (!clientPhone) {
+        const allPhones = clientSection.match(/\(?\d{2}\)?\s*\d{4,5}-?\d{4}/g) || [];
+        clientPhone = allPhones.find(p => !p.replace(/\D/g, '').includes('32912419')) || '';
+      }
+
+      // Município e UF (ex.: "Município: MINEIROS - GO" mesmo fora de ordem no PDF)
+      const UF_SET = new Set(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']);
+      const normalizedClientText = clientSection.replace(/[–—]/g, '-');
+
+      let extractedCity = '';
+      let extractedUf = '';
+
+      // 1) Tentativa direta pelo rótulo Município / Cidade
+      const munDirect = normalizedClientText.match(/(?:Munic[ií]pio|Cidade)\s*:?\s*([A-ZÀ-Úa-zà-ú0-9\s.'-]+?)\s*-\s*([A-Z]{2})\b/i);
+      if (munDirect && UF_SET.has(munDirect[2].toUpperCase())) {
+        extractedCity = munDirect[1].replace(/\s+/g, ' ').trim();
+        extractedUf = munDirect[2].toUpperCase();
+      } else {
+        // 2) Fallback: procura padrão "CIDADE - UF" no corpo do pedido (ignora GOIÂNIA-GO do cabeçalho da VHL)
+        const pairRegex = /\b([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{2,35}?)\s*-\s*([A-Z]{2})\b/g;
+        let m;
+        while ((m = pairRegex.exec(normalizedClientText)) !== null) {
+          const candCity = m[1].replace(/\s+/g, ' ').trim();
+          const candUf = m[2].toUpperCase();
+          if (UF_SET.has(candUf) && !/^(?:CEP|CNPJ|CPF|INSC|FONE|Bairro|OP|TIPO|VHL|RUA|AV|AVENIDA|QD|LT)/i.test(candCity)) {
+            extractedCity = candCity;
+            extractedUf = candUf;
+            break;
+          }
         }
       }
 
-      // Extração automática básica a partir do texto do PDF / nome do arquivo
-      const numMatch = fullText.match(/pedido\s*(?:n[º°o.]*|#)?\s*(\d{3,10})/i) || file.name.match(/(\d{4,8})/);
-      const nfeMatch = fullText.match(/nf-?e?\s*(?:n[º°o.]*)?\s*(\d{3,9})/i);
-      const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}-?\d{4}/);
-      const ufMatch = fullText.match(/\b(GO|DF|TO|MT|MS|MG|SP|RJ|ES|BA|PR|SC|RS|PA|MA|PI|CE|RN|PB|PE|AL|SE|RO|AC|AM|RR|AP)\b/);
+      // Transportadora (puxa somente o nome da transportadora e desconsidera o restante do rodapé)
+      const transpMatch =
+        cleanText.match(/(TRANSP\.?\s*[A-ZÀ-Ú0-9-]+(?:\s+[A-ZÀ-Ú0-9-]+){0,2}?)(?=\s*(?:\.\.\.|\*\*|N[ÃA]O|VENCIMENTO|DESC|SUBTOTAL|TOTAL|TRIBUTO|GOI[ÂA]NIA|DESP|MOTOMIL|A\s+GARANTIA|CEP|OP\b|$))/i) ||
+        cleanText.match(/TRANSPORTADORA\s*:?\s*([A-ZÀ-Ú0-9.\s-]+?)(?=\s*(?:\.\.\.|\*\*|N[ÃA]O|DESC|TOTAL|$))/i);
+      const extractedCarrier = transpMatch
+        ? transpMatch[1].replace(/\.\.\.|[*]+/g, '').replace(/\s+/g, ' ').trim()
+        : '';
 
-      const clientName = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
 
-      // Alimenta diretamente o formulário de Novo/Editar Pedido
-      setVal('orderClient', clientName);
-      setVal('orderNumber', numMatch ? numMatch[1] : '');
-      setVal('orderNfe', nfeMatch ? nfeMatch[1] : '');
-      setVal('orderPhone', phoneMatch ? phoneMatch[0] : '');
-      setVal('orderUf', ufMatch ? ufMatch[1] : '');
+      setVal('orderClient', extractedClient || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim());
+      setVal('orderNumber', extractedOrderNum);
+      setVal('orderNfe', extractedNfe);
+      setVal('orderPhone', clientPhone);
+      setVal('orderCity', extractedCity);
+      setVal('orderUf', extractedUf);
+      setVal('orderCarrier', extractedCarrier);
+      setVal('orderNotes', extractedCarrier ? `Transportadora: ${extractedCarrier}` : '');
 
       const infoEl = document.getElementById('orderAttachmentInfo');
       if (infoEl) infoEl.textContent = `PDF carregado: ${file.name} (será anexado ao salvar).`;
