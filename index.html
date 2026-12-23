@@ -1289,15 +1289,22 @@
         const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/);
         if (phoneMatch) document.getElementById('fPhone').value = phoneMatch[0].trim();
 
-        const carrierMatch = fullText.match(/(?:Transportadora|Transp\.?|Entrega)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&]{2,40}?)(?=\s+(?:Fone|Telefone|Placa|Frete|CPF|CNPJ|Endere[cç]o|Pedido)\b|$)/i)
-          || fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,35})/i)
-          || fullText.match(/\b((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)\s+[A-ZÀ-Ú0-9\.\-&]{1,25})/i);
+        const obsCarrierMatch = fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,40})/i);
+        const keywordCarrierMatch = fullText.match(/\b((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)\s+[A-ZÀ-Ú0-9\.\-&]{1,25})/i);
+        const fieldCarrierMatch = fullText.match(/(?:Transportadora|Transp\.?)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&]{2,40}?)(?=\s+(?:Fone|Telefone|Placa|Frete|CPF|CNPJ|Endere[cç]o|Pedido|Data)\b|$)/i);
+        const carrierMatch = obsCarrierMatch || keywordCarrierMatch || fieldCarrierMatch;
         if (carrierMatch) {
           const carrier = carrierMatch[1]
             .replace(/\.{2,}.*$/, '')
             .replace(/\s{2,}/g, ' ')
             .trim();
           if (carrier.length >= 3) document.getElementById('fCarrier').value = carrier;
+        }
+
+        const obsFullMatch = fullText.match(/Obs\.?\s*[:\-–]?\s*([^\n]{3,120})/i);
+        if (obsFullMatch) {
+          const obsText = obsFullMatch[1].replace(/\s{2,}/g, ' ').trim();
+          if (obsText) document.getElementById('fNotes').value = obsText;
         }
 
         const cityUf = fullText.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
