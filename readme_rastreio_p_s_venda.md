@@ -32,7 +32,7 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
 - **Modelos de Mensagens:**
   - **18 modelos padrão** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*), com botão **Restaurar 18 padrões**, cadastro de novos modelos, exclusão, **busca por texto** e **filtro por tipo/etapa**.
 - **Preenchimento rápido via PDF:**
-  - Importação de PDF no topo do modal de pedido com leitura via `pdf.js` (extração inicial de pedido, cliente e cidade/UF) e anexação automática ao salvar.
+  - Importação de PDF no topo do modal de pedido com leitura via `pdf.js` (extração de **Nº Pedido** com fallback no nome do arquivo, **Cliente**, **NF-e**, **Telefone**, **Cidade/UF**, **Transportadora** priorizando trechos como `Obs: TRANSP. ...` e **Observações**), além de anexação automática ao salvar.
 - **Autenticação, Usuários, Uso do Firebase e Backup:**
   - Login por **E-mail e senha** e **Recuperar acesso** via Firebase Auth, com abertura automática do modal quando desconectado e badge clicável no cabeçalho.
   - Gerenciamento de **Usuários** (local), **Uso do Firebase** (leituras, escritas, exclusões e espaço estimado do dia), exportação **CSV** e **Backup / Restauração JSON**.
