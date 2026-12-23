@@ -1,8 +1,365 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rastreio Pós-Venda — Saída e Chegada</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Cabeçalho -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+          🚚
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-slate-900 leading-tight truncate">Rastreio Pós-Venda</h1>
+          <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sistema pronto
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 relative">
+        <button onclick="openOrderModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+          + Novo Pedido
+        </button>
+        <button id="topMenuBtn" onclick="toggleTopMenu()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+          <span>☰</span> <span class="hidden sm:inline">Menu</span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div id="topMenuDropdown" class="hidden absolute right-0 top-12 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
+          <button onclick="closeTopMenu(); openFirebaseUsageModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>📊</span> Uso do Firebase
+          </button>
+          <button onclick="closeTopMenu(); openTemplatesModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>💬</span> Modelos de Mensagens
+          </button>
+          <div class="border-t border-slate-100 my-1"></div>
+          <button onclick="closeTopMenu(); exportCsv();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>⬇️</span> Exportar CSV
+          </button>
+          <button onclick="closeTopMenu(); exportJsonBackup();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>💾</span> Backup JSON
+          </button>
+          <button onclick="closeTopMenu(); document.getElementById('restoreJsonInput').click();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>📂</span> Restaurar JSON
+          </button>
+        </div>
+        <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleRestoreJson(event)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- KPIs (3 por linha no celular, 6 no desktop) -->
+    <section class="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total</p>
+        <p id="kpiTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Separação</p>
+        <p id="kpiSep" class="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Despachado</p>
+        <p id="kpiDesp" class="text-xl sm:text-2xl font-bold text-blue-600 mt-0.5">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Atrasados</p>
+        <p id="kpiAtras" class="text-xl sm:text-2xl font-bold text-rose-600 mt-0.5">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Entregue</p>
+        <p id="kpiEnt" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">Pós-venda</p>
+        <p id="kpiPos" class="text-xl sm:text-2xl font-bold text-violet-600 mt-0.5">0</p>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col sm:flex-row gap-2.5">
+      <input
+        id="searchInput"
+        type="text"
+        oninput="renderOrders()"
+        placeholder="Buscar cliente, pedido, NF-e, transportadora..."
+        class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <div class="flex gap-2">
+        <select
+          id="statusFilter"
+          onchange="renderOrders()"
+          class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Todos os status</option>
+          <option value="Em separação">Em separação</option>
+          <option value="Despachado">Despachado</option>
+          <option value="Entregue">Entregue</option>
+          <option value="Pós-venda concluído">Pós-venda concluído</option>
+        </select>
+        <button onclick="clearFilters()" class="border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm px-3 py-2 rounded-xl whitespace-nowrap">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- Lista de Pedidos -->
+    <section id="ordersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
+  </main>
+
+  <!-- Modal Novo / Editar Pedido -->
+  <div id="orderModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 id="orderModalTitle" class="font-bold text-slate-900">Novo Pedido</h2>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <form id="orderForm" onsubmit="handleSaveOrder(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="orderId" />
+
+        <!-- Importar PDF -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-blue-900">
+            <p class="font-semibold">Importar PDF do Pedido</p>
+            <p class="text-blue-700">Preenche cliente, nº, telefone, destino e transportadora.</p>
+          </div>
+          <label class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer shrink-0">
+            Selecionar PDF
+            <input type="file" id="pdfImportInput" accept="application/pdf" class="hidden" onchange="handleImportPdf(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Cliente *</label>
+            <input id="fClient" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nº do Pedido</label>
+            <input id="fOrderNumber" placeholder="06523" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">NF-e</label>
+            <input id="fNfe" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Telefone / WhatsApp</label>
+            <input id="fPhone" placeholder="(64) 99999-9999" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+            <select id="fStatus" onchange="autoFillEtaIfNeeded()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Cidade</label>
+            <input id="fCity" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">UF</label>
+            <input id="fUf" maxlength="2" placeholder="GO" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Transportadora</label>
+            <input id="fCarrier" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Previsão de Entrega</label>
+            <input id="fEtaDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Observações</label>
+            <textarea id="fNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Salvar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Histórico e WhatsApp -->
+  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="font-bold text-slate-900">Histórico e WhatsApp</h2>
+          <p id="historySubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <select id="historyStatus" onchange="populateHistoryTemplateSelect()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+          <select id="historyTemplate" onchange="applySelectedTemplate()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="">Selecione uma mensagem...</option>
+          </select>
+        </div>
+
+        <textarea id="historyMessage" rows="3" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+
+        <div class="flex flex-wrap justify-end gap-2">
+          <button onclick="copyHistoryMessage()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl">Copiar</button>
+          <button onclick="sendHistoryWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Enviar WhatsApp</button>
+          <button onclick="registerHistoryStep()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Registrar Etapa</button>
+        </div>
+
+        <div id="historyList" class="space-y-2.5 pt-2 border-t border-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Modelos de Mensagens -->
+  <div id="templatesModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 class="font-bold text-slate-900">Modelos de Mensagens</h2>
+        <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <form onsubmit="handleAddTemplate(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="tplStatus" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+            <input id="tplTitle" required placeholder="Título do modelo" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm" />
+          </div>
+          <textarea id="tplText" required rows="2" placeholder="Texto da mensagem..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm"></textarea>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">+ Adicionar Modelo</button>
+        </form>
+        <div id="templatesList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Uso do Firebase -->
+  <div id="firebaseUsageModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="font-bold text-slate-900">Uso do Firebase (Gratuito)</h2>
+          <p class="text-xs text-slate-500">Estimativa baseada nos dados e operações deste dispositivo</p>
+        </div>
+        <button onclick="closeFirebaseUsageModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div id="firebaseUsageBody" class="p-5 space-y-4"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between">
+        <button onclick="resetFirebaseUsageCounters()" class="text-xs text-slate-600 hover:text-slate-900 font-medium">Zerar contadores de hoje</button>
+        <button onclick="closeFirebaseUsageModal()" class="text-xs font-semibold bg-slate-800 text-white px-3.5 py-1.5 rounded-lg">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-[60]"></div>
+
+  <script>
     const STORAGE_KEY_ORDERS = 'rastreio_orders_v1';
     const STORAGE_KEY_TEMPLATES = 'rastreio_templates_v1';
     const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
-<!-- ... existing code ... -->
+
+    const DEFAULT_TEMPLATES = [
+      { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
+      { id: 't2', status: 'Em separação', title: 'Confirmação de coleta agendada', text: 'Olá! Tudo bem?\nPassando para confirmar que a sua coleta está agendada.\n\nData: [Inserir data] - Horário: [Inserir horário/período]' },
+      { id: 't3', status: 'Despachado', title: 'Pedido despachado', text: 'Olá! Seu pedido foi despachado pela transportadora. Qualquer dúvida estamos à disposição!' },
+      { id: 't4', status: 'Entregue', title: 'Confirmação de entrega', text: 'Olá! Consta que seu pedido foi entregue. Deu tudo certo com o recebimento?' },
+      { id: 't5', status: 'Pós-venda concluído', title: 'Agradecimento', text: 'Agradecemos a preferência! Estamos sempre à disposição para o que precisar.' }
+    ];
+
+    let orders = [];
+    let templates = [];
+    let activeHistoryOrderId = null;
+
+    function getLocalDateIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatNowBr() {
+      const d = new Date();
+      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getFbUsage() {
+      const today = getLocalDateIso();
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FB_USAGE) || '{}');
+        if (raw.date === today) {
+          return { date: today, reads: Number(raw.reads) || 0, writes: Number(raw.writes) || 0, deletes: Number(raw.deletes) || 0 };
+        }
+      } catch (e) {}
+      return { date: today, reads: 0, writes: 0, deletes: 0 };
+    }
+
+    function addFbUsage(type, count = 1) {
+      const u = getFbUsage();
+      if (type === 'read') u.reads += count;
+      if (type === 'write') u.writes += count;
+      if (type === 'delete') u.deletes += count;
+      try {
+        localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u));
+      } catch (e) {}
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+    }
+
+    function toggleTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
+    }
+    function closeTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('topMenuDropdown');
+      const btn = document.getElementById('topMenuBtn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
     function loadOrders() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
@@ -19,21 +376,22 @@
           phone: '(64)99642-1172',
           status: 'Em separação',
           carrier: 'TRANSP. G5',
-          tracking: '',
           city: 'MINEIROS',
           uf: 'GO',
           shipDate: getLocalDateIso(),
           etaDate: '',
-          notes: 'Transportadora: TRANSP. G5',
-          history: [
-            { date: formatNowBr(), status: 'Em separação', text: 'Pedido cadastrado no sistema.' }
-          ]
+          notes: '',
+          history: [{ date: formatNowBr(), status: 'Em separação', text: 'Pedido cadastrado no sistema.' }]
         }];
         saveOrders();
       }
-      if (orders.length > 0) {
-        addFbUsage('read', orders.length);
-      }
+      if (orders.length > 0) addFbUsage('read', orders.length);
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {}
     }
 
     function loadTemplates() {
@@ -54,8 +412,245 @@
       } catch (e) {}
     }
 
-    function saveOrders() {
-<!-- ... existing code ... -->
+    function statusBadgeClass(status) {
+      if (status === 'Em separação') return 'bg-amber-100 text-amber-800';
+      if (status === 'Despachado') return 'bg-blue-100 text-blue-800';
+      if (status === 'Entregue') return 'bg-emerald-100 text-emerald-800';
+      return 'bg-violet-100 text-violet-800';
+    }
+
+    function isLate(o) {
+      if (!o.etaDate || o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
+      return o.etaDate < getLocalDateIso();
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = '';
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const sf = document.getElementById('statusFilter')?.value || '';
+
+      document.getElementById('kpiTotal').textContent = orders.length;
+      document.getElementById('kpiSep').textContent = orders.filter(o => o.status === 'Em separação').length;
+      document.getElementById('kpiDesp').textContent = orders.filter(o => o.status === 'Despachado').length;
+      document.getElementById('kpiAtras').textContent = orders.filter(isLate).length;
+      document.getElementById('kpiEnt').textContent = orders.filter(o => o.status === 'Entregue').length;
+      document.getElementById('kpiPos').textContent = orders.filter(o => o.status === 'Pós-venda concluído').length;
+
+      const filtered = orders.filter(o => {
+        if (sf && o.status !== sf) return false;
+        if (!q) return true;
+        const hay = `${o.client} ${o.orderNumber} ${o.nfe} ${o.carrier} ${o.city} ${o.uf} ${o.phone}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const container = document.getElementById('ordersContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm bg-white border border-slate-200 rounded-2xl">Nenhum pedido encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => `
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
+              <span class="text-xs font-mono text-slate-500">#${o.orderNumber || '---'}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">${o.client}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
+            <div class="mt-2.5 text-xs text-slate-600 space-y-0.5">
+              ${o.carrier ? `<p><strong>Transportadora:</strong> ${o.carrier}</p>` : ''}
+              ${o.phone ? `<p><strong>Telefone:</strong> ${o.phone}</p>` : ''}
+              ${o.etaDate ? `<p><strong>Previsão:</strong> ${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg">Editar</button>
+            <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Histórico / Zap</button>
+            <button onclick="deleteOrder('${o.id}')" class="border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs px-2.5 py-1.5 rounded-lg" title="Excluir">&times;</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openOrderModal(id = null) {
+      document.getElementById('orderForm').reset();
+      document.getElementById('orderId').value = id || '';
+      document.getElementById('orderModalTitle').textContent = id ? 'Editar Pedido' : 'Novo Pedido';
+      if (id) {
+        const o = orders.find(x => x.id === id);
+        if (o) {
+          document.getElementById('fClient').value = o.client || '';
+          document.getElementById('fOrderNumber').value = o.orderNumber || '';
+          document.getElementById('fNfe').value = o.nfe || '';
+          document.getElementById('fPhone').value = o.phone || '';
+          document.getElementById('fStatus').value = o.status || 'Em separação';
+          document.getElementById('fCity').value = o.city || '';
+          document.getElementById('fUf').value = o.uf || '';
+          document.getElementById('fCarrier').value = o.carrier || '';
+          document.getElementById('fEtaDate').value = o.etaDate || '';
+          document.getElementById('fNotes').value = o.notes || '';
+        }
+      }
+      const m = document.getElementById('orderModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const m = document.getElementById('orderModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function autoFillEtaIfNeeded() {
+      const status = document.getElementById('fStatus').value;
+      const etaEl = document.getElementById('fEtaDate');
+      if (status !== 'Despachado' || etaEl.value) return;
+      const uf = (document.getElementById('fUf').value || '').toUpperCase().trim();
+      const businessDaysMap = { GO: 2, DF: 2, MT: 4, MS: 4, TO: 4, MG: 4, SP: 4, RJ: 5, PR: 5, SC: 6, RS: 7, BA: 6, PE: 8, CE: 9 };
+      const days = businessDaysMap[uf] || 6;
+      const d = new Date();
+      let added = 0;
+      while (added < days) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0 && d.getDay() !== 6) added++;
+      }
+      etaEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function handleSaveOrder(e) {
+      e.preventDefault();
+      const id = document.getElementById('orderId').value;
+      const rawNum = document.getElementById('fOrderNumber').value.trim();
+      const orderNumber = /^\d+$/.test(rawNum) ? rawNum.padStart(5, '0') : rawNum;
+      const data = {
+        client: document.getElementById('fClient').value.trim(),
+        orderNumber,
+        nfe: document.getElementById('fNfe').value.trim(),
+        phone: document.getElementById('fPhone').value.trim(),
+        status: document.getElementById('fStatus').value,
+        city: document.getElementById('fCity').value.trim().toUpperCase(),
+        uf: document.getElementById('fUf').value.trim().toUpperCase(),
+        carrier: document.getElementById('fCarrier').value.trim(),
+        etaDate: document.getElementById('fEtaDate').value,
+        notes: document.getElementById('fNotes').value.trim()
+      };
+      if (id) {
+        const idx = orders.findIndex(x => x.id === id);
+        if (idx >= 0) orders[idx] = { ...orders[idx], ...data };
+        showToast('Pedido atualizado!');
+      } else {
+        orders.unshift({
+          id: 'ord_' + Date.now(),
+          ...data,
+          shipDate: getLocalDateIso(),
+          history: [{ date: formatNowBr(), status: data.status, text: 'Pedido cadastrado no sistema.' }]
+        });
+        showToast('Pedido criado!');
+      }
+      addFbUsage('write', 1);
+      saveOrders();
+      closeOrderModal();
+      renderOrders();
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('Deseja realmente excluir este pedido?')) return;
+      orders = orders.filter(o => o.id !== id);
+      addFbUsage('delete', 1);
+      saveOrders();
+      renderOrders();
+      showToast('Pedido excluído.');
+    }
+
+    async function handleImportPdf(event) {
+      const file = event.target.files?.[0];
+      if (!file || typeof pdfjsLib === 'undefined') return;
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let text = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          text += content.items.map(it => it.str).join(' ') + '\n';
+        }
+        const mOrder = text.match(/Pedido[^\d]{0,15}(\d{3,6})/i);
+        if (mOrder) document.getElementById('fOrderNumber').value = mOrder[1].padStart(5, '0');
+        const mClient = text.match(/Raz[ãa]o\s*Social[:\s]+([A-ZÀ-Ú0-9\s.&'-]{3,60})/i);
+        if (mClient) document.getElementById('fClient').value = mClient[1].trim();
+        const mCityUf = text.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/);
+        if (mCityUf) {
+          document.getElementById('fCity').value = mCityUf[1].trim();
+          document.getElementById('fUf').value = mCityUf[2].trim();
+        }
+        showToast('PDF lido com sucesso!');
+      } catch (err) {
+        showToast('Não foi possível ler o PDF.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function openHistoryModal(id) {
+      activeHistoryOrderId = id;
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('historySubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || '---'}`;
+      document.getElementById('historyStatus').value = o.status || 'Em separação';
+      document.getElementById('historyMessage').value = '';
+      populateHistoryTemplateSelect();
+      renderHistoryList(o);
+      const m = document.getElementById('historyModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      const m = document.getElementById('historyModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function populateHistoryTemplateSelect() {
+      const status = document.getElementById('historyStatus')?.value;
+      const sel = document.getElementById('historyTemplate');
+      if (!sel) return;
+      const filtered = templates.filter(t => t.status === status);
+      sel.innerHTML = `<option value="">Selecione uma mensagem...</option>` +
+        filtered.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+    }
+
+    function applySelectedTemplate() {
+      const id = document.getElementById('historyTemplate')?.value;
+      const t = templates.find(x => x.id === id);
+      if (t) document.getElementById('historyMessage').value = t.text;
+    }
+
+    function renderHistoryList(o) {
+      const list = document.getElementById('historyList');
+      const hist = o.history || [];
+      if (!hist.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum registro ainda.</p>`;
+        return;
+      }
+      list.innerHTML = hist.map(h => `
+        <div class="border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(h.status)}">${h.status}</span>
+            <span class="text-[11px] text-slate-400">${h.date}</span>
+          </div>
+          <p class="text-xs text-slate-700 whitespace-pre-line">${h.text}</p>
+        </div>
+      `).join('');
+    }
+
     async function copyHistoryMessage() {
       const msgEl = document.getElementById('historyMessage');
       const text = (msgEl?.value || '').trim();
@@ -77,14 +672,62 @@
         showToast('Mensagem copiada!');
       }
     }
-<!-- ... existing code ... -->
-          if (Array.isArray(data.templates)) {
-            templates = data.templates;
-            saveTemplates();
-          }
-          renderOrders();
-          showToast(`${orders.length} pedido(s) restaurado(s)!`);
-<!-- ... existing code ... -->
+
+    function sendHistoryWhatsApp() {
+      const o = orders.find(x => x.id === activeHistoryOrderId);
+      const text = (document.getElementById('historyMessage')?.value || '').trim();
+      if (!o || !text) {
+        showToast('Selecione ou digite uma mensagem.');
+        return;
+      }
+      const phone = (o.phone || '').replace(/\D/g, '');
+      const fullPhone = phone.length >= 10 ? (phone.startsWith('55') ? phone : '55' + phone) : '';
+      const url = fullPhone
+        ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    function registerHistoryStep() {
+      const o = orders.find(x => x.id === activeHistoryOrderId);
+      if (!o) return;
+      const status = document.getElementById('historyStatus').value;
+      const text = (document.getElementById('historyMessage').value || '').trim() || `Status atualizado para ${status}.`;
+      o.status = status;
+      o.history = [{ date: formatNowBr(), status, text }, ...(o.history || [])];
+      addFbUsage('write', 1);
+      saveOrders();
+      renderHistoryList(o);
+      renderOrders();
+      showToast('Etapa registrada!');
+    }
+
+    function openTemplatesModal() {
+      renderTemplatesList();
+      const m = document.getElementById('templatesModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeTemplatesModal() {
+      const m = document.getElementById('templatesModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderTemplatesList() {
+      const el = document.getElementById('templatesList');
+      el.innerHTML = templates.map(t => `
+        <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(t.status)}">${t.status}</span>
+            <p class="font-semibold text-xs text-slate-900 mt-1">${t.title}</p>
+            <p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${t.text}</p>
+          </div>
+          <button onclick="deleteTemplate('${t.id}')" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs shrink-0">Excluir</button>
+        </div>
+      `).join('');
+    }
+
     function handleAddTemplate(e) {
       e.preventDefault();
       const status = document.getElementById('tplStatus').value;
@@ -106,7 +749,113 @@
       populateHistoryTemplateSelect();
       showToast('Modelo removido.');
     }
-<!-- ... existing code ... -->
+
+    function openFirebaseUsageModal() {
+      const u = getFbUsage();
+      const STORAGE_LIMIT = 1024 * 1024 * 1024;
+      const READ_LIMIT = 50000;
+      const WRITE_LIMIT = 20000;
+      const DELETE_LIMIT = 20000;
+      const DOC_LIMIT = 1024 * 1024;
+
+      let totalBytes = 0;
+      let heaviest = null;
+      for (const o of orders) {
+        const size = new Blob([JSON.stringify(o)]).size;
+        totalBytes += size;
+        if (!heaviest || size > heaviest.size) {
+          heaviest = { orderNumber: o.orderNumber || '---', client: o.client || 'Sem nome', size };
+        }
+      }
+
+      const barColor = (pct) => pct >= 85 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500';
+      const renderBar = (label, used, limit, pct) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-slate-700">${label}</span>
+            <span class="text-slate-500">${used} / ${limit} (${pct.toFixed(pct < 1 ? 2 : 1)}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${barColor(pct)}" style="width: ${Math.min(100, Math.max(pct, 0.5))}%"></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('firebaseUsageBody').innerHTML = `
+        <p class="text-xs text-slate-600"><strong>${orders.length}</strong> pedido(s) carregados. Os contadores diários zeram todo dia automaticamente.</p>
+        ${renderBar('Armazenamento total', formatBytes(totalBytes), '1 GB', (totalBytes / STORAGE_LIMIT) * 100)}
+        ${renderBar('Leituras hoje', u.reads.toLocaleString('pt-BR'), '50.000', (u.reads / READ_LIMIT) * 100)}
+        ${renderBar('Escritas hoje', u.writes.toLocaleString('pt-BR'), '20.000', (u.writes / WRITE_LIMIT) * 100)}
+        ${renderBar('Exclusões hoje', u.deletes.toLocaleString('pt-BR'), '20.000', (u.deletes / DELETE_LIMIT) * 100)}
+        ${heaviest ? `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <p class="font-semibold text-slate-700">Pedido mais pesado</p>
+            <p class="text-slate-600 mt-0.5">#${heaviest.orderNumber} — ${heaviest.client}</p>
+            <p class="text-slate-500">${formatBytes(heaviest.size)} de 1 MB (${((heaviest.size / DOC_LIMIT) * 100).toFixed(2)}% do limite por pedido)</p>
+          </div>
+        ` : ''}
+      `;
+      const m = document.getElementById('firebaseUsageModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeFirebaseUsageModal() {
+      const m = document.getElementById('firebaseUsageModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function resetFirebaseUsageCounters() {
+      localStorage.removeItem(STORAGE_KEY_FB_USAGE);
+      openFirebaseUsageModal();
+      showToast('Contadores de hoje zerados.');
+    }
+
+    function exportCsv() {
+      const header = ['Pedido', 'Cliente', 'NF-e', 'Status', 'Cidade', 'UF', 'Transportadora', 'Telefone', 'Previsão'];
+      const rows = orders.map(o => [o.orderNumber, o.client, o.nfe, o.status, o.city, o.uf, o.carrier, o.phone, o.etaDate]);
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rastreio-pedidos-${getLocalDateIso()}.csv`;
+      a.click();
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify({ orders, templates }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-rastreio-${getLocalDateIso()}.json`;
+      a.click();
+    }
+
+    function handleRestoreJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.orders)) {
+            orders = data.orders;
+            saveOrders();
+          }
+          if (Array.isArray(data.templates)) {
+            templates = data.templates;
+            saveTemplates();
+          }
+          renderOrders();
+          showToast(`${orders.length} pedido(s) restaurado(s)!`);
+        } catch (e) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     loadTemplates();
     loadOrders();
     renderOrders();
