@@ -3,277 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rastreio Pós-Venda — VHL Perfuração</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(10,12) scale(1.8)'%3E%3Cpath d='M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z'/%3E%3Cpath d='M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Rastreio Pós-Venda — Saída e Chegada</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
-
-  <!-- Input oculto para restaurar backup JSON -->
-  <input id="backupFileInput" type="file" accept="application/json" class="hidden" />
-  <input id="quickAttachInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
-  <input id="pdfImportInput" type="file" accept="application/pdf" class="hidden" />
-
-  <!-- =========================================================
-       MODAL: TELA DE LOGIN (SEM MODO DEMO / SEM LOGIN ANÔNIMO)
-       ========================================================= -->
-  <div id="authModal" class="fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-6 space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base font-extrabold text-slate-900">Rastreio Pós-Venda</h1>
-          <p class="text-xs text-slate-500">VHL Perfuração — Acesso ao sistema</p>
-        </div>
-      </div>
-
-      <form id="authForm" class="space-y-3">
-        <div>
-          <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
-          <input id="authEmail" type="email" required autocomplete="email" placeholder="seu@email.com.br" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        </div>
-        <div>
-          <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
-          <input id="authPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        </div>
-        <div id="authErrorMsg" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
-        <div id="authSuccessMsg" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">Entrar</button>
-        <button id="btnForgotPassword" type="button" class="w-full text-center text-xs font-semibold text-blue-600 hover:text-blue-800 py-1">Esqueci minha senha / Recuperar acesso</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       CABEÇALHO PRINCIPAL
-       ========================================================= -->
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Barra superior -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/>
-          </svg>
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold shrink-0">
+          🚚
         </div>
         <div class="min-w-0">
-          <h1 class="text-xs sm:text-base font-extrabold text-slate-900 truncate">Rastreio Pós-Venda</h1>
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <p class="text-[11px] text-slate-500 hidden sm:block">Controle de saída, entrega, NF-e e WhatsApp</p>
-            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span>Conectando...</span>
-            </span>
-          </div>
+          <h1 class="text-base font-bold text-slate-900 truncate">Rastreio Pós-Venda</h1>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Sistema pronto
+          </span>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Menu dropdown -->
+      <div class="flex items-center gap-2">
+        <button onclick="openNewOrderModal()" class="px-3.5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition">
+          + Novo Pedido
+        </button>
+
         <div class="relative">
-          <button id="btnTopMenu" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-sm transition">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <span>Menu</span>
+          <button id="topMenuBtn" onclick="toggleTopMenu()" class="px-3 py-2 text-sm font-medium bg-white border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center gap-1.5">
+            <span>☰</span>
+            <span class="hidden sm:inline">Menu</span>
           </button>
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-40">
-            <div class="px-4 py-2.5 border-b border-slate-100">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Usuário conectado</p>
-              <p id="menuUserName" class="text-xs font-bold text-slate-800 truncate mt-0.5">—</p>
-              <p id="menuUserEmail" class="text-[11px] text-slate-500 truncate">Não conectado</p>
-              <span id="menuUserRole" class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Operador</span>
-            </div>
-            <div class="py-1 border-b border-slate-100">
-              <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Configurações</p>
-              <button type="button" onclick="closeTopMenu(); openTemplatesModal();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Modelos de Mensagens</button>
-              <button type="button" onclick="closeTopMenu(); openUsersModal();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Gerenciar Usuários</button>
-            </div>
-            <div class="py-1 border-b border-slate-100">
-              <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Dados e Backup</p>
-              <button type="button" onclick="closeTopMenu(); exportCsv();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Exportar CSV</button>
-              <button type="button" onclick="closeTopMenu(); exportBackupJson();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Baixar Backup JSON</button>
-              <button type="button" onclick="closeTopMenu(); document.getElementById('backupFileInput').click();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Restaurar Backup JSON</button>
-            </div>
-            <div class="pt-1">
-              <button id="btnSignOut" type="button" class="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50">Sair da conta</button>
-            </div>
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-slate-200 p-2 z-40">
+            <button onclick="openFirebaseUsageModal(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+              <span>📊</span> Uso do Firebase
+            </button>
+            <button onclick="exportCsv(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+              <span>⬇️</span> Exportar CSV
+            </button>
+            <button onclick="openHistoryModal(); closeTopMenu();" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+              <span>💬</span> Testar Mensagens
+            </button>
           </div>
         </div>
-
-        <button type="button" onclick="openNewOrderModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition">
-          <span class="sm:hidden">+ Novo</span>
-          <span class="hidden sm:inline">+ Novo Pedido</span>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================
-       CONTEÚDO PRINCIPAL
-       ========================================================= -->
-  <main class="max-w-7xl mx-auto px-2.5 sm:px-6 py-3 sm:py-5 space-y-2.5 sm:space-y-4">
-    <!-- Cards de KPIs (3 por linha no celular, 6 no desktop) -->
-    <section id="kpiGrid" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></section>
+  <!-- Conteúdo principal -->
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <!-- KPIs (3 por linha no celular, 6 no desktop) -->
+    <section id="kpiGrid" class="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <!-- Preenchido via JS -->
+    </section>
 
-    <!-- Barra de busca e filtros -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-2 sm:p-3 shadow-sm space-y-2">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
-          <input id="searchInput" type="search" placeholder="Buscar por cliente, pedido, NF-e, telefone, transportadora ou histórico..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Filtro Status -->
-          <div class="relative">
-            <button id="btnStatusMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
-              <span id="statusMenuLabel">Status: Todos</span>
-              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="statusMenuDropdown" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-30"></div>
-          </div>
-
-          <!-- Filtro de Mensagens pesquisável -->
-          <div class="relative">
-            <button id="btnMsgFilter" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 max-w-[200px]">
-              <span id="msgFilterLabel" class="truncate">Mensagem: Todas</span>
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="msgFilterDropdown" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg border border-slate-200 p-2 z-30 space-y-1.5">
-              <input id="msgFilterSearchInput" type="search" placeholder="Filtrar mensagem..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-              <div id="msgFilterOptionsList" class="max-h-56 overflow-y-auto space-y-0.5"></div>
-            </div>
-          </div>
-
-          <!-- Ordenação / Período -->
-          <select id="sortSelect" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none">
-            <option value="createdDesc">Mais recentes</option>
-            <option value="createdAsc">Mais antigos</option>
-            <option value="todayMove">Movimento do dia</option>
-            <option value="custom">Período personalizado</option>
-          </select>
-
-          <!-- Botão Limpar Filtros -->
-          <button id="btnClearAllFilters" type="button" onclick="clearAllFilters()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Limpar filtros</button>
-
-          <!-- Alternar Cards / Lista -->
-          <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200">
-            <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition">Cards</button>
-            <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Lista</button>
-          </div>
-        </div>
+    <!-- Filtros -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+      <div class="flex flex-1 flex-col sm:flex-row gap-2.5">
+        <input id="searchInput" oninput="renderOrders()" type="text" placeholder="Buscar cliente, pedido, NF-e, transportadora..." class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="statusFilter" onchange="renderOrders()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="Todos">Todos os status</option>
+          <option value="Em separação">Em separação</option>
+          <option value="Despachado">Despachado</option>
+          <option value="Entregue">Entregue</option>
+          <option value="Pós-venda concluído">Pós-venda concluído</option>
+        </select>
       </div>
-
-      <!-- Barra de período personalizado -->
-      <div id="customDateBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-semibold text-slate-500">Período:</span>
-        <input id="customDateFrom" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
-        <span class="text-slate-400">até</span>
-        <input id="customDateTo" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
-        <button id="btnCustomDateToday" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">Hoje</button>
-        <button id="btnCustomDateClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200">Limpar datas</button>
+      <div class="flex items-center gap-2 justify-end">
+        <button onclick="clearFilters()" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Limpar filtros</button>
       </div>
     </section>
 
     <!-- Lista de Pedidos -->
-    <section id="ordersContainer"></section>
+    <section id="ordersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <!-- Preenchido via JS -->
+    </section>
   </main>
 
-  <!-- =========================================================
-       MODAL: NOVO / EDITAR PEDIDO
-       ========================================================= -->
-  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h2>
-        <button type="button" onclick="closeOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+  <!-- Modal: Novo / Editar Pedido -->
+  <div id="orderModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="orderModalTitle" class="text-base font-bold text-slate-900">Novo Pedido</h3>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
       </div>
-      <form id="orderForm" class="p-5 overflow-y-auto flex-1 space-y-3">
-        <input id="orderId" type="hidden" />
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-blue-900">Preenchimento rápido via PDF</p>
-            <p class="text-[11px] text-blue-700/80">Importe o pedido para preencher os campos abaixo automaticamente.</p>
+
+      <form id="orderForm" onsubmit="handleOrderSubmit(event)" class="p-5 space-y-3 overflow-y-auto">
+        <input type="hidden" id="editOrderId" />
+
+        <!-- Importação rápida de PDF no topo -->
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between gap-3">
+          <div class="text-xs text-blue-900">
+            <div class="font-semibold">Preenchimento rápido via PDF</div>
+            <div class="text-blue-700">Importe o pedido para preencher os campos abaixo automaticamente.</div>
           </div>
-          <button type="button" onclick="document.getElementById('pdfImportInput').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V3m0 0l-3 3m3-3l3 3"/></svg>
-            <span>Importar PDF</span>
-          </button>
+          <label class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0">
+            ↑ Importar PDF
+            <input id="pdfImportInput" type="file" accept="application/pdf" class="hidden" onchange="onPdfImportSelected(event)" />
+          </label>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
-            <input id="orderClient" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
+          <input id="orderClient" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nº do Pedido *</label>
-            <input id="orderNumber" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderNumber" required type="text" placeholder="Ex.: 06523" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
-            <input id="orderNfe" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderNfe" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="orderPhone" type="text" placeholder="(62) 99999-9999" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderPhone" type="text" placeholder="(62) 99999-9999" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="orderStatus" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+            <select id="orderStatus" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="Em separação">Em separação</option>
               <option value="Despachado">Despachado</option>
               <option value="Entregue">Entregue</option>
               <option value="Pós-venda concluído">Pós-venda concluído</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
-            <input id="orderCarrier" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderCarrier" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Rastreio</label>
-            <input id="orderTracking" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderTracking" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade de Destino</label>
-            <input id="orderCity" type="text" placeholder="Ex.: Goiânia, Anápolis, Rio Verde" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderCity" type="text" placeholder="Ex.: MINEIROS" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">UF (Estado)</label>
-            <select id="orderUf" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
+            <select id="orderUf" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">Selecionar UF...</option>
               <option value="GO">GO (Goiás)</option>
               <option value="DF">DF (Distrito Federal)</option>
-              <option value="TO">TO (Tocantins)</option>
               <option value="MT">MT (Mato Grosso)</option>
               <option value="MS">MS (Mato Grosso do Sul)</option>
+              <option value="TO">TO (Tocantins)</option>
               <option value="MG">MG (Minas Gerais)</option>
               <option value="SP">SP (São Paulo)</option>
-              <option value="RJ">RJ (Rio de Janeiro)</option>
-              <option value="ES">ES (Espírito Santo)</option>
               <option value="BA">BA (Bahia)</option>
-              <option value="PR">PR (Paraná)</option>
-              <option value="SC">SC (Santa Catarina)</option>
-              <option value="RS">RS (Rio Grande do Sul)</option>
               <option value="PA">PA (Pará)</option>
+              <option value="PR">PR (Paraná)</option>
+              <option value="RJ">RJ (Rio de Janeiro)</option>
+              <option value="RS">RS (Rio Grande do Sul)</option>
+              <option value="SC">SC (Santa Catarina)</option>
+              <option value="ES">ES (Espírito Santo)</option>
               <option value="MA">MA (Maranhão)</option>
               <option value="PI">PI (Piauí)</option>
               <option value="CE">CE (Ceará)</option>
@@ -282,563 +183,199 @@
               <option value="PE">PE (Pernambuco)</option>
               <option value="AL">AL (Alagoas)</option>
               <option value="SE">SE (Sergipe)</option>
+              <option value="AM">AM (Amazonas)</option>
               <option value="RO">RO (Rondônia)</option>
               <option value="AC">AC (Acre)</option>
-              <option value="AM">AM (Amazonas)</option>
               <option value="RR">RR (Roraima)</option>
               <option value="AP">AP (Amapá)</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Saída</label>
-            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
+            <input id="orderShipDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
-            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-            <p id="orderEtaHint" class="text-[10px] text-slate-500 mt-1">Se vazio ao mudar para Despachado, calcula automático pela UF.</p>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
-            <textarea id="orderNotes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
+            <input id="orderEtaDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <p class="text-[11px] text-slate-500 mt-1">Se vazio ao mudar para Despachado, calcula automático pela UF.</p>
           </div>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Salvar Pedido</button>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
+          <textarea id="orderNotes" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Cancelar</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm">Salvar Pedido</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: HISTÓRICO E WHATSAPP
-       ========================================================= -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+  <!-- Modal: Histórico e WhatsApp -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Histórico e WhatsApp</h2>
+          <h3 class="text-base font-bold text-slate-900">Histórico e WhatsApp</h3>
           <p id="historyModalSubtitle" class="text-xs text-slate-500"></p>
         </div>
-        <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
       </div>
-      <form id="historyForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <select id="historyNewStatus" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-            <option value="Em separação">Em separação</option>
-            <option value="Despachado">Despachado</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Pós-venda concluído">Pós-venda concluído</option>
-          </select>
-          <select id="historyTemplateSelect" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></select>
-        </div>
-        <textarea id="historyNewNote" rows="2" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onclick="copyHistoryMessage()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">Copiar</button>
-          <button type="button" onclick="openHistoryWhatsApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Enviar WhatsApp</button>
-          <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Registrar Etapa</button>
-        </div>
-      </form>
-      <div id="historyTimeline" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
-    </div>
-  </div>
 
-  <!-- =========================================================
-       MODAL: ANEXOS DO PEDIDO
-       ========================================================= -->
-  <div id="attachmentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
-          <p id="attachmentModalSubtitle" class="text-xs text-slate-500"></p>
-        </div>
-        <button type="button" onclick="closeAttachmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
-        <p class="text-[11px] text-slate-500">Imagens compactadas automaticamente (máx. 1280px, JPEG 0.72)</p>
-        <button type="button" onclick="triggerQuickAttach(currentAttachmentOrderId)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shrink-0">+ Adicionar Anexo</button>
-      </div>
-      <div id="attachmentModalContent" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: PRÉ-VISUALIZAÇÃO DE ANEXO
-       ========================================================= -->
-  <div id="attachmentPreviewModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[88vh] flex flex-col border border-slate-200 overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100 shrink-0">
-        <div class="min-w-0">
-          <h3 id="previewFileName" class="text-sm font-bold text-slate-900 truncate">Anexo</h3>
-          <p id="previewFileMeta" class="text-[11px] text-slate-500"></p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="previewOpenTabBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Abrir em nova aba</button>
-          <a id="previewDownloadBtn" href="#" download class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Baixar</a>
-          <button type="button" onclick="closeAttachmentPreview()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-      <div id="previewContentArea" class="flex-1 bg-slate-100 p-4 flex items-center justify-center overflow-auto"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: GERENCIADOR DE MODELOS DE MENSAGENS
-       ========================================================= -->
-  <div id="templatesModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
-          <p class="text-xs text-slate-500">Crie, edite ou exclua mensagens rápidas para o Histórico e WhatsApp</p>
-        </div>
-        <button type="button" onclick="closeTemplatesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="templateForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
-        <input id="templateEditIndex" type="hidden" value="-1" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="templateTitle" type="text" required placeholder="Título do modelo" class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <select id="templateStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-            <option value="Em separação">Em separação</option>
-            <option value="Despachado">Despachado</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Pós-venda concluído">Pós-venda concluído</option>
-          </select>
-        </div>
-        <textarea id="templateText" rows="2" required placeholder="Texto da mensagem..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none"></textarea>
-        <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelTemplateEdit" type="button" onclick="resetTemplateForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
-          <button id="btnSaveTemplate" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Adicionar Modelo</button>
-        </div>
-      </form>
-      <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2 shrink-0">
-        <input id="templateSearchInput" type="search" placeholder="Buscar modelo por título ou texto..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none" />
-        <select id="templateFilterStatus" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:border-blue-500 focus:outline-none">
-          <option value="Todos">Todos os status</option>
-          <option value="Em separação">Em separação</option>
-          <option value="Despachado">Despachado</option>
-          <option value="Entregue">Entregue</option>
-          <option value="Pós-venda concluído">Pós-venda concluído</option>
-        </select>
-      </div>
-      <div id="templatesListContainer" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: GERENCIADOR DE USUÁRIOS
-       ========================================================= -->
-  <div id="usersModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Gerenciador de Usuários</h2>
-          <p class="text-xs text-slate-500">Manutenção de cadastro, perfis e redefinição de acesso</p>
-        </div>
-        <button type="button" onclick="closeUsersModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="userForm" class="p-4 border-b border-slate-100 bg-slate-50 space-y-2.5 shrink-0">
-        <input id="userEditIndex" type="hidden" value="-1" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="userNameInput" type="text" required placeholder="Nome completo" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <input id="userEmailInput" type="email" required placeholder="email@vhlperfuracao.com.br" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <input id="userPasswordInput" type="password" placeholder="Senha inicial (mín. 6 caracteres)" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none" />
-          <div class="grid grid-cols-2 gap-2">
-            <select id="userRoleInput" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Operador">Operador</option>
-              <option value="Admin">Admin</option>
-            </select>
-            <select id="userStatusInput" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Ativo">Ativo</option>
-              <option value="Inativo">Inativo</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelUserEdit" type="button" onclick="resetUserForm()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Cancelar</button>
-          <button id="btnSaveUser" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Cadastrar Usuário</button>
-        </div>
-      </form>
-      <div id="usersListContainer" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: CONFIRMAÇÃO GENÉRICA (SEM alert/confirm)
-       ========================================================= -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
-      <div>
-        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
-        <p id="confirmModalMessage" class="text-xs text-slate-600 mt-1">Tem certeza que deseja excluir?</p>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
-        <button id="confirmModalBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Confirmar Exclusão</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-4 right-4 z-[110] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition"></div>
-
-  <!-- =========================================================
-       MODAL: REVISÃO DE IMPORTAÇÃO DE PDF
-       ========================================================= -->
-  <div id="pdfImportModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Revisar Pedido Importado (PDF)</h2>
-          <p id="pdfImportFileName" class="text-xs text-slate-500 truncate"></p>
-        </div>
-        <button type="button" onclick="closePdfImportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="pdfImportForm" class="p-5 overflow-y-auto flex-1 space-y-3">
+      <div class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
-            <input id="pdfClient" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nº do Pedido *</label>
-            <input id="pdfOrderNumber" type="text" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">NF-e</label>
-            <input id="pdfNfe" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="pdfPhone" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Transportadora</label>
-            <input id="pdfCarrier" type="text" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade de Destino</label>
-            <input id="pdfCity" type="text" placeholder="Ex.: Goiânia" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">UF (Estado)</label>
-            <select id="pdfUf" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="">Selecionar UF...</option>
-              <option value="GO">GO</option><option value="DF">DF</option><option value="TO">TO</option><option value="MT">MT</option><option value="MS">MS</option>
-              <option value="MG">MG</option><option value="SP">SP</option><option value="RJ">RJ</option><option value="ES">ES</option><option value="BA">BA</option>
-              <option value="PR">PR</option><option value="SC">SC</option><option value="RS">RS</option><option value="PA">PA</option><option value="MA">MA</option>
-              <option value="PI">PI</option><option value="CE">CE</option><option value="RN">RN</option><option value="PB">PB</option><option value="PE">PE</option>
-              <option value="AL">AL</option><option value="SE">SE</option><option value="RO">RO</option><option value="AC">AC</option><option value="AM">AM</option>
-              <option value="RR">RR</option><option value="AP">AP</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status inicial</label>
-            <select id="pdfStatus" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Em separação">Em separação</option>
-              <option value="Despachado">Despachado</option>
-              <option value="Entregue">Entregue</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Entrega</label>
-            <input id="pdfEtaDate" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
-            <textarea id="pdfNotes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
-          </div>
-          <label class="sm:col-span-2 flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
-            <input id="pdfAttachOriginal" type="checkbox" checked class="rounded text-blue-600" />
-            <span>Vincular este PDF como anexo do pedido</span>
-          </label>
+          <select id="historyStatus" onchange="populateHistoryTemplateSelect()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+
+          <select id="historyTemplate" onchange="applySelectedHistoryTemplate()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <!-- Filtrado dinamicamente conforme o status -->
+          </select>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closePdfImportModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Criar Pedido</button>
+
+        <textarea id="historyMessage" rows="4" placeholder="Digite ou selecione uma mensagem modelo..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button onclick="copyHistoryMessage()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Copiar</button>
+          <button onclick="sendHistoryWhatsApp()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">Enviar WhatsApp</button>
+          <button onclick="registerHistoryStep()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl">Registrar Etapa</button>
         </div>
-      </form>
+
+        <div id="historyTimeline" class="space-y-2 pt-3 border-t border-slate-100">
+          <!-- Histórico do pedido -->
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       LÓGICA DA APLICAÇÃO (MODO LOCAL COMPLETO + HOOKS FIREBASE)
-       ========================================================= -->
+  <!-- Modal: Uso do Firebase (Plano Gratuito) -->
+  <div id="firebaseUsageModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Uso do Firebase (Gratuito)</h3>
+          <p class="text-xs text-slate-500">Estimativa baseada nos dados carregados e operações deste dispositivo</p>
+        </div>
+        <button onclick="closeFirebaseUsageModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+      </div>
+      <div id="firebaseUsageBody" class="p-5 space-y-4 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button onclick="resetFirebaseUsageCounters()" class="text-xs text-slate-500 hover:text-rose-600 font-medium">Zerar contadores de hoje</button>
+        <button onclick="closeFirebaseUsageModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg hidden z-50"></div>
+
   <script>
-    const STORAGE_KEY_ORDERS = 'vhl_rastreio_orders_v3';
-    const STORAGE_KEY_TEMPLATES = 'vhl_rastreio_templates_v3';
-    const STORAGE_KEY_USERS = 'vhl_rastreio_users_v3';
-    const STORAGE_KEY_SESSION = 'vhl_rastreio_session_v3';
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
-    // Os 18 modelos prontos de pós-venda
+    const STORAGE_KEY_ORDERS = 'rastreio_orders_v1';
+    const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
+
+    const UF_LIST = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+    const UF_TRANSIT_DAYS = {
+      GO: 2, DF: 2, MT: 4, MS: 4, TO: 4, MG: 4, SP: 5, PR: 5, SC: 6, RS: 7,
+      RJ: 5, ES: 6, BA: 6, PA: 7, MA: 7, PI: 7, CE: 8, RN: 8, PB: 8, PE: 8,
+      AL: 8, SE: 8, AM: 10, RO: 6, AC: 9, RR: 11, AP: 10
+    };
+
     const DEFAULT_TEMPLATES = [
-      { title: 'Confirmação de pedido recebido', status: 'Em separação', text: 'Olá! Seu pedido na VHL Perfuração já foi recebido e está em fila de separação e conferência. Assim que for despachado, avisaremos por aqui!' },
-      { title: 'Separação e conferência', status: 'Em separação', text: 'Pedido em fase de separação, embalagem e conferência dos itens na expedição.' },
-      { title: 'Aguardando coleta / retirada', status: 'Em separação', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
-      { title: 'Lembrete de retirada na loja', status: 'Em separação', text: 'Olá! Seu pedido já está pronto e disponível para retirada na VHL Perfuração (Goiânia - GO). Qualquer dúvida, estamos à disposição!' },
-      { title: 'Coletado pela transportadora', status: 'Despachado', text: 'Pedido coletado pela transportadora e já está em trânsito para o seu destino.' },
-      { title: 'NF-e emitida e despacho realizado', status: 'Despachado', text: 'Sua Nota Fiscal foi emitida e o pedido já seguiu viagem pela transportadora. Em breve atualizaremos o andamento!' },
-      { title: 'Em rota de entrega', status: 'Despachado', text: 'Ótima notícia! Seu pedido saiu para entrega e deve chegar ao seu endereço em breve.' },
-      { title: 'Aviso de pequeno atraso', status: 'Despachado', text: 'Identificamos um pequeno atraso na rota de entrega. Já estamos acompanhando junto à transportadora para agilizar a chegada do seu pedido.' },
-      { title: 'Tentativa de entrega / ausência', status: 'Despachado', text: 'A transportadora informou que houve uma tentativa de entrega, mas não foi possível concluir. Poderia confirmar o melhor horário ou contato?' },
-      { title: 'Atualização de código de rastreio', status: 'Despachado', text: 'Seu pedido está em trânsito e já temos o código de rastreio disponível para acompanhamento junto à transportadora.' },
-      { title: 'Entrega confirmada', status: 'Entregue', text: 'Entrega confirmada no destino! Esperamos que esteja tudo certo com o seu pedido. Obrigado pela confiança!' },
-      { title: 'Retirado na loja (pelo cliente)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja. Obrigado pela preferência e conte conosco sempre que precisar!' },
-      { title: 'Retirado na loja (por terceiro autorizado)', status: 'Entregue', text: 'Olá! Confirmamos que o seu pedido foi retirado em nossa loja pela pessoa autorizada. Esperamos que esteja tudo certo com os itens!' },
-      { title: 'Confirmação de recebimento', status: 'Entregue', text: 'Olá! Consta aqui que seu pedido foi entregue. Você recebeu tudo certinho e sem avarias?' },
-      { title: 'Canhoto assinado recebido', status: 'Entregue', text: 'Recebemos a confirmação de entrega com canhoto assinado. Qualquer dúvida ou necessidade, conte conosco!' },
-      { title: 'Pós-venda finalizado com sucesso', status: 'Pós-venda concluído', text: 'Contato de pós-venda realizado com sucesso! Ficamos felizes que tenha dado tudo certo com o pedido. Seguimos à disposição!' },
-      { title: 'Agradecimento e feedback', status: 'Pós-venda concluído', text: 'Agradecemos muito pela sua compra e preferência! Se puder nos contar como foi sua experiência, ficaremos muito gratos.' },
-      { title: 'Encerramento após suporte/troca', status: 'Pós-venda concluído', text: 'Atendimento de pós-venda concluído com a situação resolvida. Obrigado pela parceria e até a próxima!' }
-    ];
-
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const yesterdayIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const threeDaysAgoIso = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
-    const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-
-    // 3 pedidos realistas da VHL Perfuração
-    const SAMPLE_ORDERS = [
-      {
-        id: 'vhl-101',
-        client: 'HidroSolo Poços Artesianos Ltda',
-        orderNumber: '7041',
-        nfe: '5120',
-        phone: '(62) 99912-3344',
-        carrier: 'Expresso Goiânia',
-        tracking: 'EG984512BR',
-        status: 'Despachado',
-        shipDate: todayIso,
-        etaDate: tomorrowIso,
-        notes: 'Martelo DTH M60 + 2 camisas de desgaste.',
-        attachments: [],
-        history: [
-          { date: new Date(Date.now() - 3600000 * 5).toISOString(), status: 'Em separação', note: 'Confirmação de pedido recebido: itens separados na expedição.' },
-          { date: new Date(Date.now() - 3600000 * 2).toISOString(), status: 'Despachado', note: 'NF-e emitida e despacho realizado pela transportadora Expresso Goiânia.' }
-        ],
-        createdAt: new Date(Date.now() - 3600000 * 6).toISOString()
-      },
-      {
-        id: 'vhl-102',
-        client: 'GeoPerfurações Centro-Oeste',
-        orderNumber: '7038',
-        nfe: '5114',
-        phone: '(64) 99877-5501',
-        carrier: 'TransBrasil Cargas',
-        tracking: 'TB442019GO',
-        status: 'Despachado',
-        shipDate: threeDaysAgoIso,
-        etaDate: yesterdayIso, // Atrasado propositalmente para teste do KPI
-        notes: 'Bits PDC 6.1/4" corpo aço (3 unidades).',
-        attachments: [],
-        history: [
-          { date: new Date(Date.now() - 86400000 * 3).toISOString(), status: 'Despachado', note: 'Coletado pela transportadora TransBrasil Cargas.' },
-          { date: new Date(Date.now() - 86400000 * 1).toISOString(), status: 'Despachado', note: 'Aviso de pequeno atraso na rota de entrega. Acompanhando com a base.' }
-        ],
-        createdAt: new Date(Date.now() - 86400000 * 3).toISOString()
-      },
-      {
-        id: 'vhl-103',
-        client: 'Água Viva Perfurações — Anápolis',
-        orderNumber: '7045',
-        nfe: '5126',
-        phone: '(62) 99104-8820',
-        carrier: 'Retirada na loja',
-        tracking: '',
-        status: 'Em separação',
-        shipDate: todayIso,
-        etaDate: todayIso,
-        notes: 'Polímero AMC (6 baldes 20kg) + bentonita.',
-        attachments: [],
-        history: [
-          { date: new Date().toISOString(), status: 'Em separação', note: 'Lembrete de retirada na loja enviado ao cliente.' }
-        ],
-        createdAt: new Date().toISOString()
-      }
-    ];
-
-    const DEFAULT_USERS = [
-      { id: 'usr-admin', name: 'Administrador VHL', email: 'admin@vhlperfuracao.com.br', password: '123456', role: 'Admin', status: 'Ativo' },
-      { id: 'usr-op1', name: 'Carlos Expedição', email: 'expedicao@vhlperfuracao.com.br', password: '123456', role: 'Operador', status: 'Ativo' }
+      { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
+      { id: 't2', status: 'Em separação', title: 'Confirmação de coleta agendada', text: 'Olá! Tudo bem?\nPassando para confirmar que a sua coleta está agendada.\n\nData: [Inserir data] - Horário: [Inserir horário/período]' },
+      { id: 't3', status: 'Em separação', title: 'Lembrete de retirada na loja', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
+      { id: 't4', status: 'Despachado', title: 'Pedido despachado', text: 'Olá! Seu pedido já foi despachado pela transportadora. Em breve você receberá mais atualizações.' },
+      { id: 't5', status: 'Entregue', title: 'Confirmação de entrega', text: 'Olá! Consta que seu pedido foi entregue. Poderia confirmar se recebeu tudo certinho?' },
+      { id: 't6', status: 'Pós-venda concluído', title: 'Agradecimento pós-venda', text: 'Muito obrigado pela confiança! Caso precise de algo mais, estamos sempre à disposição.' }
     ];
 
     let orders = [];
-    let msgTemplates = [];
-    let users = [];
-    let currentUser = null;
-    let currentFilterStatus = 'Todos';
-    let currentMsgFilter = '';
-    let currentSort = 'createdDesc';
-    let customDateFrom = '';
-    let customDateTo = '';
-    let currentSearch = '';
-    let viewMode = 'cards';
-    let currentHistoryOrderId = null;
-    let currentAttachmentOrderId = null;
-    let pendingQuickAttachOrderId = null;
-    let confirmCallback = null;
-    let toastTimer = null;
-    let pendingImportedPdfFile = null;
+    let templates = [...DEFAULT_TEMPLATES];
+    let activeHistoryOrderId = null;
 
-    // Prazos médios em dias úteis saindo de Goiânia - GO
-    const ETA_BUSINESS_DAYS_BY_UF = {
-      GO: 2, DF: 2,
-      MG: 4, TO: 4, MT: 5, MS: 5, SP: 5,
-      PR: 6, RJ: 6, ES: 6, BA: 7, SC: 7, RS: 8,
-      MA: 8, PI: 8, PA: 9, PE: 9, CE: 9, PB: 9, RN: 9, AL: 9, SE: 9,
-      RO: 10, AC: 12, AM: 12, RR: 14, AP: 14
-    };
-
-    function addBusinessDays(dateStr, businessDays) {
-      const base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
-      if (isNaN(base.getTime())) return getLocalDateIso();
-      let added = 0;
-      while (added < businessDays) {
-        base.setDate(base.getDate() + 1);
-        const day = base.getDay();
-        if (day !== 0 && day !== 6) added++;
-      }
-      return getLocalDateIso(base);
+    function getLocalDateIso(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function computeAutoEta(uf, shipDate) {
-      const code = String(uf || '').trim().toUpperCase();
-      const days = ETA_BUSINESS_DAYS_BY_UF[code] || 5;
-      return { etaDate: addBusinessDays(shipDate || getLocalDateIso(), days), days, uf: code || 'padrão' };
+    function formatNowBr() {
+      return new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addBusinessDays(startIso, days) {
+      const [y, m, d] = (startIso || getLocalDateIso()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      let added = 0;
+      while (added < days) {
+        dt.setDate(dt.getDate() + 1);
+        const wd = dt.getDay();
+        if (wd !== 0 && wd !== 6) added++;
+      }
+      return getLocalDateIso(dt);
     }
 
     function maybeApplyAutoEta(orderObj) {
-      if (!orderObj || orderObj.status !== 'Despachado') return false;
-      if (orderObj.etaDate && String(orderObj.etaDate).trim() !== '') return false;
-      const calc = computeAutoEta(orderObj.uf, orderObj.shipDate || getLocalDateIso());
-      orderObj.etaDate = calc.etaDate;
-      orderObj.etaAuto = true;
-      orderObj.etaAutoNote = `Previsão preenchida automaticamente (+${calc.days} dias úteis para ${calc.uf})`;
-      orderObj.history = Array.isArray(orderObj.history) ? orderObj.history : [];
-      orderObj.history.push({
-        date: new Date().toISOString(),
-        status: 'Despachado',
-        note: orderObj.etaAutoNote
-      });
-      return true;
+      if (orderObj.status === 'Despachado' && !orderObj.etaDate && orderObj.uf && UF_TRANSIT_DAYS[orderObj.uf]) {
+        const days = UF_TRANSIT_DAYS[orderObj.uf];
+        orderObj.etaDate = addBusinessDays(orderObj.shipDate || getLocalDateIso(), days);
+        orderObj.history = orderObj.history || [];
+        orderObj.history.unshift({
+          date: formatNowBr(),
+          status: 'Despachado',
+          text: `Previsão preenchida automaticamente (+${days} dias úteis para ${orderObj.uf}).`
+        });
+      }
     }
 
-    async function handlePdfImportFile(file) {
-      if (!file) return;
-      pendingImportedPdfFile = file;
-      let fullText = '';
+    function loadOrders() {
       try {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const buf = await file.arrayBuffer();
-          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-          for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
-            const page = await pdf.getPage(i);
-            const content = await page.getTextContent();
-            fullText += ' ' + content.items.map(it => it.str).join(' ');
-          }
-        }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
+        orders = Array.isArray(saved) ? saved : [];
       } catch (e) {
-        console.warn('Falha ao extrair texto do PDF:', e);
+        orders = [];
       }
-
-      // Extração inteligente para o layout de Pedido de Venda da VHL
-      const cleanText = fullText.replace(/\s+/g, ' ').trim();
-      const idxRazao = cleanText.search(/Raz[ãa]o\s+Social/i);
-      const clientSection = idxRazao >= 0 ? cleanText.slice(idxRazao) : cleanText;
-
-      // Cliente (Razão Social)
-      const clientMatch = clientSection.match(/Raz[ãa]o\s+Social\s*:?\s*(.+?)(?=\s*(?:Vendedor|Fantasia|Fone|Endere[çc]o|Bairro|Munic[ií]pio|Cpf|Cnpj|$))/i);
-      const extractedClient = clientMatch ? clientMatch[1].replace(/\s+/g, ' ').trim() : '';
-
-      // Nº do Pedido (sempre formatado com 5 dígitos, ex.: 0000006523 -> 06523)
-      const orderNumMatch = cleanText.match(/N[º°o.]?\s*Pedido\s*:?\s*(\d+)/i);
-      const rawOrderNum = orderNumMatch ? orderNumMatch[1].replace(/^0+/, '') || orderNumMatch[1] : '';
-      const extractedOrderNum = rawOrderNum ? rawOrderNum.padStart(5, '0') : '';
-
-      // NF-e
-      const nfeMatch = cleanText.match(/NF-?e\s*(?:N[º°o.]?)?\s*:?\s*(\d+)/i);
-      const extractedNfe = nfeMatch ? nfeMatch[1].replace(/^0+/, '') || nfeMatch[1] : '';
-
-      // Telefone do cliente (ignora o telefone do cabeçalho da VHL: (62) 3291-2419)
-      const phoneMatch = clientSection.match(/Fone\s*:?\s*(\(?\d{2}\)?\s*\d{4,5}-?\d{4})/i);
-      let clientPhone = phoneMatch ? phoneMatch[1].trim() : '';
-      if (!clientPhone) {
-        const allPhones = clientSection.match(/\(?\d{2}\)?\s*\d{4,5}-?\d{4}/g) || [];
-        clientPhone = allPhones.find(p => !p.replace(/\D/g, '').includes('32912419')) || '';
+      if (orders.length === 0) {
+        orders = [{
+          id: 'ord_demo_1',
+          client: 'ADEMILSOM FERREIRA DA SILVA',
+          orderNumber: '06523',
+          nfe: '',
+          phone: '(64)99642-1172',
+          status: 'Em separação',
+          carrier: 'TRANSP. G5',
+          tracking: '',
+          city: 'MINEIROS',
+          uf: 'GO',
+          shipDate: getLocalDateIso(),
+          etaDate: '',
+          notes: 'Transportadora: TRANSP. G5',
+          history: [
+            { date: formatNowBr(), status: 'Em separação', text: 'Pedido cadastrado no sistema.' }
+          ]
+        }];
+        saveOrders();
       }
-
-      // Município e UF (ex.: "Município: MINEIROS - GO" mesmo fora de ordem no PDF)
-      const UF_SET = new Set(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']);
-      const normalizedClientText = clientSection.replace(/[–—]/g, '-');
-
-      let extractedCity = '';
-      let extractedUf = '';
-
-      // 1) Tentativa direta pelo rótulo Município / Cidade
-      const munDirect = normalizedClientText.match(/(?:Munic[ií]pio|Cidade)\s*:?\s*([A-ZÀ-Úa-zà-ú0-9\s.'-]+?)\s*-\s*([A-Z]{2})\b/i);
-      if (munDirect && UF_SET.has(munDirect[2].toUpperCase())) {
-        extractedCity = munDirect[1].replace(/\s+/g, ' ').trim();
-        extractedUf = munDirect[2].toUpperCase();
-      } else {
-        // 2) Fallback: procura padrão "CIDADE - UF" no corpo do pedido (ignora GOIÂNIA-GO do cabeçalho da VHL)
-        const pairRegex = /\b([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{2,35}?)\s*-\s*([A-Z]{2})\b/g;
-        let m;
-        while ((m = pairRegex.exec(normalizedClientText)) !== null) {
-          const candCity = m[1].replace(/\s+/g, ' ').trim();
-          const candUf = m[2].toUpperCase();
-          if (UF_SET.has(candUf) && !/^(?:CEP|CNPJ|CPF|INSC|FONE|Bairro|OP|TIPO|VHL|RUA|AV|AVENIDA|QD|LT)/i.test(candCity)) {
-            extractedCity = candCity;
-            extractedUf = candUf;
-            break;
-          }
-        }
-      }
-
-      // Transportadora (puxa somente o nome da transportadora e desconsidera o restante do rodapé)
-      const transpMatch =
-        cleanText.match(/(TRANSP\.?\s*[A-ZÀ-Ú0-9-]+(?:\s+[A-ZÀ-Ú0-9-]+){0,2}?)(?=\s*(?:\.\.\.|\*\*|N[ÃA]O|VENCIMENTO|DESC|SUBTOTAL|TOTAL|TRIBUTO|GOI[ÂA]NIA|DESP|MOTOMIL|A\s+GARANTIA|CEP|OP\b|$))/i) ||
-        cleanText.match(/TRANSPORTADORA\s*:?\s*([A-ZÀ-Ú0-9.\s-]+?)(?=\s*(?:\.\.\.|\*\*|N[ÃA]O|DESC|TOTAL|$))/i);
-      const extractedCarrier = transpMatch
-        ? transpMatch[1].replace(/\.\.\.|[*]+/g, '').replace(/\s+/g, ' ').trim()
-        : '';
-
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-
-      setVal('orderClient', extractedClient || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim());
-      setVal('orderNumber', extractedOrderNum);
-      setVal('orderNfe', extractedNfe);
-      setVal('orderPhone', clientPhone);
-      setVal('orderCity', extractedCity);
-      setVal('orderUf', extractedUf);
-      setVal('orderCarrier', extractedCarrier);
-      setVal('orderNotes', extractedCarrier ? `Transportadora: ${extractedCarrier}` : '');
-
-      const infoEl = document.getElementById('orderAttachmentInfo');
-      if (infoEl) infoEl.textContent = `PDF carregado: ${file.name} (será anexado ao salvar).`;
-      document.getElementById('orderModal')?.classList.remove('hidden');
-      showToast('Dados do PDF carregados no formulário!');
     }
 
-    // ---------------------------------------------------------
-    // UTILITÁRIOS
-    // ---------------------------------------------------------
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {}
     }
 
     function showToast(msg) {
@@ -846,429 +383,121 @@
       if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '—';
-      const p = String(dateStr).slice(0, 10).split('-');
-      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : dateStr;
-    }
-
-    function formatDateTimeBR(isoStr) {
-      if (!isoStr) return '—';
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
-      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-
-    function formatFileSize(bytes) {
-      if (!bytes || bytes <= 0) return '0 B';
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
-    function isSafeDataUrl(url) {
-      if (!url || typeof url !== 'string') return false;
-      return url.startsWith('data:image/') || url.startsWith('data:application/pdf');
-    }
-
-    function isOrderLate(o) {
-      if (!o || o.status === 'Entregue' || o.status === 'Pós-venda concluído' || !o.etaDate) return false;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const eta = new Date(o.etaDate + 'T00:00:00');
-      return !isNaN(eta.getTime()) && eta < today;
-    }
-
-    function getStatusBadgeClasses(status, late) {
-      if (late) return 'bg-rose-100 text-rose-800 border-rose-200';
-      switch (status) {
-        case 'Em separação': return 'bg-amber-100 text-amber-800 border-amber-200';
-        case 'Despachado': return 'bg-blue-100 text-blue-800 border-blue-200';
-        case 'Entregue': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-        case 'Pós-venda concluído': return 'bg-purple-100 text-purple-800 border-purple-200';
-        default: return 'bg-slate-100 text-slate-700 border-slate-200';
-      }
-    }
-
-    function normalizePhone(phoneStr) {
-      const digits = String(phoneStr || '').split('/')[0].replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('55') && digits.length >= 12) return digits;
-      return (digits.length === 10 || digits.length === 11) ? '55' + digits : digits;
-    }
-
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Mensagem copiada!')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Mensagem copiada!');
-      } catch (e) {
-        showToast('Não foi possível copiar.');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function getLocalDateIso(dateInput) {
-      if (!dateInput) {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-      const s = String(dateInput).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const d = new Date(s);
-      if (isNaN(d.getTime())) return s.slice(0, 10);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function getOrderActivityDates(o) {
-      const dates = [];
-      if (o.shipDate) dates.push(getLocalDateIso(o.shipDate));
-      if (o.createdAt) dates.push(getLocalDateIso(o.createdAt));
-      if (Array.isArray(o.history)) o.history.forEach(h => { if (h.date) dates.push(getLocalDateIso(h.date)); });
-      return Array.from(new Set(dates));
-    }
-
-    function getTotalAttachmentsSize(o) {
-      const atts = Array.isArray(o.attachments) ? o.attachments : [];
-      return atts.reduce((sum, a) => sum + (a.size || 0), 0);
-    }
-
-    // Compactação automática de imagens via canvas (máx 1280px, JPEG 0.72)
-    function compressImageFile(file, maxDim = 1280, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-              else { width = Math.round((width * maxDim) / height); height = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const b64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
-            resolve({
-              name: (file.name || 'imagem').replace(/\.[^.]+$/, '.jpg'),
-              type: 'image/jpeg',
-              size: Math.round((b64Len * 3) / 4),
-              dataUrl
-            });
-          };
-          img.onerror = () => resolve({ name: file.name, type: file.type, size: file.size, dataUrl: ev.target.result });
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // ---------------------------------------------------------
-    // MODAL DE CONFIRMAÇÃO
-    // ---------------------------------------------------------
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirmModalTitle').textContent = title || 'Confirmar';
-      document.getElementById('confirmModalMessage').textContent = message || 'Tem certeza?';
-      confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      confirmCallback = null;
+    function toggleTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
     }
 
     function closeTopMenu() {
       document.getElementById('topMenuDropdown')?.classList.add('hidden');
     }
 
-    // ---------------------------------------------------------
-    // PERSISTÊNCIA LOCAL (COM FALLBACK AUTOMÁTICO)
-    // ---------------------------------------------------------
-    function loadAllData() {
-      try {
-        const rawT = localStorage.getItem(STORAGE_KEY_TEMPLATES);
-        msgTemplates = rawT ? JSON.parse(rawT) : DEFAULT_TEMPLATES.map(t => ({ ...t }));
-      } catch (e) { msgTemplates = DEFAULT_TEMPLATES.map(t => ({ ...t })); }
-
-      try {
-        const rawU = localStorage.getItem(STORAGE_KEY_USERS);
-        users = rawU ? JSON.parse(rawU) : DEFAULT_USERS.map(u => ({ ...u }));
-      } catch (e) { users = DEFAULT_USERS.map(u => ({ ...u })); }
-
-      try {
-        const rawO = localStorage.getItem(STORAGE_KEY_ORDERS);
-        orders = rawO ? JSON.parse(rawO) : SAMPLE_ORDERS.map(o => ({ ...o, history: [...o.history], attachments: [...(o.attachments || [])] }));
-      } catch (e) { orders = SAMPLE_ORDERS.map(o => ({ ...o, history: [...o.history], attachments: [...(o.attachments || [])] })); }
+    function statusBadgeClass(status) {
+      if (status === 'Despachado') return 'bg-blue-100 text-blue-800';
+      if (status === 'Entregue') return 'bg-emerald-100 text-emerald-800';
+      if (status === 'Pós-venda concluído') return 'bg-violet-100 text-violet-800';
+      return 'bg-amber-100 text-amber-800';
     }
 
-    function saveOrders() {
-      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) { showToast('Armazenamento local cheio.'); }
-      if (typeof window.syncOrdersToCloud === 'function') window.syncOrdersToCloud();
-    }
+    function renderKpis() {
+      const grid = document.getElementById('kpiGrid');
+      if (!grid) return;
+      const today = getLocalDateIso();
+      const total = orders.length;
+      const sep = orders.filter(o => o.status === 'Em separação').length;
+      const desp = orders.filter(o => o.status === 'Despachado').length;
+      const atras = orders.filter(o => o.status === 'Despachado' && o.etaDate && o.etaDate < today).length;
+      const entr = orders.filter(o => o.status === 'Entregue').length;
+      const pos = orders.filter(o => o.status === 'Pós-venda concluído').length;
 
-    function saveTemplates() {
-      try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(msgTemplates)); } catch (e) {}
-      renderHistoryTemplateOptions();
-      renderMsgFilterOptions(document.getElementById('msgFilterSearchInput')?.value || '');
-    }
+      const items = [
+        { label: 'Total', value: total, color: 'text-slate-900' },
+        { label: 'Separação', value: sep, color: 'text-amber-600' },
+        { label: 'Despachado', value: desp, color: 'text-blue-600' },
+        { label: 'Atrasados', value: atras, color: 'text-rose-600' },
+        { label: 'Entregue', value: entr, color: 'text-emerald-600' },
+        { label: 'Pós-venda', value: pos, color: 'text-violet-600' }
+      ];
 
-    function saveUsers() {
-      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); } catch (e) {}
-    }
-
-    // ---------------------------------------------------------
-    // AUTENTICAÇÃO (LOCAL + PRONTO PARA FIREBASE AUTH)
-    // ---------------------------------------------------------
-    function applySession(user) {
-      currentUser = user;
-      const authModal = document.getElementById('authModal');
-      const menuUserName = document.getElementById('menuUserName');
-      const menuUserEmail = document.getElementById('menuUserEmail');
-      const menuUserRole = document.getElementById('menuUserRole');
-      const ordersContainer = document.getElementById('ordersContainer');
-
-      if (user) {
-        try { localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(user)); } catch (e) {}
-        if (authModal) authModal.classList.add('hidden');
-        if (menuUserName) menuUserName.textContent = user.name || 'Usuário';
-        if (menuUserEmail) menuUserEmail.textContent = user.email || '';
-        if (menuUserRole) menuUserRole.textContent = user.role || 'Operador';
-        renderAll();
-      } else {
-        try { localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
-        if (menuUserName) menuUserName.textContent = '—';
-        if (menuUserEmail) menuUserEmail.textContent = 'Não conectado';
-        if (ordersContainer) ordersContainer.innerHTML = '';
-        if (authModal) authModal.classList.remove('hidden');
-      }
-    }
-
-    function checkInitialSession() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
-        if (raw) {
-          applySession(JSON.parse(raw));
-          return;
-        }
-      } catch (e) {}
-      applySession(null);
-    }
-
-    // ---------------------------------------------------------
-    // GERENCIADOR DE USUÁRIOS
-    // ---------------------------------------------------------
-    function openUsersModal() {
-      resetUserForm();
-      renderUsersList();
-      document.getElementById('usersModal').classList.remove('hidden');
-    }
-
-    function closeUsersModal() {
-      document.getElementById('usersModal').classList.add('hidden');
-    }
-
-    function resetUserForm() {
-      document.getElementById('userForm').reset();
-      document.getElementById('userEditIndex').value = '-1';
-      document.getElementById('btnCancelUserEdit').classList.add('hidden');
-      document.getElementById('btnSaveUser').textContent = 'Cadastrar Usuário';
-    }
-
-    function editUser(idx) {
-      const u = users[idx];
-      if (!u) return;
-      document.getElementById('userEditIndex').value = String(idx);
-      document.getElementById('userNameInput').value = u.name;
-      document.getElementById('userEmailInput').value = u.email;
-      document.getElementById('userPasswordInput').value = '';
-      document.getElementById('userRoleInput').value = u.role;
-      document.getElementById('userStatusInput').value = u.status;
-      document.getElementById('btnCancelUserEdit').classList.remove('hidden');
-      document.getElementById('btnSaveUser').textContent = 'Salvar Alterações';
-    }
-
-    function deleteUser(idx) {
-      const u = users[idx];
-      if (!u) return;
-      openConfirmModal('Excluir Usuário', `Deseja excluir o usuário "${u.name}" (${u.email})?`, () => {
-        users.splice(idx, 1);
-        saveUsers();
-        renderUsersList();
-        showToast('Usuário excluído.');
-      });
-    }
-
-    function sendUserResetEmail(email) {
-      showToast(`E-mail de redefinição enviado para ${email} (simulação local).`);
-    }
-
-    function renderUsersList() {
-      const container = document.getElementById('usersListContainer');
-      if (!users.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum usuário cadastrado.</p>`;
-        return;
-      }
-      container.innerHTML = users.map((u, idx) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-slate-800">${escapeHtml(u.name)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'Admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(u.role)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.status === 'Ativo' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(u.status)}</span>
-            </div>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.email)}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button type="button" onclick="sendUserResetEmail('${escapeHtml(u.email)}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Redefinir senha</button>
-            <button type="button" onclick="editUser(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
-            <button type="button" onclick="deleteUser(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-          </div>
+      grid.innerHTML = items.map(k => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+          <div class="text-[11px] font-medium text-slate-500 truncate">${k.label}</div>
+          <div class="text-xl font-bold ${k.color} mt-0.5">${k.value}</div>
         </div>
       `).join('');
     }
 
-    // ---------------------------------------------------------
-    // MODELOS DE MENSAGENS & FILTRO PESQUISÁVEL
-    // ---------------------------------------------------------
-    function renderHistoryTemplateOptions() {
-      const sel = document.getElementById('historyTemplateSelect');
-      if (!sel) return;
-      sel.innerHTML = `<option value="">Selecionar mensagem modelo (${msgTemplates.length} prontas)...</option>` + msgTemplates.map(t => {
-        const val = `${t.status}|${t.text}`;
-        return `<option value="${escapeHtml(val)}">${escapeHtml(t.title)}</option>`;
-      }).join('');
-    }
-
-    function renderMsgFilterOptions(searchTerm = '') {
-      const listEl = document.getElementById('msgFilterOptionsList');
-      const lbl = document.getElementById('msgFilterLabel');
-      if (lbl) lbl.textContent = currentMsgFilter ? `Msg: ${currentMsgFilter}` : 'Mensagem: Todas';
-      if (!listEl) return;
-      const q = (searchTerm || '').trim().toLowerCase();
-      const filtered = msgTemplates.filter(t => !q || `${t.title} ${t.text} ${t.status}`.toLowerCase().includes(q));
-      listEl.innerHTML = `
-        <button type="button" onclick="selectMsgFilter('')" class="w-full px-2.5 py-1.5 text-left text-xs rounded-lg ${!currentMsgFilter ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}">Mensagem: Todas</button>
-        ${filtered.map(t => {
-          const active = currentMsgFilter === t.title;
-          return `<button type="button" onclick="selectMsgFilter('${escapeHtml(t.title)}')" class="w-full px-2.5 py-1.5 text-left text-xs rounded-lg truncate ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</button>`;
-        }).join('')}
-        ${!filtered.length ? '<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma mensagem encontrada.</p>' : ''}
-      `;
-    }
-
-    function selectMsgFilter(val) {
-      currentMsgFilter = val || '';
-      document.getElementById('msgFilterDropdown')?.classList.add('hidden');
-      renderMsgFilterOptions(document.getElementById('msgFilterSearchInput')?.value || '');
-      updateClearFiltersButton();
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = 'Todos';
       renderOrders();
     }
 
-    function openTemplatesModal() {
-      resetTemplateForm();
-      renderTemplatesList();
-      document.getElementById('templatesModal').classList.remove('hidden');
-    }
+    function renderOrders() {
+      renderKpis();
+      const container = document.getElementById('ordersContainer');
+      if (!container) return;
 
-    function closeTemplatesModal() {
-      document.getElementById('templatesModal').classList.add('hidden');
-    }
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const st = document.getElementById('statusFilter')?.value || 'Todos';
 
-    function resetTemplateForm() {
-      document.getElementById('templateForm').reset();
-      document.getElementById('templateEditIndex').value = '-1';
-      document.getElementById('btnCancelTemplateEdit').classList.add('hidden');
-      document.getElementById('btnSaveTemplate').textContent = 'Adicionar Modelo';
-    }
-
-    function editTemplate(idx) {
-      const t = msgTemplates[idx];
-      if (!t) return;
-      document.getElementById('templateEditIndex').value = String(idx);
-      document.getElementById('templateTitle').value = t.title;
-      document.getElementById('templateStatus').value = t.status;
-      document.getElementById('templateText').value = t.text;
-      document.getElementById('btnCancelTemplateEdit').classList.remove('hidden');
-      document.getElementById('btnSaveTemplate').textContent = 'Salvar Alterações';
-    }
-
-    function deleteTemplate(idx) {
-      const t = msgTemplates[idx];
-      if (!t) return;
-      openConfirmModal('Excluir Modelo', `Deseja excluir o modelo "${t.title}"?`, () => {
-        msgTemplates.splice(idx, 1);
-        saveTemplates();
-        renderTemplatesList();
-        showToast('Modelo excluído.');
+      const filtered = orders.filter(o => {
+        if (st !== 'Todos' && o.status !== st) return false;
+        if (!q) return true;
+        const hay = `${o.client} ${o.orderNumber} ${o.nfe} ${o.phone} ${o.carrier} ${o.city} ${o.uf} ${o.notes}`.toLowerCase();
+        return hay.includes(q);
       });
-    }
 
-    function renderTemplatesList() {
-      const container = document.getElementById('templatesListContainer');
-      const q = (document.getElementById('templateSearchInput')?.value || '').trim().toLowerCase();
-      const st = document.getElementById('templateFilterStatus')?.value || 'Todos';
-      const items = msgTemplates.map((t, idx) => ({ t, idx })).filter(({ t }) => {
-        if (st !== 'Todos' && t.status !== st) return false;
-        if (q && !`${t.title} ${t.text} ${t.status}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      container.innerHTML = items.length ? items.map(({ t, idx }) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(t.status, false)}">${escapeHtml(t.status)}</span>
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">Nenhum pedido encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => `
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${o.status}</span>
+              <span class="text-xs font-semibold text-slate-500">#${o.orderNumber}${o.nfe ? ' • NF-e ' + o.nfe : ''}</span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(t.text)}</p>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">${o.client}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${o.city ? o.city + (o.uf ? ' - ' + o.uf : '') : (o.uf || 'Destino não informado')}</p>
+            </div>
+            <div class="text-xs text-slate-600 space-y-0.5">
+              ${o.carrier ? `<div><span class="font-semibold">Transportadora:</span> ${o.carrier}</div>` : ''}
+              ${o.phone ? `<div><span class="font-semibold">Telefone:</span> ${o.phone}</div>` : ''}
+              ${o.etaDate ? `<div><span class="font-semibold">Previsão:</span> ${o.etaDate.split('-').reverse().join('/')}</div>` : ''}
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editTemplate(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Editar</button>
-            <button type="button" onclick="deleteTemplate(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
+
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openEditModal('${o.id}')" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">Editar</button>
+            <button onclick="openHistoryModal('${o.id}')" class="flex-1 px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Histórico / Zap</button>
+            <button onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl" title="Excluir">✕</button>
           </div>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhum modelo encontrado.</p>`;
+        </article>
+      `).join('');
     }
 
-    // ---------------------------------------------------------
-    // PEDIDOS, HISTÓRICO E ANEXOS
-    // ---------------------------------------------------------
     function openNewOrderModal() {
-      pendingImportedPdfFile = null;
       document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
       document.getElementById('orderForm').reset();
-      document.getElementById('orderId').value = '';
-      document.getElementById('orderShipDate').value = new Date().toISOString().slice(0, 10);
-      const infoEl = document.getElementById('orderAttachmentInfo');
-      if (infoEl) infoEl.textContent = '';
-      document.getElementById('orderModal').classList.remove('hidden');
+      document.getElementById('editOrderId').value = '';
+      document.getElementById('orderShipDate').value = getLocalDateIso();
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function openEditModal(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      document.getElementById('orderModalTitle').textContent = `Editar Pedido #${o.orderNumber}`;
-      document.getElementById('orderId').value = o.id;
+      document.getElementById('orderModalTitle').textContent = 'Editar Pedido';
+      document.getElementById('editOrderId').value = o.id;
       document.getElementById('orderClient').value = o.client || '';
       document.getElementById('orderNumber').value = o.orderNumber || '';
       document.getElementById('orderNfe').value = o.nfe || '';
@@ -1278,890 +507,353 @@
       document.getElementById('orderTracking').value = o.tracking || '';
       document.getElementById('orderCity').value = o.city || '';
       document.getElementById('orderUf').value = o.uf || '';
-      document.getElementById('orderShipDate').value = o.shipDate || '';
+      document.getElementById('orderShipDate').value = o.shipDate || getLocalDateIso();
       document.getElementById('orderEtaDate').value = o.etaDate || '';
-      document.getElementById('orderEtaHint').textContent = o.etaAutoNote || 'Se vazio ao mudar para Despachado, calcula automático pela UF.';
       document.getElementById('orderNotes').value = o.notes || '';
-      const atts = Array.isArray(o.attachments) ? o.attachments : [];
-      const infoEl = document.getElementById('orderAttachmentInfo');
-      if (infoEl) infoEl.textContent = atts.length ? `${atts.length} anexo(s) vinculado(s) (${formatFileSize(getTotalAttachmentsSize(o))}).` : '';
-      document.getElementById('orderModal').classList.remove('hidden');
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeOrderModal() {
-      document.getElementById('orderModal').classList.add('hidden');
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleOrderSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editOrderId').value;
+      const data = {
+        id: id || ('ord_' + Date.now()),
+        client: document.getElementById('orderClient').value.trim(),
+        orderNumber: document.getElementById('orderNumber').value.trim(),
+        nfe: document.getElementById('orderNfe').value.trim(),
+        phone: document.getElementById('orderPhone').value.trim(),
+        status: document.getElementById('orderStatus').value,
+        carrier: document.getElementById('orderCarrier').value.trim(),
+        tracking: document.getElementById('orderTracking').value.trim(),
+        city: document.getElementById('orderCity').value.trim().toUpperCase(),
+        uf: document.getElementById('orderUf').value,
+        shipDate: document.getElementById('orderShipDate').value,
+        etaDate: document.getElementById('orderEtaDate').value,
+        notes: document.getElementById('orderNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = orders.findIndex(x => x.id === id);
+        if (idx >= 0) {
+          data.history = orders[idx].history || [];
+          maybeApplyAutoEta(data);
+          orders[idx] = data;
+        }
+        addFbUsage('write', 1);
+        showToast('Pedido atualizado!');
+      } else {
+        data.history = [{ date: formatNowBr(), status: data.status, text: 'Pedido cadastrado no sistema.' }];
+        maybeApplyAutoEta(data);
+        orders.unshift(data);
+        addFbUsage('write', 1);
+        showToast('Pedido cadastrado!');
+      }
+
+      saveOrders();
+      closeOrderModal();
+      renderOrders();
     }
 
     function deleteOrder(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      openConfirmModal('Excluir Pedido', `Tem certeza que deseja excluir o Pedido #${o.orderNumber} (${o.client})?`, () => {
-        orders = orders.filter(x => x.id !== id);
-        saveOrders();
-        renderAll();
-        showToast(`Pedido #${o.orderNumber} excluído.`);
-      });
+      orders = orders.filter(o => o.id !== id);
+      saveOrders();
+      addFbUsage('delete', 1);
+      renderOrders();
+      showToast('Pedido excluído.');
     }
 
-    function openHistoryModal(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      currentHistoryOrderId = id;
-      document.getElementById('historyModalSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber}`;
-      document.getElementById('historyNewStatus').value = o.status;
-      document.getElementById('historyNewNote').value = '';
-      document.getElementById('historyTemplateSelect').value = '';
+    async function onPdfImportSelected(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          fullText += content.items.map(it => it.str).join(' ') + '\n';
+        }
+        const cleanText = fullText.replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+
+        const orderMatch = cleanText.match(/N[ºo°]?\s*Pedido\s*:?\s*(\d+)/i);
+        if (orderMatch) {
+          const num = String(parseInt(orderMatch[1], 10)).padStart(5, '0');
+          document.getElementById('orderNumber').value = num;
+        }
+
+        const razaoMatch = cleanText.match(/Raz[ãa]o Social\s*:?\s*(.+?)(?=\s+Vendedor|\s+Fantasia|\s+Fone|$)/i);
+        if (razaoMatch) {
+          document.getElementById('orderClient').value = razaoMatch[1].trim();
+        }
+
+        const phones = cleanText.match(/\(?\d{2}\)?\s*\d{4,5}-?\d{4}/g) || [];
+        const clientPhone = phones.find(p => !p.replace(/\D/g, '').endsWith('32912419'));
+        if (clientPhone) {
+          document.getElementById('orderPhone').value = clientPhone.trim();
+        }
+
+        const munMatch = cleanText.match(/(?:Munic[íi]pio|Cidade)\s*:?\s*([A-ZÀ-Ú\s]+?)\s*-\s*([A-Z]{2})/i);
+        if (munMatch && UF_LIST.includes(munMatch[2].toUpperCase())) {
+          document.getElementById('orderCity').value = munMatch[1].trim().toUpperCase();
+          document.getElementById('orderUf').value = munMatch[2].toUpperCase();
+        } else {
+          const allPairs = [...cleanText.matchAll(/\b([A-ZÀ-Ú]{3,}(?:\s+[A-ZÀ-Ú]{2,})*)\s*-\s*([A-Z]{2})\b/g)];
+          const validPair = allPairs.find(m => UF_LIST.includes(m[2]) && !m[1].includes('GOIÂNIA'));
+          if (validPair) {
+            document.getElementById('orderCity').value = validPair[1].trim().toUpperCase();
+            document.getElementById('orderUf').value = validPair[2].toUpperCase();
+          }
+        }
+
+        const obsMatch = cleanText.match(/Obs\s*:?\s*(TRANSP\.?\s*[A-Z0-9\s]+?)(?=\s*\*{2}|\s*\.\.\.|\s*NÃO É VÁLIDO|\s*GOIÂNIA|$)/i);
+        if (obsMatch) {
+          const carrierName = obsMatch[1].trim().replace(/\s+/g, ' ');
+          document.getElementById('orderCarrier').value = carrierName;
+          document.getElementById('orderNotes').value = `Transportadora: ${carrierName}`;
+        }
+
+        showToast('PDF importado com sucesso!');
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível ler o PDF.');
+      }
+    }
+
+    function openHistoryModal(orderId) {
+      const o = orders.find(x => x.id === orderId) || orders[0];
+      activeHistoryOrderId = o?.id || null;
+      const statusEl = document.getElementById('historyStatus');
+      const subEl = document.getElementById('historyModalSubtitle');
+      if (o) {
+        statusEl.value = o.status || 'Em separação';
+        subEl.textContent = `${o.client} — Pedido #${o.orderNumber}`;
+      } else {
+        statusEl.value = 'Em separação';
+        subEl.textContent = 'Teste de mensagens por status';
+      }
+      document.getElementById('historyMessage').value = '';
+      populateHistoryTemplateSelect();
       renderHistoryTimeline(o);
-      document.getElementById('historyModal').classList.remove('hidden');
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeHistoryModal() {
-      document.getElementById('historyModal').classList.add('hidden');
-      currentHistoryOrderId = null;
+      const modal = document.getElementById('historyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Filtra os modelos de mensagem apenas para o status/tipo selecionado
+    function populateHistoryTemplateSelect() {
+      const statusEl = document.getElementById('historyStatus');
+      const selectEl = document.getElementById('historyTemplate');
+      if (!statusEl || !selectEl) return;
+
+      const selectedStatus = statusEl.value;
+      const filtered = templates.filter(t => t.status === selectedStatus);
+
+      selectEl.innerHTML = `<option value="">Selecione uma mensagem...</option>` +
+        filtered.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+    }
+
+    function applySelectedHistoryTemplate() {
+      const selectEl = document.getElementById('historyTemplate');
+      const msgEl = document.getElementById('historyMessage');
+      const found = templates.find(t => t.id === selectEl.value);
+      if (found) msgEl.value = found.text;
     }
 
     function renderHistoryTimeline(o) {
-      const container = document.getElementById('historyTimeline');
-      const hist = Array.isArray(o.history) ? [...o.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
-      container.innerHTML = hist.length ? hist.map(h => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClasses(h.status, false)}">${escapeHtml(h.status)}</span>
-            <span class="text-[11px] text-slate-400">${formatDateTimeBR(h.date)}</span>
+      const box = document.getElementById('historyTimeline');
+      if (!box) return;
+      const hist = o?.history || [];
+      if (hist.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400">Nenhum registro ainda.</div>`;
+        return;
+      }
+      box.innerHTML = hist.map(h => `
+        <div class="p-3 border border-slate-200 rounded-xl bg-slate-50">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(h.status)}">${h.status}</span>
+            <span class="text-[11px] text-slate-400">${h.date}</span>
           </div>
-          <p class="text-xs text-slate-700">${escapeHtml(h.note)}</p>
+          <p class="text-xs text-slate-700 whitespace-pre-line">${h.text}</p>
         </div>
-      `).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nenhuma etapa registrada ainda.</p>`;
-    }
-
-    function copyHistoryMessage() {
-      const note = document.getElementById('historyNewNote').value.trim();
-      if (!note) { showToast('Selecione ou digite uma mensagem primeiro.'); return; }
-      copyTextToClipboard(note);
-    }
-
-    function openHistoryWhatsApp() {
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (!o) return;
-      const note = document.getElementById('historyNewNote').value.trim() || `Olá, *${o.client}*! Seu pedido *#${o.orderNumber}* está com status: *${o.status}*.`;
-      const phone = normalizePhone(o.phone);
-      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(note)}` : `https://wa.me/?text=${encodeURIComponent(note)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function triggerQuickAttach(id) {
-      pendingQuickAttachOrderId = id;
-      const inp = document.getElementById('quickAttachInput');
-      if (inp) { inp.value = ''; inp.click(); }
-    }
-
-    function openAttachmentModal(id) {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      currentAttachmentOrderId = id;
-      document.getElementById('attachmentModalSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber}`;
-      renderAttachmentList(o);
-      document.getElementById('attachmentModal').classList.remove('hidden');
-    }
-
-    function closeAttachmentModal() {
-      document.getElementById('attachmentModal').classList.add('hidden');
-      currentAttachmentOrderId = null;
-    }
-
-    function renderAttachmentList(o) {
-      const container = document.getElementById('attachmentModalContent');
-      const atts = Array.isArray(o.attachments) ? o.attachments : [];
-      if (!atts.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-200 rounded-xl">Nenhum anexo vinculado a este pedido.</p>`;
-        return;
-      }
-      container.innerHTML = atts.map((att, idx) => {
-        const safe = isSafeDataUrl(att.dataUrl);
-        const isPdf = (att.type || '').includes('pdf') || String(att.name || '').toLowerCase().endsWith('.pdf');
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0 ${safe ? 'cursor-pointer' : ''}" ${safe ? `onclick="openAttachmentPreview('${o.id}', ${idx})"` : ''}>
-              ${safe && !isPdf
-                ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0 hover:opacity-90 transition" />`
-                : `<div class="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-[10px] font-bold shrink-0">PDF</div>`}
-              <div class="min-w-0">
-                <p class="text-xs font-semibold text-slate-800 truncate ${safe ? 'hover:text-blue-600' : ''}">${escapeHtml(att.name)}</p>
-                <p class="text-[11px] text-slate-400">${formatFileSize(att.size)}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${safe ? `<button type="button" onclick="openAttachmentPreview('${o.id}', ${idx})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Visualizar</button>` : ''}
-              <button type="button" onclick="deleteAttachment('${o.id}', ${idx})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Excluir</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openAttachmentInNewTab(orderId, idx) {
-      const o = orders.find(x => x.id === orderId);
-      const att = o && Array.isArray(o.attachments) ? o.attachments[idx] : null;
-      if (!att || !isSafeDataUrl(att.dataUrl)) {
-        showToast('Não foi possível abrir este anexo.');
-        return;
-      }
-      try {
-        const parts = att.dataUrl.split(',');
-        const mimeMatch = parts[0].match(/:(.*?);/);
-        const mime = mimeMatch ? mimeMatch[1] : (att.type || 'application/octet-stream');
-        const bstr = atob(parts[1]);
-        const n = bstr.length;
-        const u8arr = new Uint8Array(n);
-        for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
-        const blobUrl = URL.createObjectURL(new Blob([u8arr], { type: mime }));
-        window.open(blobUrl, '_blank', 'noopener,noreferrer');
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      } catch (e) {
-        showToast('Erro ao abrir o anexo em nova aba.');
-      }
-    }
-
-    function openAttachmentPreview(orderId, idx) {
-      const o = orders.find(x => x.id === orderId);
-      const att = o && Array.isArray(o.attachments) ? o.attachments[idx] : null;
-      if (!att || !isSafeDataUrl(att.dataUrl)) {
-        showToast('Não foi possível visualizar este anexo.');
-        return;
-      }
-      const isPdf = (att.type || '').includes('pdf') || String(att.name || '').toLowerCase().endsWith('.pdf');
-      document.getElementById('previewFileName').textContent = att.name || 'Anexo';
-      document.getElementById('previewFileMeta').textContent = formatFileSize(att.size);
-      const dl = document.getElementById('previewDownloadBtn');
-      dl.href = att.dataUrl;
-      dl.download = att.name || 'anexo';
-
-      const openTabBtn = document.getElementById('previewOpenTabBtn');
-      if (openTabBtn) openTabBtn.onclick = () => openAttachmentInNewTab(orderId, idx);
-
-      const area = document.getElementById('previewContentArea');
-      if (isPdf) {
-        area.innerHTML = `<iframe src="${att.dataUrl}" class="w-full h-full rounded-xl border border-slate-200 bg-white"></iframe>`;
-      } else {
-        area.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="max-w-full max-h-full rounded-xl shadow-md object-contain bg-white" />`;
-      }
-      document.getElementById('attachmentPreviewModal').classList.remove('hidden');
-    }
-
-    function closeAttachmentPreview() {
-      document.getElementById('attachmentPreviewModal').classList.add('hidden');
-      document.getElementById('previewContentArea').innerHTML = '';
-    }
-
-    function deleteAttachment(orderId, idx) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o || !Array.isArray(o.attachments)) return;
-      const att = o.attachments[idx];
-      openConfirmModal('Excluir Anexo', `Deseja remover "${att?.name || 'este anexo'}"?`, () => {
-        o.attachments.splice(idx, 1);
-        saveOrders();
-        renderAttachmentList(o);
-        renderOrders();
-        showToast('Anexo excluído.');
-      });
-    }
-
-    async function processFilesForOrder(o, fileList) {
-      const files = Array.from(fileList || []).filter(f => (f.type || '').startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
-      if (!files.length) return;
-      const added = [];
-      for (const file of files) {
-        if ((f_type => f_type.startsWith('image/'))(file.type || '')) {
-          const compressed = await compressImageFile(file);
-          if (compressed && isSafeDataUrl(compressed.dataUrl)) added.push(compressed);
-        } else if (file.size <= 2 * 1024 * 1024) {
-          const res = await new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onload = () => resolve({ name: file.name, type: 'application/pdf', size: file.size, dataUrl: reader.result });
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(file);
-          });
-          if (res && isSafeDataUrl(res.dataUrl)) added.push(res);
-        } else {
-          showToast(`"${file.name}" excede 2 MB.`);
-        }
-      }
-      if (added.length) {
-        o.attachments = [...(o.attachments || []), ...added];
-        saveOrders();
-        if (currentAttachmentOrderId === o.id) renderAttachmentList(o);
-        renderOrders();
-        showToast(`${added.length} anexo(s) adicionado(s)!`);
-      }
-    }
-
-    // ---------------------------------------------------------
-    // FILTROS E RENDERIZAÇÃO
-    // ---------------------------------------------------------
-    function getFilteredOrders() {
-      const q = (currentSearch || '').trim().toLowerCase();
-      const mf = (currentMsgFilter || '').trim().toLowerCase();
-      const today = getLocalDateIso();
-
-      let list = orders.filter(o => {
-        if (currentFilterStatus === 'Atrasados') { if (!isOrderLate(o)) return false; }
-        else if (currentFilterStatus !== 'Todos' && o.status !== currentFilterStatus) return false;
-
-        if (mf) {
-          const hist = Array.isArray(o.history) ? o.history : [];
-          if (!hist.some(h => String(h.note || '').toLowerCase().includes(mf))) return false;
-        }
-
-        if (currentSort === 'todayMove') {
-          if (!getOrderActivityDates(o).includes(today)) return false;
-        } else if (currentSort === 'custom' && (customDateFrom || customDateTo)) {
-          const ok = getOrderActivityDates(o).some(d => (!customDateFrom || d >= customDateFrom) && (!customDateTo || d <= customDateTo));
-          if (!ok) return false;
-        }
-
-        if (q) {
-          const histNotes = Array.isArray(o.history) ? o.history.map(h => h.note || '').join(' ') : '';
-          const hay = [o.client, o.orderNumber, o.nfe, o.phone, o.carrier, o.tracking, o.notes, o.status, histNotes].map(v => String(v || '').toLowerCase()).join(' ');
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      list.sort((a, b) => currentSort === 'createdAsc' ? (a.createdAt || '').localeCompare(b.createdAt || '') : (b.createdAt || '').localeCompare(a.createdAt || ''));
-      return list;
-    }
-
-    function updateClearFiltersButton() {
-      const active = Boolean(currentSearch.trim() || currentFilterStatus !== 'Todos' || currentMsgFilter || currentSort !== 'createdDesc' || customDateFrom || customDateTo);
-      document.getElementById('btnClearAllFilters').classList.toggle('hidden', !active);
-    }
-
-    function clearAllFilters() {
-      currentSearch = '';
-      currentFilterStatus = 'Todos';
-      currentMsgFilter = '';
-      currentSort = 'createdDesc';
-      customDateFrom = '';
-      customDateTo = '';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('sortSelect').value = 'createdDesc';
-      document.getElementById('customDateBar').classList.add('hidden');
-      document.getElementById('customDateFrom').value = '';
-      document.getElementById('customDateTo').value = '';
-      document.getElementById('msgFilterSearchInput').value = '';
-      renderMsgFilterOptions('');
-      renderAll();
-      showToast('Todos os filtros foram limpos.');
-    }
-
-    function setStatusFilter(st) {
-      currentFilterStatus = st;
-      document.getElementById('statusMenuDropdown').classList.add('hidden');
-      renderAll();
-    }
-
-    function setViewMode(mode) {
-      viewMode = mode === 'list' ? 'list' : 'cards';
-      const active = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
-      const inactive = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('viewCardsBtn').className = viewMode === 'cards' ? active : inactive;
-      document.getElementById('viewListBtn').className = viewMode === 'list' ? active : inactive;
-      renderOrders();
-    }
-
-    function renderKpis() {
-      const grid = document.getElementById('kpiGrid');
-      const counts = {
-        'Todos': orders.length,
-        'Em separação': orders.filter(o => o.status === 'Em separação').length,
-        'Despachado': orders.filter(o => o.status === 'Despachado').length,
-        'Atrasados': orders.filter(isOrderLate).length,
-        'Entregue': orders.filter(o => o.status === 'Entregue').length,
-        'Pós-venda concluído': orders.filter(o => o.status === 'Pós-venda concluído').length
-      };
-      const cards = [
-        { k: 'Todos', l: 'Total', c: 'text-slate-900', b: 'border-slate-300 bg-white' },
-        { k: 'Em separação', l: 'Separação', c: 'text-amber-700', b: 'border-amber-200 bg-amber-50/50' },
-        { k: 'Despachado', l: 'Despachado', c: 'text-blue-700', b: 'border-blue-200 bg-blue-50/50' },
-        { k: 'Atrasados', l: 'Atrasados', c: 'text-rose-700', b: 'border-rose-200 bg-rose-50/50' },
-        { k: 'Entregue', l: 'Entregue', c: 'text-emerald-700', b: 'border-emerald-200 bg-emerald-50/50' },
-        { k: 'Pós-venda concluído', l: 'Pós-venda', c: 'text-purple-700', b: 'border-purple-200 bg-purple-50/50' }
-      ];
-      grid.innerHTML = cards.map(it => `
-        <button type="button" onclick="setStatusFilter('${it.k}')" class="text-left px-2.5 py-2 sm:p-3 rounded-xl border ${it.b} ${currentFilterStatus === it.k ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:shadow-sm'} transition flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-1">
-          <span class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">${it.l}</span>
-          <span class="block text-base sm:text-xl font-extrabold leading-none sm:mt-0.5 ${it.c}">${counts[it.k]}</span>
-        </button>
       `).join('');
     }
 
-    function renderStatusMenu() {
-      document.getElementById('statusMenuLabel').textContent = `Status: ${currentFilterStatus}`;
-      const dd = document.getElementById('statusMenuDropdown');
-      const statuses = ['Todos', 'Em separação', 'Despachado', 'Atrasados', 'Entregue', 'Pós-venda concluído'];
-      dd.innerHTML = statuses.map(st => {
-        const cnt = st === 'Todos' ? orders.length : (st === 'Atrasados' ? orders.filter(isOrderLate).length : orders.filter(o => o.status === st).length);
-        const active = currentFilterStatus === st;
-        return `<button type="button" onclick="setStatusFilter('${st}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between ${active ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50'}"><span>${st}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${cnt}</span></button>`;
-      }).join('');
+    function copyHistoryMessage() {
+      const msgEl = document.getElementById('historyMessage');
+      if (!msgEl || !msgEl.value.trim()) {
+        showToast('Digite ou selecione uma mensagem primeiro.');
+        return;
+      }
+      msgEl.select();
+      document.execCommand('copy');
+      showToast('Mensagem copiada!');
     }
 
-    function renderOrders() {
-      const container = document.getElementById('ordersContainer');
-      const list = getFilteredOrders();
-      if (!list.length) {
-        container.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center"><p class="text-sm font-semibold text-slate-700">Nenhum pedido encontrado</p><p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou clique em <strong>Limpar filtros</strong>.</p></div>`;
+    function sendHistoryWhatsApp() {
+      const msgEl = document.getElementById('historyMessage');
+      const text = encodeURIComponent((msgEl?.value || '').trim());
+      if (!text) {
+        showToast('Digite ou selecione uma mensagem primeiro.');
         return;
       }
+      const o = orders.find(x => x.id === activeHistoryOrderId);
+      const phoneDigits = (o?.phone || '').replace(/\D/g, '');
+      const url = phoneDigits ? `https://wa.me/55${phoneDigits}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+    }
 
-      if (viewMode === 'list') {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
-                  <th class="px-3 py-2.5">Pedido / NF-e</th>
-                  <th class="px-3 py-2.5">Cliente / Transp.</th>
-                  <th class="px-3 py-2.5">Saída / Prev.</th>
-                  <th class="px-3 py-2.5">Status</th>
-                  <th class="px-3 py-2.5">Anexos</th>
-                  <th class="px-3 py-2.5 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${list.map(o => {
-                  const late = isOrderLate(o);
-                  const atts = Array.isArray(o.attachments) ? o.attachments : [];
-                  const totalSz = getTotalAttachmentsSize(o);
-                  return `
-                    <tr class="hover:bg-slate-50">
-                      <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">#${escapeHtml(o.orderNumber)}<div class="text-[10px] font-normal text-slate-400">NF-e ${escapeHtml(o.nfe || '—')}</div></td>
-                      <td class="px-3 py-2.5 font-medium text-slate-800 max-w-[190px] truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}<div class="text-[10px] text-slate-400 truncate">${escapeHtml(o.carrier || '—')}</div></td>
-                      <td class="px-3 py-2.5 whitespace-nowrap text-[11px]"><div class="text-slate-600">S: ${formatDateBR(o.shipDate)}</div><div class="${late ? 'text-rose-600 font-bold' : 'text-slate-500'}">P: ${formatDateBR(o.etaDate)}</div></td>
-                      <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${getStatusBadgeClasses(o.status, late)}">${late ? 'ATRASADO' : escapeHtml(o.status)}</span></td>
-                      <td class="px-3 py-2.5 text-[11px] text-slate-600 whitespace-nowrap">${atts.length ? `${atts.length} (${formatFileSize(totalSz)})` : '—'}</td>
-                      <td class="px-3 py-2.5 text-right whitespace-nowrap">
-                        <div class="inline-flex flex-col gap-1 items-end">
-                          <div class="flex gap-1">
-                            <button type="button" onclick="openHistoryModal('${o.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Histórico / Zap</button>
-                            <button type="button" onclick="openAttachmentModal('${o.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold">Anexos</button>
-                          </div>
-                          <div class="flex gap-1">
-                            <button type="button" onclick="openEditModal('${o.id}')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-semibold">Editar</button>
-                            <button type="button" onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-semibold">Excluir</button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
+    function registerHistoryStep() {
+      const o = orders.find(x => x.id === activeHistoryOrderId);
+      if (!o) return;
+      const status = document.getElementById('historyStatus').value;
+      const text = document.getElementById('historyMessage').value.trim() || `Status alterado para ${status}.`;
+      o.status = status;
+      o.history = o.history || [];
+      o.history.unshift({ date: formatNowBr(), status, text });
+      maybeApplyAutoEta(o);
+      saveOrders();
+      addFbUsage('write', 1);
+      renderHistoryTimeline(o);
+      renderOrders();
+      showToast('Etapa registrada!');
+    }
+
+    function getFbUsage() {
+      const today = getLocalDateIso();
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FB_USAGE) || '{}');
+        if (raw.date === today) {
+          return { date: today, reads: Number(raw.reads) || 0, writes: Number(raw.writes) || 0, deletes: Number(raw.deletes) || 0 };
+        }
+      } catch (e) {}
+      return { date: today, reads: 0, writes: 0, deletes: 0 };
+    }
+
+    function addFbUsage(type, count = 1) {
+      const u = getFbUsage();
+      if (type === 'read') u.reads += count;
+      if (type === 'write') u.writes += count;
+      if (type === 'delete') u.deletes += count;
+      try {
+        localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u));
+      } catch (e) {}
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+    }
+
+    function openFirebaseUsageModal() {
+      const modal = document.getElementById('firebaseUsageModal');
+      const body = document.getElementById('firebaseUsageBody');
+      if (!modal || !body) return;
+
+      const u = getFbUsage();
+      const STORAGE_LIMIT = 1024 * 1024 * 1024;
+      const READ_LIMIT = 50000;
+      const WRITE_LIMIT = 20000;
+      const DELETE_LIMIT = 20000;
+      const DOC_LIMIT = 1024 * 1024;
+
+      let totalBytes = 0;
+      let heaviest = null;
+      for (const o of orders) {
+        const size = new Blob([JSON.stringify(o)]).size;
+        totalBytes += size;
+        if (!heaviest || size > heaviest.size) {
+          heaviest = { orderNumber: o.orderNumber || '?', client: o.client || 'Sem nome', size };
+        }
+      }
+
+      const barColor = (pct) => pct >= 85 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500';
+      const renderBar = (label, usedText, limitText, pct) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-700">${label}</span>
+            <span class="text-slate-500">${usedText} / ${limitText} (${pct.toFixed(pct < 1 ? 2 : 1)}%)</span>
           </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${list.map(o => {
-            const late = isOrderLate(o);
-            const atts = Array.isArray(o.attachments) ? o.attachments : [];
-            const totalSz = getTotalAttachmentsSize(o);
-            const last = (o.history && o.history.length) ? o.history[o.history.length - 1] : null;
-            return `
-              <article class="bg-white rounded-2xl border ${late ? 'border-rose-300' : 'border-slate-200'} shadow-sm hover:shadow-md transition p-4 flex flex-col gap-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">#${escapeHtml(o.orderNumber)}</span>
-                      ${o.nfe ? `<span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">NF-e ${escapeHtml(o.nfe)}</span>` : ''}
-                      ${late ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">ATRASADO</span>` : ''}
-                    </div>
-                    <h3 class="text-sm font-bold text-slate-900 mt-1 truncate" title="${escapeHtml(o.client)}">${escapeHtml(o.client)}</h3>
-                  </div>
-                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(o.status, late)}">${escapeHtml(o.status)}</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                  <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Saída</span><span class="font-medium text-slate-800">${formatDateBR(o.shipDate)}</span></div>
-                  <div><span class="text-[10px] uppercase font-semibold text-slate-400 block">Previsão</span><span class="font-medium ${late ? 'text-rose-600 font-bold' : 'text-slate-800'}">${formatDateBR(o.etaDate)}</span></div>
-                  <div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Transportadora: </span><span class="font-medium text-slate-800">${escapeHtml(o.carrier || '—')}</span></div>
-                  ${(o.city || o.uf) ? `<div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Destino: </span><span class="font-medium text-slate-800">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - '))}</span></div>` : ''}
-                  ${o.tracking ? `<div class="col-span-2 truncate"><span class="text-[10px] uppercase font-semibold text-slate-400">Rastreio: </span><span class="font-mono text-slate-700">${escapeHtml(o.tracking)}</span></div>` : ''}
-                </div>
-                ${o.etaAutoNote ? `<p class="text-[10px] font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-2 py-1">${escapeHtml(o.etaAutoNote)}</p>` : ''}
-
-                ${o.notes ? `<p class="text-[11px] text-slate-600 line-clamp-1"><span class="font-semibold text-slate-700">Obs:</span> ${escapeHtml(o.notes)}</p>` : ''}
-                ${last ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-semibold text-slate-700">Última etapa:</span> ${escapeHtml(last.note)}</p>` : ''}
-
-                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-auto">
-                  <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Histórico / Zap</button>
-                  <button type="button" onclick="openAttachmentModal('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Anexos${atts.length ? ` (${atts.length})` : ''}</button>
-                  <button type="button" onclick="openEditModal('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Editar</button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" class="whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Excluir</button>
-                </div>
-              </article>
-            `;
-          }).join('')}
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${barColor(pct)} rounded-full transition-all" style="width: ${Math.min(100, Math.max(pct > 0 ? 1.5 : 0, pct))}%"></div>
+          </div>
         </div>
       `;
+
+      const heaviestHtml = heaviest
+        ? `<div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
+             <div class="font-semibold text-slate-700 mb-0.5">Pedido mais pesado</div>
+             <div class="text-slate-600">#${heaviest.orderNumber} — ${heaviest.client}</div>
+             <div class="text-slate-500 mt-1">${formatBytes(heaviest.size)} de 1 MB (${((heaviest.size / DOC_LIMIT) * 100).toFixed(1)}% do limite por pedido)</div>
+           </div>`
+        : '';
+
+      body.innerHTML = `
+        <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-800">
+          <strong>${orders.length}</strong> pedido(s) salvos. Os contadores diários são locais deste aparelho e zeram todo dia automaticamente.
+        </div>
+        ${renderBar('Armazenamento total', formatBytes(totalBytes), '1 GB', (totalBytes / STORAGE_LIMIT) * 100)}
+        ${renderBar('Leituras hoje', u.reads.toLocaleString('pt-BR'), '50.000', (u.reads / READ_LIMIT) * 100)}
+        ${renderBar('Escritas hoje', u.writes.toLocaleString('pt-BR'), '20.000', (u.writes / WRITE_LIMIT) * 100)}
+        ${renderBar('Exclusões hoje', u.deletes.toLocaleString('pt-BR'), '20.000', (u.deletes / DELETE_LIMIT) * 100)}
+        ${heaviestHtml}
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function renderAll() {
-      renderKpis();
-      renderStatusMenu();
-      updateClearFiltersButton();
-      renderOrders();
+    function closeFirebaseUsageModal() {
+      const modal = document.getElementById('firebaseUsageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    // ---------------------------------------------------------
-    // EXPORTAÇÃO CSV E BACKUP JSON
-    // ---------------------------------------------------------
+    function resetFirebaseUsageCounters() {
+      try { localStorage.removeItem(STORAGE_KEY_FB_USAGE); } catch (e) {}
+      openFirebaseUsageModal();
+      showToast('Contadores de hoje zerados.');
+    }
+
     function exportCsv() {
-      const list = getFilteredOrders();
-      if (!list.length) { showToast('Nenhum pedido para exportar.'); return; }
-      const headers = ['Pedido', 'NF-e', 'Cliente', 'Telefone', 'Status', 'Saída', 'Previsão', 'Transportadora', 'Rastreio', 'Observações'];
-      const lines = [headers.join(';'), ...list.map(o => [o.orderNumber, o.nfe, o.client, o.phone, o.status, formatDateBR(o.shipDate), formatDateBR(o.etaDate), o.carrier, o.tracking, o.notes].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))];
-      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const headers = ['Pedido','NF-e','Cliente','Telefone','Status','Transportadora','Cidade','UF','Saida','Previsao'];
+      const rows = orders.map(o => [o.orderNumber, o.nfe, o.client, o.phone, o.status, o.carrier, o.city, o.uf, o.shipDate, o.etaDate]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url; a.download = 'rastreio-vhl-perfuracao.csv'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast('CSV exportado com sucesso!');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rastreio-pos-venda-${getLocalDateIso()}.csv`;
+      a.click();
+      showToast('CSV exportado!');
     }
 
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ orders, msgTemplates, users }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'backup-rastreio-vhl.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast('Backup JSON baixado!');
-    }
-
-    // ---------------------------------------------------------
-    // EVENTOS
-    // ---------------------------------------------------------
-    function bindEvents() {
-      document.getElementById('btnTopMenu')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('topMenuDropdown')?.classList.toggle('hidden'); });
-      document.getElementById('btnStatusMenu')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('statusMenuDropdown')?.classList.toggle('hidden'); });
-      document.getElementById('btnMsgFilter')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const dd = document.getElementById('msgFilterDropdown');
-        if (!dd) return;
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) setTimeout(() => document.getElementById('msgFilterSearchInput')?.focus(), 40);
-      });
-      document.getElementById('msgFilterDropdown')?.addEventListener('click', (e) => e.stopPropagation());
-      document.getElementById('msgFilterSearchInput')?.addEventListener('input', (e) => renderMsgFilterOptions(e.target.value));
-      document.addEventListener('click', () => {
-        document.getElementById('topMenuDropdown')?.classList.add('hidden');
-        document.getElementById('statusMenuDropdown')?.classList.add('hidden');
-        document.getElementById('msgFilterDropdown')?.classList.add('hidden');
-      });
-
-      document.getElementById('confirmModalBtn')?.addEventListener('click', () => {
-        const cb = confirmCallback; closeConfirmModal();
-        if (typeof cb === 'function') cb();
-      });
-
-      // Login
-      document.getElementById('authForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('authEmail').value.trim().toLowerCase();
-        const pass = document.getElementById('authPassword').value;
-        const errEl = document.getElementById('authErrorMsg');
-        errEl.classList.add('hidden');
-        document.getElementById('authSuccessMsg').classList.add('hidden');
-        const found = users.find(u => u.email.toLowerCase() === email && u.password === pass && u.status === 'Ativo');
-        if (found) {
-          applySession({ name: found.name, email: found.email, role: found.role });
-          showToast(`Bem-vindo, ${found.name}!`);
-        } else {
-          errEl.textContent = 'E-mail ou senha inválidos (ou usuário inativo).';
-          errEl.classList.remove('hidden');
-        }
-      });
-
-      document.getElementById('btnForgotPassword')?.addEventListener('click', () => {
-        const email = document.getElementById('authEmail').value.trim();
-        const okEl = document.getElementById('authSuccessMsg');
-        const errEl = document.getElementById('authErrorMsg');
-        errEl.classList.add('hidden');
-        if (!email) {
-          errEl.textContent = 'Informe seu e-mail acima para recuperar o acesso.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        okEl.textContent = `Instruções de recuperação enviadas para ${email} (simulação no modo local).`;
-        okEl.classList.remove('hidden');
-      });
-
-      document.getElementById('btnSignOut')?.addEventListener('click', () => {
-        closeTopMenu();
-        applySession(null);
-        showToast('Você saiu da conta.');
-      });
-
-      // Busca e filtros
-      document.getElementById('searchInput')?.addEventListener('input', (e) => { currentSearch = e.target.value || ''; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('sortSelect')?.addEventListener('change', (e) => {
-        currentSort = e.target.value;
-        document.getElementById('customDateBar')?.classList.toggle('hidden', currentSort !== 'custom');
-        updateClearFiltersButton();
-        renderOrders();
-      });
-      document.getElementById('customDateFrom')?.addEventListener('change', (e) => { customDateFrom = e.target.value; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('customDateTo')?.addEventListener('change', (e) => { customDateTo = e.target.value; updateClearFiltersButton(); renderOrders(); });
-      document.getElementById('btnCustomDateToday')?.addEventListener('click', () => {
-        const t = getLocalDateIso();
-        customDateFrom = t; customDateTo = t;
-        document.getElementById('customDateFrom').value = t;
-        document.getElementById('customDateTo').value = t;
-        updateClearFiltersButton(); renderOrders();
-      });
-      document.getElementById('btnCustomDateClear')?.addEventListener('click', () => {
-        customDateFrom = ''; customDateTo = '';
-        document.getElementById('customDateFrom').value = '';
-        document.getElementById('customDateTo').value = '';
-        updateClearFiltersButton(); renderOrders();
-      });
-
-      // Pedido
-      document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('orderId').value;
-        const data = {
-          client: document.getElementById('orderClient').value.trim(),
-          orderNumber: document.getElementById('orderNumber').value.trim(),
-          nfe: document.getElementById('orderNfe').value.trim(),
-          phone: document.getElementById('orderPhone').value.trim(),
-          status: document.getElementById('orderStatus').value,
-          carrier: document.getElementById('orderCarrier').value.trim(),
-          tracking: document.getElementById('orderTracking').value.trim(),
-          city: document.getElementById('orderCity').value.trim(),
-          uf: document.getElementById('orderUf').value.trim().toUpperCase(),
-          shipDate: document.getElementById('orderShipDate').value,
-          etaDate: document.getElementById('orderEtaDate').value,
-          notes: document.getElementById('orderNotes').value.trim()
-        };
-        let targetOrder;
-        if (id) {
-          targetOrder = orders.find(x => x.id === id);
-          if (targetOrder) Object.assign(targetOrder, data);
-          if (targetOrder && !data.etaDate) maybeApplyAutoEta(targetOrder);
-          showToast('Pedido atualizado!');
-        } else {
-          targetOrder = {
-            id: 'ord-' + Date.now(),
-            ...data,
-            attachments: [],
-            history: [{ date: new Date().toISOString(), status: data.status, note: 'Pedido cadastrado no sistema.' }],
-            createdAt: new Date().toISOString()
-          };
-          maybeApplyAutoEta(targetOrder);
-          orders.unshift(targetOrder);
-          showToast('Pedido cadastrado!');
-        }
-        const attachInput = document.getElementById('orderAttachmentInput');
-        const files = attachInput ? attachInput.files : null;
-        if (files && files.length && targetOrder) await processFilesForOrder(targetOrder, files);
-        if (pendingImportedPdfFile && targetOrder) {
-          await processFilesForOrder(targetOrder, [pendingImportedPdfFile]);
-          pendingImportedPdfFile = null;
-        }
-        saveOrders();
-        closeOrderModal();
-        renderAll();
-      });
-
-      // Histórico
-      document.getElementById('historyTemplateSelect')?.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (!val) return;
-        const [st, txt] = val.split('|');
-        if (st) document.getElementById('historyNewStatus').value = st;
-        if (txt) document.getElementById('historyNewNote').value = txt;
-      });
-      document.getElementById('historyForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const o = orders.find(x => x.id === currentHistoryOrderId);
-        if (!o) return;
-        const st = document.getElementById('historyNewStatus').value;
-        const note = document.getElementById('historyNewNote').value.trim();
-        if (!note) return;
-        o.status = st;
-        o.history = Array.isArray(o.history) ? o.history : [];
-        o.history.push({ date: new Date().toISOString(), status: st, note });
-        const autoFilled = maybeApplyAutoEta(o);
-        saveOrders();
-        document.getElementById('historyNewNote').value = '';
-        renderHistoryTimeline(o);
-        renderAll();
-        showToast(autoFilled ? 'Etapa registrada e previsão preenchida automaticamente!' : 'Etapa registrada!');
-      });
-
-      // Importação de PDF
-      document.getElementById('pdfImportInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (file) handlePdfImportFile(file);
-      });
-
-      document.getElementById('pdfImportForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const newOrder = {
-          id: 'ord-' + Date.now(),
-          client: document.getElementById('pdfClient').value.trim(),
-          orderNumber: document.getElementById('pdfOrderNumber').value.trim(),
-          nfe: document.getElementById('pdfNfe').value.trim(),
-          phone: document.getElementById('pdfPhone').value.trim(),
-          carrier: document.getElementById('pdfCarrier').value.trim(),
-          tracking: '',
-          city: document.getElementById('pdfCity').value.trim(),
-          uf: document.getElementById('pdfUf').value.trim().toUpperCase(),
-          status: document.getElementById('pdfStatus').value,
-          shipDate: getLocalDateIso(),
-          etaDate: document.getElementById('pdfEtaDate').value,
-          notes: document.getElementById('pdfNotes').value.trim(),
-          attachments: [],
-          history: [{ date: new Date().toISOString(), status: document.getElementById('pdfStatus').value, note: 'Pedido importado via PDF.' }],
-          createdAt: new Date().toISOString()
-        };
-        maybeApplyAutoEta(newOrder);
-        if (document.getElementById('pdfAttachOriginal').checked && pendingImportedPdfFile) {
-          await processFilesForOrder(newOrder, [pendingImportedPdfFile]);
-        }
-        orders.unshift(newOrder);
-        saveOrders();
-        closePdfImportModal();
-        renderAll();
-        showToast(`Pedido #${newOrder.orderNumber} importado do PDF!`);
-      });
-
-      // Modelos
-      document.getElementById('templateSearchInput')?.addEventListener('input', renderTemplatesList);
-      document.getElementById('templateFilterStatus')?.addEventListener('change', renderTemplatesList);
-      document.getElementById('templateForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = parseInt(document.getElementById('templateEditIndex').value, 10);
-        const item = {
-          title: document.getElementById('templateTitle').value.trim(),
-          status: document.getElementById('templateStatus').value,
-          text: document.getElementById('templateText').value.trim()
-        };
-        if (idx >= 0) { msgTemplates[idx] = item; showToast('Modelo atualizado!'); }
-        else { msgTemplates.push(item); showToast('Modelo adicionado!'); }
-        saveTemplates(); resetTemplateForm(); renderTemplatesList();
-      });
-
-      // Usuários
-      document.getElementById('userForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = parseInt(document.getElementById('userEditIndex').value, 10);
-        const item = {
-          id: idx >= 0 ? users[idx].id : 'usr-' + Date.now(),
-          name: document.getElementById('userNameInput').value.trim(),
-          email: document.getElementById('userEmailInput').value.trim().toLowerCase(),
-          password: document.getElementById('userPasswordInput').value || (idx >= 0 ? users[idx].password : '123456'),
-          role: document.getElementById('userRoleInput').value,
-          status: document.getElementById('userStatusInput').value
-        };
-        if (idx >= 0) { users[idx] = item; showToast('Usuário atualizado!'); }
-        else { users.push(item); showToast('Usuário cadastrado!'); }
-        saveUsers(); resetUserForm(); renderUsersList();
-      });
-
-      // Anexos rápidos
-      document.getElementById('quickAttachInput')?.addEventListener('change', async (e) => {
-        const o = orders.find(x => x.id === pendingQuickAttachOrderId);
-        if (o && e.target.files.length) await processFilesForOrder(o, e.target.files);
-        e.target.value = '';
-      });
-
-      // Restaurar backup JSON
-      document.getElementById('backupFileInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            if (Array.isArray(parsed)) { orders = parsed; }
-            else if (parsed && Array.isArray(parsed.orders)) {
-              orders = parsed.orders;
-              if (Array.isArray(parsed.msgTemplates)) msgTemplates = parsed.msgTemplates;
-              if (Array.isArray(parsed.users)) users = parsed.users;
-            }
-            saveOrders(); saveTemplates(); saveUsers();
-            renderAll();
-            showToast('Backup restaurado com sucesso!');
-          } catch (err) { showToast('Arquivo de backup inválido.'); }
-        };
-        reader.readAsText(file);
-      });
-    }
-
-    // Inicialização
-    loadAllData();
-    renderHistoryTemplateOptions();
-    renderMsgFilterOptions('');
-    bindEvents();
-    checkInitialSession();
-  </script>
-
-  <!-- =========================================================
-       INTEGRAÇÃO FIREBASE REAL (AUTH E FIRESTORE)
-       Substitua as chaves abaixo pelas do seu projeto no Firebase Console
-       ========================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
-      authDomain: "rastreio-s-c.firebaseapp.com",
-      projectId: "rastreio-s-c",
-      storageBucket: "rastreio-s-c.firebasestorage.app",
-      messagingSenderId: "165763461415",
-      appId: "1:165763461415:web:0f6a9d8d4b1b0570917902",
-      measurementId: "G-GHNHJBE3W3"
-    };
-
-    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("SUA_API_KEY");
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'rastreio-pos-venda';
-
-    function updateCloudBadge(isOnline, text) {
-      const badge = document.getElementById('cloudStatusBadge');
-      if (!badge) return;
-      if (isOnline) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${text || 'Nuvem ativa'}</span>`;
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${text || 'Modo local'}</span>`;
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('topMenuBtn');
+      const dd = document.getElementById('topMenuDropdown');
+      if (btn && dd && !btn.contains(e.target) && !dd.contains(e.target)) {
+        dd.classList.add('hidden');
       }
-    }
+    });
 
-    if (isConfigured) {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-      let unsubscribeOrders = null;
-
-      // Monitora sessão real do Firebase Auth (sem login anônimo)
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          updateCloudBadge(true, 'Nuvem ativa');
-          if (typeof window.applySession === 'function') {
-            window.applySession({
-              name: user.displayName || user.email.split('@')[0],
-              email: user.email,
-              role: 'Admin'
-            });
-          }
-
-          if (unsubscribeOrders) unsubscribeOrders();
-          unsubscribeOrders = onSnapshot(ordersCol, (snap) => {
-            const remoteOrders = [];
-            snap.forEach((d) => remoteOrders.push({ ...d.data(), id: d.id }));
-            if (remoteOrders.length > 0) {
-              orders = remoteOrders;
-              if (typeof window.renderAll === 'function') window.renderAll();
-            }
-          }, (err) => {
-            console.error('Erro Firestore:', err);
-            updateCloudBadge(false, 'Erro na nuvem');
-          });
-        } else {
-          if (unsubscribeOrders) { unsubscribeOrders(); unsubscribeOrders = null; }
-          updateCloudBadge(false, 'Desconectado');
-          if (typeof window.applySession === 'function') window.applySession(null);
-        }
-      });
-
-      // Substitui o login local pelo Firebase Auth real
-      const oldForm = document.getElementById('authForm');
-      if (oldForm) {
-        const newForm = oldForm.cloneNode(true);
-        oldForm.parentNode.replaceChild(newForm, oldForm);
-
-        newForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const email = document.getElementById('authEmail').value.trim();
-          const pass = document.getElementById('authPassword').value;
-          const errEl = document.getElementById('authErrorMsg');
-          errEl.classList.add('hidden');
-          try {
-            await signInWithEmailAndPassword(auth, email, pass);
-            showToast('Login realizado na nuvem!');
-          } catch (err) {
-            errEl.textContent = 'E-mail ou senha inválidos (' + err.code + ').';
-            errEl.classList.remove('hidden');
-          }
-        });
-
-        document.getElementById('btnForgotPassword')?.addEventListener('click', async () => {
-          const email = document.getElementById('authEmail').value.trim();
-          const okEl = document.getElementById('authSuccessMsg');
-          const errEl = document.getElementById('authErrorMsg');
-          errEl.classList.add('hidden');
-          okEl.classList.add('hidden');
-          if (!email) {
-            errEl.textContent = 'Informe seu e-mail acima para recuperar o acesso.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          try {
-            await sendPasswordResetEmail(auth, email);
-            okEl.textContent = `E-mail de redefinição enviado para ${email}!`;
-            okEl.classList.remove('hidden');
-          } catch (err) {
-            errEl.textContent = 'Erro ao enviar e-mail: ' + err.code;
-            errEl.classList.remove('hidden');
-          }
-        });
-      }
-
-      // Botão Sair conectado ao Firebase Auth
-      const oldSignOut = document.getElementById('btnSignOut');
-      if (oldSignOut) {
-        const newSignOut = oldSignOut.cloneNode(true);
-        oldSignOut.parentNode.replaceChild(newSignOut, oldSignOut);
-        newSignOut.addEventListener('click', async () => {
-          closeTopMenu();
-          await signOut(auth);
-          showToast('Você saiu da conta.');
-        });
-      }
-
-      // Sincroniza alterações locais para o Firestore
-      window.syncOrdersToCloud = async () => {
-        if (!auth.currentUser) return;
-        for (const o of orders) {
-          if (o && o.id) {
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
-          }
-        }
-      };
-    }
+    loadOrders();
+    renderOrders();
   </script>
 </body>
 </html>
