@@ -18,7 +18,7 @@
 <body class="bg-slate-200/80 text-slate-800 min-h-screen">
 
   <!-- Toast de notificações -->
-  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-3">
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all items-center gap-3">
     <span id="toastText"></span>
     <button id="toastUndoBtn" type="button" onclick="undoDeleteOrder()" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold cursor-pointer">Desfazer</button>
   </div>
@@ -235,9 +235,9 @@
         <input type="hidden" id="orderId" />
 
         <!-- Importar PDF -->
-        <label class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-3 text-sm font-semibold cursor-pointer transition">
+        <label id="pdfImportDropZone" class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-3 text-sm font-semibold cursor-pointer transition text-center">
           <span>📄</span>
-          <span>Importar PDF do Pedido de Venda (preenchimento automático)</span>
+          <span>Clique ou arraste o PDF do Pedido de Venda (preenchimento automático)</span>
           <input type="file" accept="application/pdf,.pdf" onchange="handleImportPdf(event)" class="hidden" />
         </label>
 
@@ -482,7 +482,8 @@
 
   <!-- Modal: Login Firebase -->
   <div id="loginModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 relative">
+      <button type="button" onclick="dismissLoginToLocal()" title="Fechar e usar modo local" class="absolute top-3.5 right-4 text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       <div class="text-center space-y-1">
         <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-2xl shadow-sm">🚚</div>
         <h2 class="text-lg font-bold text-slate-900 pt-1">Rastreio Pós-Venda</h2>
@@ -493,7 +494,10 @@
         <input id="loginPassword" type="password" required placeholder="Senha" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm cursor-pointer">Entrar</button>
-        <button type="button" onclick="handlePasswordReset()" class="w-full text-xs text-blue-600 hover:underline font-medium cursor-pointer">Recuperar acesso</button>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="handlePasswordReset()" class="text-xs text-blue-600 hover:underline font-medium cursor-pointer">Recuperar acesso</button>
+          <button type="button" onclick="dismissLoginToLocal()" class="text-xs text-slate-500 hover:text-slate-800 hover:underline font-medium cursor-pointer">Continuar no modo local</button>
+        </div>
       </form>
     </div>
   </div>
@@ -509,8 +513,8 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-        <button type="button" onclick="closeModal('confirmDeleteModal')" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Cancelar</button>
-        <button type="button" onclick="confirmDeleteOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Sim, excluir</button>
+        <button type="button" onclick="cancelConfirmDelete()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Cancelar</button>
+        <button type="button" onclick="confirmDeleteAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Sim, excluir</button>
       </div>
     </div>
   </div>
@@ -568,6 +572,18 @@
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function safeJsArg(val) {
+      return escapeHtml(JSON.stringify(String(val ?? '')));
+    }
+
+    function isSafeMediaSrc(src) {
+      if (!src || typeof src !== 'string') return false;
+      const trimmed = src.trim();
+      return /^data:(image\/[a-zA-Z0-9.+-]+|application\/pdf);base64,/i.test(trimmed)
+        || /^https?:\/\//i.test(trimmed)
+        || /^blob:/i.test(trimmed);
+    }
+
     function getLocalDateIso(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -583,6 +599,7 @@
     function formatAnyDateBr(val) {
       if (!val) return '';
       if (typeof val === 'string' && /^\d{2}\/\d{2}\/\d{4}/.test(val)) return val;
+      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) return formatDateBrShort(val.trim());
       const d = new Date(val);
       if (!isNaN(d.getTime())) {
         return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -651,9 +668,11 @@
       txt.textContent = msg;
       if (undoBtn) undoBtn.classList.toggle('hidden', !showUndo);
       t.classList.remove('hidden');
+      t.classList.add('flex');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         t.classList.add('hidden');
+        t.classList.remove('flex');
         if (undoBtn) undoBtn.classList.add('hidden');
       }, showUndo ? 6000 : 2800);
     }
@@ -677,6 +696,25 @@
 
     function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    function dismissLoginToLocal() {
+      try { sessionStorage.setItem('rastreio_local_dismissed', '1'); } catch (e) {}
+      closeModal('loginModal');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const modalIds = ['previewModal', 'confirmDeleteModal', 'loginModal', 'attachmentsModal', 'historyModal', 'orderModal', 'viewOrderModal', 'templatesModal', 'usersModal', 'fbUsageModal'];
+      for (const id of modalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          if (id === 'loginModal') dismissLoginToLocal();
+          else if (id === 'confirmDeleteModal') cancelConfirmDelete();
+          else closeModal(id);
+          break;
+        }
+      }
+    });
 
     // Armazenamento local & métricas
     function getFbUsage() {
@@ -730,11 +768,14 @@
         }];
         saveOrders();
       }
-      if (orders.length > 0) addFbUsage('read', orders.length);
     }
 
     function saveOrders() {
-      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {
+        showToast('Espaço local cheio! Remova anexos antigos ou exporte um backup.');
+      }
     }
 
     function loadTemplates() {
@@ -925,14 +966,14 @@
         ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700'
         : 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-600';
       const badge = has ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold">${count}</span>` : '';
-      return `<button type="button" onclick="openAttachmentsModal('${orderId}')" title="Anexos" class="${cls} px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition">
+      return `<button type="button" onclick="openAttachmentsModal(${safeJsArg(orderId)})" title="Anexos" class="${cls} px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
         ${badge}
       </button>`;
     }
 
     function deleteBtnHtml(orderId) {
-      return `<button type="button" onclick="deleteOrder('${orderId}')" title="Excluir pedido" class="p-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer transition">
+      return `<button type="button" onclick="deleteOrder(${safeJsArg(orderId)})" title="Excluir pedido" class="p-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
       </button>`;
     }
@@ -1003,25 +1044,25 @@
           const late = isLate(o);
           const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
           return `<tr class="even:bg-slate-50/70 hover:bg-blue-50/40 transition">
-            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 font-semibold text-slate-800 whitespace-nowrap cursor-pointer">#${escapeHtml(o.orderNumber || '—')}</td>
-            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 cursor-pointer">
+            <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 font-semibold text-slate-800 whitespace-nowrap cursor-pointer">#${escapeHtml(o.orderNumber || '—')}</td>
+            <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 cursor-pointer">
               <div class="font-bold text-slate-900">${escapeHtml(o.client)}</div>
               <div class="text-xs text-slate-500">${escapeHtml([o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado')}</div>
             </td>
-            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 text-xs text-slate-700 cursor-pointer">
+            <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 text-xs text-slate-700 cursor-pointer">
               <div>${escapeHtml(o.carrier || '—')}</div>
               <div class="text-slate-500">${escapeHtml(o.phone || '')}</div>
             </td>
-            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 whitespace-nowrap cursor-pointer">
+            <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 whitespace-nowrap cursor-pointer">
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
               ${late ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Atrasado</span>' : ''}
             </td>
-            <td onclick="openViewOrderModal('${o.id}')" class="py-4 px-5 text-xs text-slate-600 whitespace-nowrap cursor-pointer">${o.etaDate ? formatDateBrShort(o.etaDate) : '—'}</td>
+            <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 text-xs text-slate-600 whitespace-nowrap cursor-pointer">${o.etaDate ? formatDateBrShort(o.etaDate) : '—'}</td>
             <td class="py-4 px-5 whitespace-nowrap text-right">
               <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="openOrderModal('${o.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
+                <button type="button" onclick="openOrderModal(${safeJsArg(o.id)})" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
                 ${attachBtnHtml(o.id, attCount)}
-                <button type="button" onclick="openHistoryModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+                <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
                 ${deleteBtnHtml(o.id)}
               </div>
             </td>
@@ -1050,7 +1091,7 @@
         const late = isLate(o);
         const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
         return `<article class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
-          <div onclick="openViewOrderModal('${o.id}')" class="space-y-2.5 cursor-pointer">
+          <div onclick="openViewOrderModal(${safeJsArg(o.id)})" class="space-y-2.5 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
@@ -1070,9 +1111,9 @@
             </div>
           </div>
           <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
-            <button type="button" onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
+            <button type="button" onclick="openOrderModal(${safeJsArg(o.id)})" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Editar</button>
             ${attachBtnHtml(o.id, attCount)}
-            <button type="button" onclick="openHistoryModal('${o.id}')" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+            <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
             ${deleteBtnHtml(o.id)}
           </div>
         </article>`;
@@ -1199,41 +1240,50 @@
 
       saveOrders();
       if (window.fbSaveOrder) window.fbSaveOrder(data);
-      addFbUsage('write', 1);
       closeModal('orderModal');
       renderOrders();
       showToast(existing ? 'Pedido atualizado!' : 'Pedido cadastrado!');
     }
 
-    let pendingDeleteOrderId = null;
+    let pendingDeleteAction = null;
     let lastDeletedOrder = null;
+
+    function openConfirmDelete(message, onConfirm) {
+      pendingDeleteAction = onConfirm;
+      const txt = document.getElementById('confirmDeleteText');
+      if (txt) txt.textContent = message;
+      openModal('confirmDeleteModal');
+    }
+
+    function cancelConfirmDelete() {
+      pendingDeleteAction = null;
+      closeModal('confirmDeleteModal');
+    }
+
+    function confirmDeleteAction() {
+      const action = pendingDeleteAction;
+      pendingDeleteAction = null;
+      closeModal('confirmDeleteModal');
+      if (typeof action === 'function') action();
+    }
 
     function deleteOrder(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      pendingDeleteOrderId = id;
-      const txt = document.getElementById('confirmDeleteText');
-      if (txt) {
-        txt.textContent = `Tem certeza que deseja excluir o pedido #${o.orderNumber || ''} (${o.client || 'Cliente'})?`;
-      }
-      openModal('confirmDeleteModal');
-    }
-
-    function confirmDeleteOrder() {
-      const id = pendingDeleteOrderId;
-      pendingDeleteOrderId = null;
-      closeModal('confirmDeleteModal');
-      if (!id) return;
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      lastDeletedOrder = JSON.parse(JSON.stringify(o));
-      try { localStorage.setItem('rastreio_last_deleted_v1', JSON.stringify(lastDeletedOrder)); } catch (e) {}
-      orders = orders.filter(x => x.id !== id);
-      saveOrders();
-      if (window.fbDeleteOrder) window.fbDeleteOrder(id);
-      addFbUsage('del', 1);
-      renderOrders();
-      showToast(`Pedido #${o.orderNumber || ''} excluído.`, true);
+      openConfirmDelete(
+        `Tem certeza que deseja excluir o pedido #${o.orderNumber || ''} (${o.client || 'Cliente'})?`,
+        () => {
+          const current = orders.find(x => x.id === id);
+          if (!current) return;
+          lastDeletedOrder = JSON.parse(JSON.stringify(current));
+          try { localStorage.setItem('rastreio_last_deleted_v1', JSON.stringify(lastDeletedOrder)); } catch (e) {}
+          orders = orders.filter(x => x.id !== id);
+          saveOrders();
+          if (window.fbDeleteOrder) window.fbDeleteOrder(id);
+          renderOrders();
+          showToast(`Pedido #${current.orderNumber || ''} excluído.`, true);
+        }
+      );
     }
 
     function undoDeleteOrder() {
@@ -1248,16 +1298,24 @@
         orders.unshift(restored);
         saveOrders();
         if (window.fbSaveOrder) window.fbSaveOrder(restored);
-        addFbUsage('write', 1);
         renderOrders();
       }
       showToast(`Pedido #${restored.orderNumber || ''} restaurado!`);
     }
 
     // Importar PDF
-    async function handleImportPdf(event) {
+    function handleImportPdf(event) {
       const file = event.target.files?.[0];
+      if (file) processImportedPdfFile(file);
+      event.target.value = '';
+    }
+
+    async function processImportedPdfFile(file) {
       if (!file) return;
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name || '')) {
+        showToast('Selecione ou arraste um arquivo PDF válido.');
+        return;
+      }
       try {
         if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1271,13 +1329,19 @@
           fullText += content.items.map(item => item.str).join(' ') + '\n';
         }
 
-        const numMatch = fullText.match(/(?:Pedido|Orçamento|Venda)\s*(?:n[º°]?|:)?\s*0*(\d{2,6})/i)
+        const numMatch = fullText.match(/N[º°]?\s*Pedido\s*:\s*0*(\d{1,10})/i)
+          || fullText.match(/(?:Pedido|Orçamento|Venda)\s*(?:n[º°]?|:)?\s*0*(\d{2,10})/i)
           || file.name.match(/(\d{3,6})/);
         if (numMatch && Number(numMatch[1]) > 0) {
           document.getElementById('fOrderNumber').value = numMatch[1].padStart(5, '0');
         }
 
-        const cliMatch = fullText.match(/(?:Cliente|Raz[aã]o\s*Social|Destinat[aá]rio|Nome)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&\/]{2,65}?)(?=\s+(?:CPF|CNPJ|IE|Endere[cç]o|Fone|Telefone|Cidade|Bairro|CEP|Pedido|Data|NF-?e)\b|$)/i);
+        const dateMatch = fullText.match(/Data\s*Pedido\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+        if (dateMatch) {
+          document.getElementById('fShipDate').value = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+        }
+
+        const cliMatch = fullText.match(/(?:Cliente|Raz[aã]o\s*Social|Destinat[aá]rio|Nome)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s\.\-&\/]{2,65}?)(?=\s+(?:Vendedor(?:\(a\))?|Fantasia|CPF|CNPJ|Insc\.?\s*Est|IE|Endere[cç]o|Fone|Telefone|Munic[ií]pio|Cidade|Bairro|CEP|Tipo\s*de\s*Entrega|Op\s*Comercial|Pedido|Data|NF-?e)\b|$)/i);
         if (cliMatch) {
           const cli = cliMatch[1].replace(/\s{2,}/g, ' ').trim();
           if (cli.length >= 3) document.getElementById('fClient').value = cli;
@@ -1286,8 +1350,10 @@
         const nfeMatch = fullText.match(/(?:NF-?e|Nota\s*Fiscal)\s*(?:n[º°]?|:)?\s*(\d{2,9})/i);
         if (nfeMatch) document.getElementById('fNfe').value = nfeMatch[1].trim();
 
-        const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/);
-        if (phoneMatch) document.getElementById('fPhone').value = phoneMatch[0].trim();
+        const clientBlock = fullText.split(/Raz[aã]o\s*Social|PEDIDO\s+DE\s+VENDA/i).slice(1).join(' ') || fullText;
+        const labeledPhoneMatch = clientBlock.match(/(?:Fone|Telefone|Celular|WhatsApp)\s*[:\-–]?\s*((?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4})/i);
+        const phoneMatch = labeledPhoneMatch || clientBlock.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/) || fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/);
+        if (phoneMatch) document.getElementById('fPhone').value = (phoneMatch[1] || phoneMatch[0]).trim();
 
         const obsCarrierMatch = fullText.match(/Obs\.?\s*[:\-–]?\s*((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)[A-ZÀ-Ú0-9\s\.\-&]{0,40})/i);
         const keywordCarrierMatch = fullText.match(/\b((?:TRANSP\.?|TRANSPORTADORA|EXPRESSO|LOG(?:[IÍ]STICA)?|CARGAS|JADLOG|BRASPRESS|MADAL|RODONAVES|TEX|AZUL\s*CARGO|LATAM\s*CARGO|CORREIOS)\s+[A-ZÀ-Ú0-9\.\-&]{1,25})/i);
@@ -1301,13 +1367,8 @@
           if (carrier.length >= 3) document.getElementById('fCarrier').value = carrier;
         }
 
-        const obsFullMatch = fullText.match(/Obs\.?\s*[:\-–]?\s*([^\n]{3,120})/i);
-        if (obsFullMatch) {
-          const obsText = obsFullMatch[1].replace(/\s{2,}/g, ' ').trim();
-          if (obsText) document.getElementById('fNotes').value = obsText;
-        }
-
-        const cityUf = fullText.match(/([A-ZÀ-Ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
+        const cityUf = fullText.match(/Munic[ií]pio\s*:\s*([A-Za-zÀ-Úà-ú\s]{2,40}?)\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i)
+          || fullText.match(/([A-Za-zÀ-Úà-ú\s]{3,30})\s*[-–\/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/);
         if (cityUf) {
           document.getElementById('fCity').value = cityUf[1].trim();
           document.getElementById('fUf').value = cityUf[2].toUpperCase();
@@ -1324,8 +1385,6 @@
         showToast('PDF importado! Confira os campos e salve.');
       } catch (err) {
         showToast('Não foi possível ler o PDF.');
-      } finally {
-        event.target.value = '';
       }
     }
 
@@ -1403,23 +1462,32 @@
       o.history.unshift({ date: formatNowBr(), status, text });
       saveOrders();
       if (window.fbSaveOrder) window.fbSaveOrder(o);
-      addFbUsage('write', 1);
       document.getElementById('historyMessage').value = '';
       renderHistoryList(o);
       renderOrders();
       showToast('Etapa registrada!');
     }
 
-    function copyHistoryMessage() {
+    async function copyHistoryMessage() {
       const msgEl = document.getElementById('historyMessage');
       const text = (msgEl?.value || '').trim();
       if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
       try {
-        msgEl.select();
-        document.execCommand('copy');
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          msgEl.select();
+          document.execCommand('copy');
+        }
         showToast('Mensagem copiada!');
       } catch (e) {
-        showToast('Não foi possível copiar.');
+        try {
+          msgEl.select();
+          document.execCommand('copy');
+          showToast('Mensagem copiada!');
+        } catch (err) {
+          showToast('Não foi possível copiar.');
+        }
       }
     }
 
@@ -1496,7 +1564,6 @@
         });
         saveOrders();
         if (window.fbSaveOrder) window.fbSaveOrder(o);
-        addFbUsage('write', 1);
         renderAttachmentsList(o);
         renderOrders();
         showToast('Anexo adicionado!');
@@ -1511,21 +1578,27 @@
       event.target.value = '';
     }
 
-    function setupDropZone() {
-      const dz = document.getElementById('attachmentDropZone');
-      if (!dz) return;
-      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+    function bindDropZone(el, onFile) {
+      if (!el) return;
+      ['dragenter', 'dragover'].forEach(ev => el.addEventListener(ev, e => {
         e.preventDefault();
-        dz.classList.add('border-blue-500', 'bg-blue-100');
+        e.stopPropagation();
+        el.classList.add('border-blue-500', 'bg-blue-100');
       }));
-      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+      ['dragleave', 'drop'].forEach(ev => el.addEventListener(ev, e => {
         e.preventDefault();
-        dz.classList.remove('border-blue-500', 'bg-blue-100');
+        e.stopPropagation();
+        el.classList.remove('border-blue-500', 'bg-blue-100');
       }));
-      dz.addEventListener('drop', e => {
+      el.addEventListener('drop', e => {
         const file = e.dataTransfer?.files?.[0];
-        if (file) processAttachmentFile(file);
+        if (file) onFile(file);
       });
+    }
+
+    function setupDropZone() {
+      bindDropZone(document.getElementById('attachmentDropZone'), processAttachmentFile);
+      bindDropZone(document.getElementById('pdfImportDropZone'), processImportedPdfFile);
     }
 
     function renderAttachmentsList(o) {
@@ -1537,12 +1610,14 @@
         return;
       }
       el.innerHTML = list.map((att, idx) => {
-        const isImg = (att.type || '').startsWith('image/') || (att.dataUrl || '').startsWith('data:image/');
+        const rawSrc = att.dataUrl || att.url || '';
+        const safeSrc = isSafeMediaSrc(rawSrc) ? escapeHtml(rawSrc) : '';
+        const isImg = (att.type || '').startsWith('image/') || rawSrc.startsWith('data:image/');
         const sizeBytes = att.size || estimateDataUrlBytes(att.dataUrl);
         return `<div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="previewAttachment(${idx})">
-            ${isImg
-              ? `<img src="${att.dataUrl}" alt="" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
+            ${isImg && safeSrc
+              ? `<img src="${safeSrc}" alt="" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
               : `<div class="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-lg shrink-0">📄</div>`}
             <div class="min-w-0">
               <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(att.name || 'Anexo')}</p>
@@ -1562,7 +1637,7 @@
       const att = o?.attachments?.[idx];
       if (!att) return;
       const src = att.dataUrl || att.url || '';
-      if (!src) { showToast('Arquivo indisponível para visualização.'); return; }
+      if (!isSafeMediaSrc(src)) { showToast('Arquivo indisponível ou formato inválido para visualização.'); return; }
       const name = att.name || 'Anexo';
       document.getElementById('previewTitle').textContent = name;
       document.getElementById('previewOpenLink').href = src;
@@ -1571,21 +1646,28 @@
       dl.download = name;
       const isImg = (att.type || '').startsWith('image/') || src.startsWith('data:image/') || /\.(jpg|jpeg|png|gif|webp)$/i.test(name);
       document.getElementById('previewBody').innerHTML = isImg
-        ? `<img src="${src}" alt="${escapeHtml(name)}" class="max-h-[70vh] rounded-xl shadow" />`
-        : `<iframe src="${src}" class="w-full h-[70vh] rounded-xl bg-white border border-slate-200"></iframe>`;
+        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" class="max-h-[70vh] rounded-xl shadow" />`
+        : `<iframe src="${escapeHtml(src)}" class="w-full h-[70vh] rounded-xl bg-white border border-slate-200"></iframe>`;
       openModal('previewModal');
     }
 
     function deleteAttachment(idx) {
       const o = orders.find(x => x.id === currentAttachmentsOrderId);
-      if (!o || !Array.isArray(o.attachments)) return;
-      o.attachments.splice(idx, 1);
-      saveOrders();
-      if (window.fbSaveOrder) window.fbSaveOrder(o);
-      addFbUsage('write', 1);
-      renderAttachmentsList(o);
-      renderOrders();
-      showToast('Anexo excluído.');
+      const att = o?.attachments?.[idx];
+      if (!o || !att) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir o anexo "${att.name || 'Anexo'}"?`,
+        () => {
+          const target = orders.find(x => x.id === currentAttachmentsOrderId);
+          if (!target || !Array.isArray(target.attachments)) return;
+          target.attachments.splice(idx, 1);
+          saveOrders();
+          if (window.fbSaveOrder) window.fbSaveOrder(target);
+          renderAttachmentsList(target);
+          renderOrders();
+          showToast('Anexo excluído.');
+        }
+      );
     }
 
     // Modelos de Mensagens
@@ -1627,7 +1709,7 @@
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
-            <button type="button" onclick="deleteTemplate('${t.id}')" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">Excluir</button>
+            <button type="button" onclick="deleteTemplate(${safeJsArg(t.id)})" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">Excluir</button>
           </div>
           <p class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</p>
           <p class="text-xs text-slate-600 whitespace-pre-wrap">${escapeHtml(t.text)}</p>
@@ -1650,11 +1732,18 @@
     }
 
     function deleteTemplate(id) {
-      templates = templates.filter(t => t.id !== id);
-      saveTemplates();
-      renderTemplatesList();
-      populateHistoryTemplateSelect();
-      showToast('Modelo removido.');
+      const t = templates.find(x => x.id === id);
+      if (!t) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir o modelo "${t.title || 'Modelo'}"?`,
+        () => {
+          templates = templates.filter(x => x.id !== id);
+          saveTemplates();
+          renderTemplatesList();
+          populateHistoryTemplateSelect();
+          showToast('Modelo removido.');
+        }
+      );
     }
 
     // Usuários
@@ -1672,7 +1761,7 @@
             <p class="text-xs font-bold text-slate-800">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(u.role)})</span></p>
             <p class="text-[11px] text-slate-500">${escapeHtml(u.email)}</p>
           </div>
-          <button type="button" onclick="deleteUser('${u.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">Excluir</button>
+          <button type="button" onclick="deleteUser(${safeJsArg(u.id)})" class="text-xs text-rose-600 hover:underline cursor-pointer">Excluir</button>
         </div>
       `).join('');
     }
@@ -1693,10 +1782,17 @@
     }
 
     function deleteUser(id) {
-      users = users.filter(u => u.id !== id);
-      saveUsers();
-      renderUsersList();
-      showToast('Usuário removido.');
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir o usuário "${u.name || u.email || 'Usuário'}"?`,
+        () => {
+          users = users.filter(x => x.id !== id);
+          saveUsers();
+          renderUsersList();
+          showToast('Usuário removido.');
+        }
+      );
     }
 
     // Exportações e Backup
@@ -1705,19 +1801,23 @@
       const rows = orders.map(o => [o.orderNumber, o.client, o.nfe, o.phone, o.city, o.uf, o.carrier, o.status, o.etaDate]
         .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
       const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.href = url;
       a.download = `rastreio-pos-venda-${getLocalDateIso()}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('CSV exportado!');
     }
 
     function exportJsonBackup() {
       const payload = JSON.stringify({ orders, templates, users, exportedAt: new Date().toISOString() }, null, 2);
+      const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+      a.href = url;
       a.download = `backup-rastreio-${getLocalDateIso()}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Backup JSON baixado!');
     }
 
@@ -1725,10 +1825,18 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.orders)) { orders = data.orders; saveOrders(); }
+          if (Array.isArray(data.orders)) {
+            orders = data.orders;
+            saveOrders();
+            if (window.isFirebaseConnected && window.fbSaveOrder) {
+              for (const ord of orders) {
+                await window.fbSaveOrder(ord);
+              }
+            }
+          }
           if (Array.isArray(data.templates)) { templates = data.templates; saveTemplates(); }
           if (Array.isArray(data.users)) { users = data.users; saveUsers(); }
           renderOrders();
@@ -1779,13 +1887,33 @@
       const db = getFirestore(app);
       const ordersCol = collection(db, 'artifacts', 'rastreio-pos-venda', 'public', 'data', 'orders');
       let unsubOrders = null;
+      window.isFirebaseConnected = false;
 
       window.fbSaveOrder = async (order) => {
-        try { await setDoc(doc(ordersCol, order.id), order); } catch (e) { console.warn('Erro ao salvar no Firebase:', e); }
+        if (!window.isFirebaseConnected) return;
+        const sizeBytes = new Blob([JSON.stringify(order)]).size;
+        if (sizeBytes > 950000) {
+          showToast('Pedido muito grande para a nuvem (limite ~1 MB). Remova anexos grandes.');
+          return;
+        }
+        try {
+          await setDoc(doc(ordersCol, order.id), order);
+          addFbUsage('write', 1);
+        } catch (e) {
+          console.warn('Erro ao salvar no Firebase:', e);
+          showToast('Erro ao sincronizar pedido na nuvem.');
+        }
       };
 
       window.fbDeleteOrder = async (id) => {
-        try { await deleteDoc(doc(ordersCol, id)); } catch (e) { console.warn('Erro ao excluir no Firebase:', e); }
+        if (!window.isFirebaseConnected) return;
+        try {
+          await deleteDoc(doc(ordersCol, id));
+          addFbUsage('del', 1);
+        } catch (e) {
+          console.warn('Erro ao excluir no Firebase:', e);
+          showToast('Erro ao excluir pedido na nuvem.');
+        }
       };
 
       window.handleLogin = async (e) => {
@@ -1822,21 +1950,25 @@
         const badgeText = document.getElementById('statusBadgeText');
         if (unsubOrders) { unsubOrders(); unsubOrders = null; }
         if (!user) {
+          window.isFirebaseConnected = false;
           if (badgeText) badgeText.textContent = 'Modo local (Entrar)';
-          openModal('loginModal');
+          let dismissed = false;
+          try { dismissed = sessionStorage.getItem('rastreio_local_dismissed') === '1'; } catch (e) {}
+          if (!dismissed) openModal('loginModal');
           return;
         }
+        window.isFirebaseConnected = true;
+        try { sessionStorage.removeItem('rastreio_local_dismissed'); } catch (e) {}
         if (badgeText) badgeText.textContent = 'Nuvem conectada';
         closeModal('loginModal');
         unsubOrders = onSnapshot(ordersCol, (snap) => {
           const list = [];
           snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-          if (list.length > 0) {
-            orders = list;
-            saveOrders();
-            addFbUsage('read', list.length);
-            renderOrders();
-          }
+          orders = list;
+          saveOrders();
+          const changes = snap.docChanges().length;
+          addFbUsage('read', changes > 0 ? changes : list.length);
+          renderOrders();
         }, (err) => {
           console.warn('Firestore snapshot error:', err);
         });
