@@ -10,10 +10,10 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-200/80 text-slate-800 min-h-screen">
 
   <!-- Cabeçalho -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white border-b border-slate-300/80 shadow-xs sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
@@ -67,7 +67,7 @@
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
     <!-- KPIs (3 por linha no celular, 6 no desktop) -->
     <section class="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3">
@@ -119,15 +119,6 @@
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
-          <input
-            id="messageFilter"
-            type="text"
-            list="messageFilterOptions"
-            oninput="renderOrders()"
-            placeholder="Filtrar por mensagem..."
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:w-48"
-          />
-          <datalist id="messageFilterOptions"></datalist>
           <select
             id="sortFilter"
             onchange="onSortFilterChange()"
@@ -141,15 +132,34 @@
             <option value="order_desc">🔢 Pedido (maior → menor)</option>
             <option value="eta_asc">📅 Previsão mais próxima</option>
           </select>
-          <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
+          <button
+            id="toggleExtraFiltersBtn"
+            type="button"
+            onclick="toggleExtraFilters()"
+            class="relative inline-flex items-center gap-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition shrink-0"
+            title="Abrir filtros por data e mensagem"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span>Filtros</span>
+            <span id="extraFiltersBadge" class="hidden w-2 h-2 rounded-full bg-blue-600"></span>
+          </button>
+          <button
+            type="button"
+            onclick="clearFilters()"
+            class="inline-flex items-center gap-1 border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-600 text-xs font-semibold px-3 py-2 rounded-xl transition shrink-0 whitespace-nowrap"
+            title="Limpar todos os filtros"
+          >
+            <span>Limpar filtros</span>
+          </button>
+          <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-100 shrink-0">
             <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-xs" title="Visualizar em Cards">⊞ Cards</button>
             <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition text-slate-500 hover:text-slate-800" title="Visualizar em Lista">☰ Lista</button>
           </div>
         </div>
       </div>
 
-      <!-- Filtros por Período (Horário local do Brasil) -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+      <!-- Painel retrátil de Filtros Avançados (Datas + Mensagem) -->
+      <div id="extraFiltersPanel" class="hidden flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100 text-xs">
         <button
           id="todayFilterBtn"
           type="button"
@@ -166,6 +176,15 @@
           <span class="text-slate-500">Até:</span>
           <input id="dateTo" type="date" onchange="onCustomDateFilterChange()" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
+        <input
+          id="messageFilter"
+          type="text"
+          list="messageFilterOptions"
+          oninput="renderOrders()"
+          placeholder="Filtrar por mensagem..."
+          class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-44"
+        />
+        <datalist id="messageFilterOptions"></datalist>
         <button type="button" onclick="setTodayDateRange()" class="text-blue-600 hover:bg-blue-50 font-medium px-2.5 py-1.5 rounded-lg transition">Hoje</button>
         <button type="button" onclick="clearDateFilters()" class="text-slate-500 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition">Limpar datas</button>
         <button type="button" onclick="clearFilters()" class="ml-auto border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium px-3 py-1.5 rounded-xl whitespace-nowrap">
@@ -296,8 +315,14 @@
   <div id="templatesModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h2 class="font-bold text-slate-900">Modelos de Mensagens</h2>
-        <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        <div>
+          <h2 class="font-bold text-slate-900">Modelos de Mensagens</h2>
+          <p class="text-[11px] text-slate-500">18 modelos prontos por etapa</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="restoreDefaultTemplates()" class="text-xs font-medium text-blue-600 hover:bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg transition">Restaurar 18 padrões</button>
+          <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        </div>
       </div>
       <div class="p-5 space-y-4">
         <form onsubmit="handleAddTemplate(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -313,6 +338,36 @@
           <textarea id="tplText" required rows="2" placeholder="Texto da mensagem..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm"></textarea>
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">+ Adicionar Modelo</button>
         </form>
+
+        <!-- Busca e Filtro de Modelos -->
+        <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+          <input
+            id="tplSearchInput"
+            type="text"
+            oninput="renderTemplatesList()"
+            placeholder="Buscar modelo por título ou texto..."
+            class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <select
+            id="tplFilterStatus"
+            onchange="renderTemplatesList()"
+            class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Todos os tipos</option>
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+          <button
+            type="button"
+            onclick="clearTemplatesFilters()"
+            class="border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs px-2.5 py-1.5 rounded-lg whitespace-nowrap"
+          >
+            Limpar
+          </button>
+        </div>
+
         <div id="templatesList" class="space-y-2"></div>
       </div>
     </div>
@@ -444,11 +499,31 @@
     const STORAGE_KEY_USERS = 'rastreio_users_v1';
 
     const DEFAULT_TEMPLATES = [
-      { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
+      // Em separação (5)
+      { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Olá! Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou sua retirada em nossa loja.' },
       { id: 't2', status: 'Em separação', title: 'Confirmação de coleta agendada', text: 'Olá! Tudo bem?\nPassando para confirmar que a sua coleta está agendada.\n\nData: [Inserir data] - Horário: [Inserir horário/período]' },
-      { id: 't3', status: 'Despachado', title: 'Pedido despachado', text: 'Olá! Seu pedido foi despachado pela transportadora. Qualquer dúvida estamos à disposição!' },
-      { id: 't4', status: 'Entregue', title: 'Confirmação de entrega', text: 'Olá! Consta que seu pedido foi entregue. Deu tudo certo com o recebimento?' },
-      { id: 't5', status: 'Pós-venda concluído', title: 'Agradecimento', text: 'Agradecemos a preferência! Estamos sempre à disposição para o que precisar.' }
+      { id: 't3', status: 'Em separação', title: 'Lembrete de retirada na loja', text: 'Olá! Seu pedido já está pronto e disponível para retirada em nosso endereço. Qualquer dúvida, estamos à disposição!' },
+      { id: 't4', status: 'Em separação', title: 'Pedido em separação e conferência', text: 'Olá! Seu pedido foi confirmado e já está em separação e conferência na nossa expedição. Assim que for despachado, avisamos por aqui!' },
+      { id: 't5', status: 'Em separação', title: 'Nota Fiscal emitida', text: 'Olá! A Nota Fiscal (NF-e) do seu pedido já foi emitida. Agora seguimos com os preparativos finais para o envio.' },
+
+      // Despachado (5)
+      { id: 't6', status: 'Despachado', title: 'Pedido despachado', text: 'Olá! Seu pedido foi despachado pela transportadora. Qualquer dúvida estamos à disposição!' },
+      { id: 't7', status: 'Despachado', title: 'Previsão de entrega', text: 'Olá! Seu pedido segue em transporte com previsão estimada de entrega conforme combinado. Seguimos acompanhando!' },
+      { id: 't8', status: 'Despachado', title: 'Pedido em trânsito', text: 'Olá! Passando para informar que seu pedido continua em trânsito para a sua cidade. Qualquer novidade, te avisamos por aqui!' },
+      { id: 't9', status: 'Despachado', title: 'Aviso de possível atraso', text: 'Olá! Identificamos uma pequena oscilação no prazo da transportadora para o seu pedido, mas já estamos cobrando prioridade na entrega.' },
+      { id: 't10', status: 'Despachado', title: 'Saiu para entrega', text: 'Olá! Ótima notícia: seu pedido saiu para entrega hoje. Pedimos que mantenha alguém no local para o recebimento.' },
+
+      // Entregue (4)
+      { id: 't11', status: 'Entregue', title: 'Confirmação de entrega', text: 'Olá! Consta que seu pedido foi entregue. Deu tudo certo com o recebimento?' },
+      { id: 't12', status: 'Entregue', title: 'Conferência de volumes e itens', text: 'Olá! Confirmando a entrega do seu pedido: todos os volumes e itens chegaram em perfeito estado?' },
+      { id: 't13', status: 'Entregue', title: 'Solicitação de foto do canhoto', text: 'Olá! Tudo certo com o recebimento? Se possível, nos envie uma confirmação de que o material foi recebido corretamente.' },
+      { id: 't14', status: 'Entregue', title: 'Suporte pós-entrega', text: 'Olá! Seu pedido foi entregue com sucesso. Caso precise de qualquer auxílio técnico ou suporte na utilização, estamos à disposição!' },
+
+      // Pós-venda concluído (4)
+      { id: 't15', status: 'Pós-venda concluído', title: 'Agradecimento', text: 'Agradecemos a preferência! Estamos sempre à disposição para o que precisar.' },
+      { id: 't16', status: 'Pós-venda concluído', title: 'Pesquisa de satisfação', text: 'Olá! De 0 a 10, como você avalia a sua experiência de compra e entrega com a nossa equipe? Seu feedback é muito importante!' },
+      { id: 't17', status: 'Pós-venda concluído', title: 'Convite para próximo pedido', text: 'Obrigado por confiar na VHL! Sempre que precisar de novos materiais ou reposição, é só nos chamar por aqui.' },
+      { id: 't18', status: 'Pós-venda concluído', title: 'Encerramento do atendimento', text: 'Atendimento pós-venda concluído com sucesso! Agradecemos pela parceria e desejamos ótimos negócios.' }
     ];
 
     let orders = [];
@@ -487,20 +562,35 @@
     }
 
     function toggleTopMenu() {
-      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
+      const dd = document.getElementById('topMenuDropdown');
+      if (dd) dd.classList.toggle('hidden');
     }
 
     function closeTopMenu() {
-      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+      const dd = document.getElementById('topMenuDropdown');
+      if (dd) dd.classList.add('hidden');
     }
 
-    document.addEventListener('click', (e) => {
-      const btn = document.getElementById('topMenuBtn');
-      const menu = document.getElementById('topMenuDropdown');
-      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
-        menu.classList.add('hidden');
+    function toggleExtraFilters() {
+      const panel = document.getElementById('extraFiltersPanel');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
       }
-    });
+    }
+
+    function updateExtraFiltersBadge() {
+      const badge = document.getElementById('extraFiltersBadge');
+      if (!badge) return;
+      const hasDate = !!(document.getElementById('dateFrom')?.value || document.getElementById('dateTo')?.value);
+      const hasMsg = !!(document.getElementById('messageFilter')?.value || '').trim();
+      badge.classList.toggle('hidden', !(hasDate || hasMsg));
+    }
 
     function clearFilters() {
       document.getElementById('searchInput').value = '';
@@ -712,6 +802,7 @@
       const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
       const dateFrom = document.getElementById('dateFrom')?.value || '';
       const dateTo = document.getElementById('dateTo')?.value || '';
+      updateExtraFiltersBadge();
 
       document.getElementById('kpiTotal').textContent = orders.length;
       document.getElementById('kpiSep').textContent = orders.filter(o => o.status === 'Em separação').length;
@@ -771,48 +862,48 @@
       if (viewMode === 'list') {
         container.className = 'block';
         container.innerHTML = `
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+          <div class="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wide text-[11px]">
-                  <th class="px-4 py-3 font-semibold">Pedido</th>
-                  <th class="px-4 py-3 font-semibold">Cliente / Destino</th>
-                  <th class="px-4 py-3 font-semibold">Status</th>
-                  <th class="px-4 py-3 font-semibold">Transportadora</th>
-                  <th class="px-4 py-3 font-semibold">Previsão</th>
-                  <th class="px-4 py-3 font-semibold">Anexos</th>
-                  <th class="px-4 py-3 font-semibold text-right">Ações</th>
+                <tr class="bg-slate-100 border-b-2 border-slate-300 text-slate-700 uppercase tracking-wide text-[11px]">
+                  <th class="px-5 py-3.5 font-semibold">Pedido</th>
+                  <th class="px-5 py-3.5 font-semibold">Cliente / Destino</th>
+                  <th class="px-5 py-3.5 font-semibold">Status</th>
+                  <th class="px-5 py-3.5 font-semibold">Transportadora</th>
+                  <th class="px-5 py-3.5 font-semibold">Previsão</th>
+                  <th class="px-5 py-3.5 font-semibold">Anexos</th>
+                  <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-300/70">
                 ${filtered.map(o => {
                   const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
                   return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                      <td class="px-4 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap">#${o.orderNumber || '---'}</td>
-                      <td class="px-4 py-3">
-                        <p class="font-bold text-slate-900">${o.client}</p>
-                        <p class="text-[11px] text-slate-500">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
+                    <tr class="odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/60 transition">
+                      <td class="px-5 py-4 font-mono font-bold text-slate-800 whitespace-nowrap">#${o.orderNumber || '---'}</td>
+                      <td class="px-5 py-4 min-w-[200px]">
+                        <p class="font-bold text-slate-900 text-[13px] leading-snug">${o.client}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap">
-                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
+                      <td class="px-5 py-4 whitespace-nowrap">
+                        <span class="text-[11px] font-semibold px-3 py-1 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
                       </td>
-                      <td class="px-4 py-3 text-slate-600">${o.carrier || '—'}</td>
-                      <td class="px-4 py-3 whitespace-nowrap text-slate-600">
+                      <td class="px-5 py-4 text-slate-700">${o.carrier || '—'}</td>
+                      <td class="px-5 py-4 whitespace-nowrap text-slate-700">
                         ${o.etaDate ? `${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}` : '—'}
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap">
-                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'} px-2.5 py-1 rounded-lg text-xs font-medium transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
+                      <td class="px-5 py-4 whitespace-nowrap">
+                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'} px-2.5 py-1.5 rounded-lg text-xs font-medium transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
                           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                           <span>Anexos</span>
                           ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : ''}
                         </button>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap text-right">
-                        <div class="inline-flex items-center gap-1.5">
-                          <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-lg">Editar</button>
-                          <button onclick="openHistoryModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 rounded-lg">Zap</button>
-                          <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50/70 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 px-2 py-1 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
+                      <td class="px-5 py-4 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center gap-2">
+                          <button onclick="openOrderModal('${o.id}')" class="border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium px-3 py-1.5 rounded-lg">Editar</button>
+                          <button onclick="openHistoryModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">Zap</button>
+                          <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-1.5 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                           </button>
                         </div>
@@ -827,32 +918,32 @@
         return;
       }
 
-      container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5';
+      container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
       container.innerHTML = filtered.map(o => {
         const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
         return `
-        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+        <article class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
-              <span class="text-xs font-mono text-slate-500">#${o.orderNumber || '---'}</span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold px-3 py-1 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
+              <span class="text-xs font-mono font-semibold text-slate-600">#${o.orderNumber || '---'}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-sm leading-snug">${o.client}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
-            <div class="mt-2.5 text-xs text-slate-600 space-y-0.5">
-              ${o.carrier ? `<p><strong>Transportadora:</strong> ${o.carrier}</p>` : ''}
-              ${o.phone ? `<p><strong>Telefone:</strong> ${o.phone}</p>` : ''}
-              ${o.etaDate ? `<p><strong>Previsão:</strong> ${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}</p>` : ''}
+            <h3 class="font-bold text-slate-900 text-[15px] leading-snug">${o.client}</h3>
+            <p class="text-xs text-slate-500 mt-1">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
+            <div class="mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5">
+              ${o.carrier ? `<p><strong class="text-slate-800">Transportadora:</strong> ${o.carrier}</p>` : ''}
+              ${o.phone ? `<p><strong class="text-slate-800">Telefone:</strong> ${o.phone}</p>` : ''}
+              ${o.etaDate ? `<p><strong class="text-slate-800">Previsão:</strong> ${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}</p>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
-            <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg">Editar</button>
-            <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'} text-xs font-medium px-2.5 py-1.5 rounded-lg transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-200">
+            <button onclick="openOrderModal('${o.id}')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl">Editar</button>
+            <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1.5 border ${attCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'} text-xs font-medium px-3 py-2 rounded-xl transition" title="${attCount > 0 ? `${attCount} anexo(s)` : 'Adicionar anexo'}">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
               ${attCount > 0 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${attCount}</span>` : '<span>0</span>'}
             </button>
-            <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Histórico / Zap</button>
-            <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50/70 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-1.5 rounded-lg transition" title="Excluir pedido" aria-label="Excluir pedido">
+            <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">Histórico / Zap</button>
+            <button onclick="deleteOrder('${o.id}')" class="inline-flex items-center justify-center border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 p-2 rounded-xl transition" title="Excluir pedido" aria-label="Excluir pedido">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
           </div>
@@ -1271,7 +1362,21 @@
 
     function renderTemplatesList() {
       const el = document.getElementById('templatesList');
-      el.innerHTML = templates.map(t => `
+      const q = (document.getElementById('tplSearchInput')?.value || '').trim().toLowerCase();
+      const sf = document.getElementById('tplFilterStatus')?.value || '';
+
+      const filtered = templates.filter(t => {
+        if (sf && t.status !== sf) return false;
+        if (!q) return true;
+        return `${t.title || ''} ${t.text || ''} ${t.status || ''}`.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum modelo encontrado para este filtro.</p>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(t => `
         <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">
           <div class="min-w-0">
             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadgeClass(t.status)}">${t.status}</span>
@@ -1281,6 +1386,14 @@
           <button onclick="deleteTemplate('${t.id}')" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs shrink-0">Excluir</button>
         </div>
       `).join('');
+    }
+
+    function clearTemplatesFilters() {
+      const s = document.getElementById('tplSearchInput');
+      const f = document.getElementById('tplFilterStatus');
+      if (s) s.value = '';
+      if (f) f.value = '';
+      renderTemplatesList();
     }
 
     function handleAddTemplate(e) {
@@ -1305,6 +1418,15 @@
       populateHistoryTemplateSelect();
       populateMessageFilterOptions();
       showToast('Modelo removido.');
+    }
+
+    function restoreDefaultTemplates() {
+      templates = [...DEFAULT_TEMPLATES];
+      saveTemplates();
+      renderTemplatesList();
+      populateHistoryTemplateSelect();
+      populateMessageFilterOptions();
+      showToast('18 modelos padrão restaurados!');
     }
 
     function loadUsers() {
