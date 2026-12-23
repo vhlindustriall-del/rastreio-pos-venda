@@ -43,6 +43,9 @@
           <button onclick="closeTopMenu(); openTemplatesModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
             <span>💬</span> Modelos de Mensagens
           </button>
+          <button onclick="closeTopMenu(); openUsersModal();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+            <span>👥</span> Usuários
+          </button>
           <div class="border-t border-slate-100 my-1"></div>
           <button onclick="closeTopMenu(); exportCsv();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
             <span>⬇️</span> Exportar CSV
@@ -52,6 +55,10 @@
           </button>
           <button onclick="closeTopMenu(); document.getElementById('restoreJsonInput').click();" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
             <span>📂</span> Restaurar JSON
+          </button>
+          <div class="border-t border-slate-100 my-1"></div>
+          <button onclick="closeTopMenu(); handleLogout();" class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
+            <span>🚪</span> Sair
           </button>
         </div>
         <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleRestoreJson(event)" />
@@ -279,13 +286,77 @@
     </div>
   </div>
 
+  <!-- Modal Gerenciador de Usuários -->
+  <div id="usersModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="font-bold text-slate-900">Gerenciador de Usuários</h2>
+          <p class="text-xs text-slate-500">Cadastro, edição, perfis (Admin/Operador) e status</p>
+        </div>
+        <button onclick="closeUsersModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <form id="userForm" onsubmit="handleSaveUser(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <input type="hidden" id="uId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="uName" required placeholder="Nome completo" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <input id="uEmail" required type="email" placeholder="E-mail" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <select id="uRole" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+              <option value="Operador">Operador</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <select id="uStatus" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="submit" id="uSubmitBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">+ Adicionar Usuário</button>
+            <button type="button" id="uCancelEditBtn" onclick="resetUserForm()" class="hidden text-xs text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg">Cancelar edição</button>
+          </div>
+        </form>
+        <div id="usersList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-[60]"></div>
+
+  <!-- Modal de Login (Firebase Auth) -->
+  <div id="authModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[70] items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-6 pt-6 pb-4 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-sm mb-3">🚚</div>
+        <h2 class="font-bold text-slate-900 text-lg">Rastreio Pós-Venda</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Entre com sua conta para acessar os pedidos na nuvem</p>
+      </div>
+      <form onsubmit="handleFirebaseLogin(event)" class="px-6 pb-6 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">E-mail</label>
+          <input id="authEmail" type="email" required placeholder="seu@email.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Senha</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="authError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <button id="authSubmitBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
+          Entrar
+        </button>
+        <button type="button" onclick="handlePasswordReset()" class="w-full text-xs text-slate-500 hover:text-blue-600 py-1 transition">
+          Esqueci minha senha / Recuperar acesso
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY_ORDERS = 'rastreio_orders_v1';
     const STORAGE_KEY_TEMPLATES = 'rastreio_templates_v1';
     const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
+    const STORAGE_KEY_USERS = 'rastreio_users_v1';
 
     const DEFAULT_TEMPLATES = [
       { id: 't1', status: 'Em separação', title: 'Aguardando coleta / retirada', text: 'Seu pedido já está separado, conferido e pronto! Aguardando apenas a coleta da transportadora ou retirada em nossa loja.' },
@@ -297,6 +368,7 @@
 
     let orders = [];
     let templates = [];
+    let users = [];
     let activeHistoryOrderId = null;
 
     function getLocalDateIso() {
@@ -558,6 +630,10 @@
       saveOrders();
       closeOrderModal();
       renderOrders();
+      if (window.saveOrderToCloud) {
+        const savedOrder = id ? orders.find(x => x.id === id) : orders[0];
+        if (savedOrder) window.saveOrderToCloud(savedOrder);
+      }
     }
 
     function deleteOrder(id) {
@@ -566,6 +642,7 @@
       addFbUsage('delete', 1);
       saveOrders();
       renderOrders();
+      if (window.deleteOrderFromCloud) window.deleteOrderFromCloud(id);
       showToast('Pedido excluído.');
     }
 
@@ -699,6 +776,7 @@
       saveOrders();
       renderHistoryList(o);
       renderOrders();
+      if (window.saveOrderToCloud) window.saveOrderToCloud(o);
       showToast('Etapa registrada!');
     }
 
@@ -748,6 +826,123 @@
       renderTemplatesList();
       populateHistoryTemplateSelect();
       showToast('Modelo removido.');
+    }
+
+    function loadUsers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '[]');
+        users = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        users = [];
+      }
+      if (users.length === 0) {
+        users = [
+          { id: 'u_admin_1', name: 'Administrador', email: 'admin@vhl.com.br', role: 'Admin', status: 'Ativo' }
+        ];
+        saveUsers();
+      }
+    }
+
+    function saveUsers() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+      } catch (e) {}
+    }
+
+    function openUsersModal() {
+      resetUserForm();
+      renderUsersList();
+      const m = document.getElementById('usersModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeUsersModal() {
+      const m = document.getElementById('usersModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function resetUserForm() {
+      const form = document.getElementById('userForm');
+      if (form) form.reset();
+      document.getElementById('uId').value = '';
+      document.getElementById('uSubmitBtn').textContent = '+ Adicionar Usuário';
+      document.getElementById('uCancelEditBtn').classList.add('hidden');
+    }
+
+    function renderUsersList() {
+      const el = document.getElementById('usersList');
+      if (!el) return;
+      if (!users.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum usuário cadastrado.</p>`;
+        return;
+      }
+      el.innerHTML = users.map(u => `
+        <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p class="font-semibold text-xs text-slate-900">${u.name}</p>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${u.role === 'Admin' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}">${u.role}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${u.status === 'Ativo' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.status}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">${u.email}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="editUser('${u.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 px-2 py-1 rounded-lg text-xs">Editar</button>
+            <button onclick="deleteUser('${u.id}')" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSaveUser(e) {
+      e.preventDefault();
+      const id = document.getElementById('uId').value;
+      const data = {
+        name: document.getElementById('uName').value.trim(),
+        email: document.getElementById('uEmail').value.trim().toLowerCase(),
+        role: document.getElementById('uRole').value,
+        status: document.getElementById('uStatus').value
+      };
+      if (id) {
+        const idx = users.findIndex(x => x.id === id);
+        if (idx >= 0) users[idx] = { ...users[idx], ...data };
+        showToast('Usuário atualizado!');
+      } else {
+        users.unshift({ id: 'u_' + Date.now(), ...data });
+        showToast('Usuário adicionado!');
+      }
+      saveUsers();
+      resetUserForm();
+      renderUsersList();
+    }
+
+    function editUser(id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('uId').value = u.id;
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uEmail').value = u.email;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uStatus').value = u.status;
+      document.getElementById('uSubmitBtn').textContent = 'Salvar Alterações';
+      document.getElementById('uCancelEditBtn').classList.remove('hidden');
+    }
+
+    function deleteUser(id) {
+      users = users.filter(u => u.id !== id);
+      saveUsers();
+      renderUsersList();
+      showToast('Usuário removido.');
+    }
+
+    function handleLogout() {
+      if (window.firebaseLogout) {
+        window.firebaseLogout();
+      } else {
+        showToast('Sessão encerrada.');
+      }
     }
 
     function openFirebaseUsageModal() {
@@ -841,6 +1036,7 @@
           if (Array.isArray(data.orders)) {
             orders = data.orders;
             saveOrders();
+            if (window.syncOrdersToCloud) window.syncOrdersToCloud();
           }
           if (Array.isArray(data.templates)) {
             templates = data.templates;
@@ -858,7 +1054,152 @@
 
     loadTemplates();
     loadOrders();
+    loadUsers();
     renderOrders();
+  </script>
+
+  <!-- Firebase Auth + Firestore (rastreio-s-c) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQh5CgMeg8ogVAngtVEdtOvZtNijd7YMY",
+      authDomain: "rastreio-s-c.firebaseapp.com",
+      projectId: "rastreio-s-c",
+      storageBucket: "rastreio-s-c.firebasestorage.app",
+      messagingSenderId: "165763461415",
+      appId: "1:165763461415:web:0f6a9d8d4b1b0570917902",
+      measurementId: "G-GHNHJBE3W3"
+    };
+
+    const appId = 'rastreio-pos-venda';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+
+    let unsubscribeOrders = null;
+
+    function openAuthModal() {
+      const m = document.getElementById('authModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const m = document.getElementById('authModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        closeAuthModal();
+        if (unsubscribeOrders) unsubscribeOrders();
+        unsubscribeOrders = onSnapshot(
+          ordersCol,
+          (snapshot) => {
+            const cloudOrders = [];
+            snapshot.forEach((d) => cloudOrders.push({ id: d.id, ...d.data() }));
+            orders = cloudOrders;
+            saveOrders();
+            addFbUsage('read', Math.max(snapshot.docChanges().length, 1));
+            renderOrders();
+          },
+          (err) => {
+            console.error('Erro ao ler pedidos do Firestore:', err);
+            showToast('Sem permissão ou erro ao sincronizar com a nuvem.');
+          }
+        );
+      } else {
+        if (unsubscribeOrders) {
+          unsubscribeOrders();
+          unsubscribeOrders = null;
+        }
+        openAuthModal();
+      }
+    });
+
+    window.handleFirebaseLogin = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast('Conectado à nuvem!');
+      } catch (err) {
+        errEl.textContent = 'E-mail ou senha inválidos. Verifique seus dados.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    };
+
+    window.handlePasswordReset = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const errEl = document.getElementById('authError');
+      if (!email) {
+        errEl.textContent = 'Digite seu e-mail acima para receber o link de recuperação.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        errEl.classList.add('hidden');
+        showToast('Link de recuperação enviado para seu e-mail!');
+      } catch (err) {
+        errEl.textContent = 'Não foi possível enviar o e-mail de recuperação.';
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.firebaseLogout = async () => {
+      try {
+        await signOut(auth);
+        showToast('Sessão encerrada.');
+      } catch (err) {
+        showToast('Erro ao sair.');
+      }
+    };
+
+    window.saveOrderToCloud = async (orderObj) => {
+      if (!auth.currentUser || !orderObj || !orderObj.id) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderObj.id), orderObj);
+      } catch (err) {
+        console.error('Erro ao salvar pedido na nuvem:', err);
+        showToast('Erro ao sincronizar pedido na nuvem.');
+      }
+    };
+
+    window.deleteOrderFromCloud = async (orderId) => {
+      if (!auth.currentUser || !orderId) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId));
+      } catch (err) {
+        console.error('Erro ao excluir pedido na nuvem:', err);
+      }
+    };
+
+    window.syncOrdersToCloud = async () => {
+      if (!auth.currentUser) return;
+      for (const o of orders) {
+        if (o && o.id) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
+          addFbUsage('write', 1);
+        }
+      }
+    };
   </script>
 </body>
 </html>
