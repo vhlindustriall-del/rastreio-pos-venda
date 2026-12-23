@@ -83,6 +83,18 @@
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-4">
 
+    <!-- Alerta de Armazenamento Firebase (>= 70%) -->
+    <div id="fbStorageBanner" class="hidden rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="fbStorageBannerIcon" class="text-lg shrink-0">⚠️</span>
+        <p id="fbStorageBannerText" class="font-medium"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openFbUsageModal()" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-current/20 text-xs font-semibold cursor-pointer transition">Ver orientações</button>
+        <button type="button" onclick="dismissFbStorageBanner()" title="Dispensar aviso" class="text-current/70 hover:text-current text-lg leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+    </div>
+
     <!-- KPIs Interativos (3 por linha no celular, 6 no desktop) -->
     <section class="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3">
       <button type="button" id="kpiCard_all" onclick="setStatusFilter('')" class="text-left bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer">
@@ -357,7 +369,7 @@
 
   <!-- Modal: Anexos -->
   <div id="attachmentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
         <div>
           <h2 class="text-base font-bold text-slate-900">Anexos do Pedido</h2>
@@ -467,8 +479,8 @@
 
   <!-- Modal: Uso do Firebase -->
   <div id="fbUsageModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
         <h2 class="text-base font-bold text-slate-900">Uso do Firebase (Hoje)</h2>
         <button type="button" onclick="closeModal('fbUsageModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
@@ -476,7 +488,37 @@
         <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Leituras</span><strong id="fbReads">0</strong></div>
         <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Escritas</span><strong id="fbWrites">0</strong></div>
         <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Exclusões</span><strong id="fbDeletes">0</strong></div>
-        <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span class="text-slate-600">Espaço estimado (pedidos)</span><strong id="fbStorage">0 KB</strong></div>
+        <div class="p-3 bg-slate-50 rounded-xl space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-slate-600">Espaço estimado (pedidos)</span>
+            <strong id="fbStorage">0 KB (0.00%)</strong>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="fbStorageBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span id="fbStoragePctText">0.00% utilizado</span>
+            <span>Limite gratuito: 1 GB</span>
+          </div>
+        </div>
+        <div id="fbStorageAlert" class="hidden rounded-xl border p-3.5 space-y-2.5 text-xs">
+          <div class="flex items-start gap-2">
+            <span id="fbStorageAlertIcon" class="text-base leading-none shrink-0">⚠️</span>
+            <div class="space-y-1">
+              <p id="fbStorageAlertTitle" class="font-bold text-sm"></p>
+              <p class="opacity-90">Para continuar usando o Firebase no plano gratuito (Spark — até 1 GB) sem bloqueios, siga estas orientações:</p>
+            </div>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 opacity-95">
+            <li><strong>Faça um Backup JSON</strong> antes de limpar dados antigos (<em>Menu → Backup JSON</em>).</li>
+            <li><strong>Remova anexos pesados</strong> (PDFs e imagens) de pedidos antigos já em <em>Pós-venda concluído</em> — eles consomem a maior parte do espaço.</li>
+            <li><strong>Exclua pedidos antigos</strong> já arquivados no backup para liberar espaço na nuvem.</li>
+            <li><strong>Evite duplicações</strong> ao restaurar backups e mantenha imagens leves ao anexar.</li>
+          </ul>
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="exportJsonBackup()" class="px-3 py-1.5 rounded-lg bg-white border border-current/25 font-semibold hover:bg-slate-50 cursor-pointer transition">💾 Fazer Backup JSON agora</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -736,13 +778,70 @@
       try { localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u)); } catch (e) {}
     }
 
+    let fbStorageBannerDismissed = false;
+
+    function getFbStorageMetrics() {
+      const bytes = new Blob([JSON.stringify(orders)]).size;
+      const limitBytes = 1024 * 1024 * 1024; // 1 GB (limite gratuito Firestore)
+      const pct = Math.min(100, (bytes / limitBytes) * 100);
+      const pctStr = pct.toFixed(2) + '%';
+      const level = pct >= 90 ? 'critical' : pct >= 70 ? 'warning' : 'ok';
+      return { bytes, limitBytes, pct, pctStr, level };
+    }
+
+    function dismissFbStorageBanner() {
+      fbStorageBannerDismissed = true;
+      document.getElementById('fbStorageBanner')?.classList.add('hidden');
+    }
+
+    function updateFbStorageBanner() {
+      const banner = document.getElementById('fbStorageBanner');
+      if (!banner) return;
+      const m = getFbStorageMetrics();
+      if (m.level === 'ok' || fbStorageBannerDismissed) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const isCrit = m.level === 'critical';
+      banner.className = `rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm shadow-sm ${
+        isCrit ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'
+      }`;
+      document.getElementById('fbStorageBannerIcon').textContent = isCrit ? '🚨' : '⚠️';
+      document.getElementById('fbStorageBannerText').textContent = isCrit
+        ? `Uso crítico do Firebase: ${m.pctStr} (${formatBytes(m.bytes)} de 1 GB). Libere espaço para evitar bloqueios no plano gratuito.`
+        : `Atenção: armazenamento do Firebase atingiu ${m.pctStr} (${formatBytes(m.bytes)} de 1 GB) do limite gratuito.`;
+    }
+
     function openFbUsageModal() {
       const u = getFbUsage();
       document.getElementById('fbReads').textContent = u.read || 0;
       document.getElementById('fbWrites').textContent = u.write || 0;
       document.getElementById('fbDeletes').textContent = u.del || 0;
-      const bytes = new Blob([JSON.stringify(orders)]).size;
-      document.getElementById('fbStorage').textContent = formatBytes(bytes);
+      const m = getFbStorageMetrics();
+      document.getElementById('fbStorage').textContent = `${formatBytes(m.bytes)} (${m.pctStr})`;
+      document.getElementById('fbStoragePctText').textContent = `${m.pctStr} utilizado`;
+      const bar = document.getElementById('fbStorageBar');
+      if (bar) {
+        bar.style.width = `${Math.max(m.bytes > 0 ? 1 : 0, m.pct)}%`;
+        bar.className = `h-full rounded-full transition-all duration-300 ${
+          m.level === 'critical' ? 'bg-red-600' : m.level === 'warning' ? 'bg-amber-500' : 'bg-blue-600'
+        }`;
+      }
+      const alertBox = document.getElementById('fbStorageAlert');
+      if (alertBox) {
+        if (m.level === 'ok') {
+          alertBox.classList.add('hidden');
+        } else {
+          const isCrit = m.level === 'critical';
+          alertBox.className = `rounded-xl border p-3.5 space-y-2.5 text-xs ${
+            isCrit ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'
+          }`;
+          document.getElementById('fbStorageAlertIcon').textContent = isCrit ? '🚨' : '⚠️';
+          document.getElementById('fbStorageAlertTitle').textContent = isCrit
+            ? `Uso crítico (${m.pctStr}): ação recomendada imediata`
+            : `Atenção (${m.pctStr}): armazenamento acima de 70%`;
+        }
+      }
       openModal('fbUsageModal');
     }
 
@@ -988,6 +1087,7 @@
     }
 
     function renderOrders() {
+      updateFbStorageBanner();
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const sf = activeStatusFilter;
       const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
@@ -1638,6 +1738,10 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               <span>Visualizar</span>
             </button>
+            <button type="button" onclick="shareAttachment(${idx})" title="Compartilhar anexo" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span class="hidden sm:inline">Compartilhar</span>
+            </button>
             ${iconDeleteBtnHtml(`deleteAttachment(${idx})`, 'Excluir anexo')}
           </div>
         </div>`;
@@ -1653,14 +1757,85 @@
       }
     }
 
-    function dataUrlToBlobUrl(dataUrl) {
+    function dataUrlToBlob(dataUrl) {
       const parts = String(dataUrl).split(',');
       const mimeMatch = (parts[0] || '').match(/data:([^;]+)/i);
       const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
       const bin = atob(parts[1] || '');
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      return new Blob([bytes], { type: mime });
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      return URL.createObjectURL(dataUrlToBlob(dataUrl));
+    }
+
+    async function shareAttachment(idx) {
+      const o = orders.find(x => x.id === currentAttachmentsOrderId);
+      const att = o?.attachments?.[idx];
+      if (!att) return;
+      const rawSrc = att.dataUrl || att.url || '';
+      if (!isSafeMediaSrc(rawSrc)) {
+        showToast('Arquivo indisponível para compartilhamento.');
+        return;
+      }
+
+      const rawName = (att.name || 'anexo').trim();
+      let blob;
+      try {
+        if (rawSrc.startsWith('data:')) {
+          blob = dataUrlToBlob(rawSrc);
+        } else {
+          const res = await fetch(rawSrc);
+          blob = await res.blob();
+        }
+      } catch (e) {
+        if (navigator.share && !rawSrc.startsWith('data:')) {
+          try {
+            await navigator.share({ title: rawName, url: rawSrc });
+            return;
+          } catch (err) {
+            if (err?.name === 'AbortError') return;
+          }
+        }
+        showToast('Não foi possível preparar o anexo para compartilhar.');
+        return;
+      }
+
+      const mime = att.type || blob.type || 'application/octet-stream';
+      const extFromMime = mime === 'application/pdf' ? '.pdf'
+        : mime === 'image/png' ? '.png'
+        : mime === 'image/webp' ? '.webp'
+        : mime.startsWith('image/') ? '.jpg' : '';
+      const fileName = /\.[a-z0-9]{2,5}$/i.test(rawName) ? rawName : `${rawName}${extFromMime}`;
+      const file = new File([blob], fileName, { type: mime });
+      const shareTitle = o.orderNumber ? `Pedido #${o.orderNumber} — ${fileName}` : fileName;
+
+      if (navigator.share) {
+        try {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: shareTitle,
+              text: o.client ? `${o.client}${o.orderNumber ? ` (Pedido #${o.orderNumber})` : ''}` : fileName
+            });
+            return;
+          }
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      showToast('Compartilhamento direto indisponível neste navegador. Arquivo baixado!');
     }
 
     function previewAttachment(idx) {
