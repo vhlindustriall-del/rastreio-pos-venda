@@ -121,6 +121,10 @@
         <button onclick="clearFilters()" class="border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm px-3 py-2 rounded-xl whitespace-nowrap">
           Limpar filtros
         </button>
+        <div class="inline-flex border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
+          <button id="viewCardsBtn" type="button" onclick="setViewMode('cards')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-xs" title="Visualizar em Cards">⊞ Cards</button>
+          <button id="viewListBtn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition text-slate-500 hover:text-slate-800" title="Visualizar em Lista">☰ Lista</button>
+        </div>
       </div>
     </section>
 
@@ -324,6 +328,41 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-[60]"></div>
 
+  <!-- Modal Anexos do Pedido -->
+  <div id="attachmentsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="font-bold text-slate-900">Anexos do Pedido</h2>
+          <p id="attachmentsSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeAttachmentsModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <label class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 hover:border-blue-400 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-4 cursor-pointer transition text-sm font-medium">
+          <span>📎</span> Adicionar imagem ou PDF (imagens são compactadas automaticamente)
+          <input type="file" id="attachmentFileInput" accept="image/*,application/pdf" class="hidden" onchange="handleAddAttachment(event)" />
+        </label>
+        <div id="attachmentsList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pré-visualização de Anexo -->
+  <div id="attachmentPreviewModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[65] items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100">
+        <h3 id="previewTitle" class="font-semibold text-sm text-slate-900 truncate">Pré-visualização</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewOpenLink" href="#" target="_blank" class="text-xs font-medium text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg">Abrir em nova aba</a>
+          <a id="previewDownloadLink" href="#" download class="text-xs font-medium bg-slate-800 text-white px-2.5 py-1.5 rounded-lg">Baixar</a>
+          <button onclick="closeAttachmentPreview()" class="text-slate-400 hover:text-slate-600 text-xl leading-none ml-1">&times;</button>
+        </div>
+      </div>
+      <div id="previewBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-100 min-h-[260px]"></div>
+    </div>
+  </div>
+
   <!-- Modal de Login (Firebase Auth) -->
   <div id="authModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[70] items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
@@ -370,7 +409,10 @@
     let templates = [];
     let users = [];
     let activeHistoryOrderId = null;
+    let activeAttachmentOrderId = null;
+    let viewMode = localStorage.getItem('rastreio_view_mode_v1') || 'cards';
 
+    // Utilitários gerais
     function getLocalDateIso() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -378,16 +420,61 @@
 
     function formatNowBr() {
       const d = new Date();
-      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function toggleTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
+    }
+
+    function closeTopMenu() {
+      document.getElementById('topMenuDropdown')?.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('topMenuBtn');
+      const menu = document.getElementById('topMenuDropdown');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = '';
+      renderOrders();
+    }
+
+    function statusBadgeClass(status) {
+      switch (status) {
+        case 'Em separação': return 'bg-amber-100 text-amber-800';
+        case 'Despachado': return 'bg-blue-100 text-blue-800';
+        case 'Entregue': return 'bg-emerald-100 text-emerald-800';
+        case 'Pós-venda concluído': return 'bg-violet-100 text-violet-800';
+        default: return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    function isLate(o) {
+      if (!o || !o.etaDate) return false;
+      if (o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
+      return o.etaDate < getLocalDateIso();
     }
 
     function getFbUsage() {
@@ -395,7 +482,12 @@
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FB_USAGE) || '{}');
         if (raw.date === today) {
-          return { date: today, reads: Number(raw.reads) || 0, writes: Number(raw.writes) || 0, deletes: Number(raw.deletes) || 0 };
+          return {
+            date: today,
+            reads: Number(raw.reads) || 0,
+            writes: Number(raw.writes) || 0,
+            deletes: Number(raw.deletes) || 0
+          };
         }
       } catch (e) {}
       return { date: today, reads: 0, writes: 0, deletes: 0 };
@@ -406,64 +498,7 @@
       if (type === 'read') u.reads += count;
       if (type === 'write') u.writes += count;
       if (type === 'delete') u.deletes += count;
-      try {
-        localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u));
-      } catch (e) {}
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return '0 B';
-      const units = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
-    }
-
-    function toggleTopMenu() {
-      document.getElementById('topMenuDropdown')?.classList.toggle('hidden');
-    }
-    function closeTopMenu() {
-      document.getElementById('topMenuDropdown')?.classList.add('hidden');
-    }
-    document.addEventListener('click', (e) => {
-      const menu = document.getElementById('topMenuDropdown');
-      const btn = document.getElementById('topMenuBtn');
-      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
-        menu.classList.add('hidden');
-      }
-    });
-
-    function loadOrders() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
-        orders = Array.isArray(saved) ? saved : [];
-      } catch (e) {
-        orders = [];
-      }
-      if (orders.length === 0) {
-        orders = [{
-          id: 'ord_demo_1',
-          client: 'ADEMILSOM FERREIRA DA SILVA',
-          orderNumber: '06523',
-          nfe: '',
-          phone: '(64)99642-1172',
-          status: 'Em separação',
-          carrier: 'TRANSP. G5',
-          city: 'MINEIROS',
-          uf: 'GO',
-          shipDate: getLocalDateIso(),
-          etaDate: '',
-          notes: '',
-          history: [{ date: formatNowBr(), status: 'Em separação', text: 'Pedido cadastrado no sistema.' }]
-        }];
-        saveOrders();
-      }
-      if (orders.length > 0) addFbUsage('read', orders.length);
-    }
-
-    function saveOrders() {
-      try {
-        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_FB_USAGE, JSON.stringify(u)); } catch (e) {}
     }
 
     function loadTemplates() {
@@ -479,26 +514,36 @@
     }
 
     function saveTemplates() {
+      try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates)); } catch (e) {}
+    }
+
+    function loadOrders() {
       try {
-        localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates));
-      } catch (e) {}
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS) || '[]');
+        orders = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        orders = [];
+      }
+      if (orders.length > 0) {
+        addFbUsage('read', orders.length);
+      }
     }
 
-    function statusBadgeClass(status) {
-      if (status === 'Em separação') return 'bg-amber-100 text-amber-800';
-      if (status === 'Despachado') return 'bg-blue-100 text-blue-800';
-      if (status === 'Entregue') return 'bg-emerald-100 text-emerald-800';
-      return 'bg-violet-100 text-violet-800';
+    function saveOrders() {
+      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) {}
     }
 
-    function isLate(o) {
-      if (!o.etaDate || o.status === 'Entregue' || o.status === 'Pós-venda concluído') return false;
-      return o.etaDate < getLocalDateIso();
-    }
-
-    function clearFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('statusFilter').value = '';
+    function setViewMode(mode) {
+      viewMode = mode === 'list' ? 'list' : 'cards';
+      try { localStorage.setItem('rastreio_view_mode_v1', viewMode); } catch (e) {}
+      const cardsBtn = document.getElementById('viewCardsBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (cardsBtn && listBtn) {
+        const activeCls = 'bg-white text-slate-900 shadow-xs';
+        const inactiveCls = 'text-slate-500 hover:text-slate-800';
+        cardsBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${viewMode === 'cards' ? activeCls : inactiveCls}`;
+        listBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${viewMode === 'list' ? activeCls : inactiveCls}`;
+      }
       renderOrders();
     }
 
@@ -522,11 +567,70 @@
 
       const container = document.getElementById('ordersContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm bg-white border border-slate-200 rounded-2xl">Nenhum pedido encontrado.</div>`;
+        container.className = 'grid grid-cols-1';
+        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm bg-white border border-slate-200 rounded-2xl">Nenhum pedido encontrado.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(o => `
+      if (viewMode === 'list') {
+        container.className = 'block';
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wide text-[11px]">
+                  <th class="px-4 py-3 font-semibold">Pedido</th>
+                  <th class="px-4 py-3 font-semibold">Cliente / Destino</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold">Transportadora</th>
+                  <th class="px-4 py-3 font-semibold">Previsão</th>
+                  <th class="px-4 py-3 font-semibold">Anexos</th>
+                  <th class="px-4 py-3 font-semibold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map(o => {
+                  const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
+                  return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="px-4 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap">#${o.orderNumber || '---'}</td>
+                      <td class="px-4 py-3">
+                        <p class="font-bold text-slate-900">${o.client}</p>
+                        <p class="text-[11px] text-slate-500">${[o.city, o.uf].filter(Boolean).join(' - ') || 'Destino não informado'}</p>
+                      </td>
+                      <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(o.status)}">${o.status}</span>
+                      </td>
+                      <td class="px-4 py-3 text-slate-600">${o.carrier || '—'}</td>
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-600">
+                        ${o.etaDate ? `${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}` : '—'}
+                      </td>
+                      <td class="px-4 py-3 whitespace-nowrap">
+                        <button onclick="openAttachmentsModal('${o.id}')" class="inline-flex items-center gap-1 border border-slate-200 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">
+                          📎 <span>${attCount}</span>
+                        </button>
+                      </td>
+                      <td class="px-4 py-3 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-lg">Editar</button>
+                          <button onclick="openHistoryModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 rounded-lg">Zap</button>
+                          <button onclick="deleteOrder('${o.id}')" class="border border-rose-200 hover:bg-rose-50 text-rose-600 px-2 py-1 rounded-lg" title="Excluir">&times;</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5';
+      container.innerHTML = filtered.map(o => {
+        const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
+        return `
         <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -541,13 +645,15 @@
               ${o.etaDate ? `<p><strong>Previsão:</strong> ${o.etaDate.split('-').reverse().join('/')}${isLate(o) ? ' <span class="text-rose-600 font-semibold">(Atrasado)</span>' : ''}</p>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-            <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg">Editar</button>
+          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+            <button onclick="openOrderModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg">Editar</button>
+            <button onclick="openAttachmentsModal('${o.id}')" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg" title="Anexos">📎 ${attCount}</button>
             <button onclick="openHistoryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Histórico / Zap</button>
             <button onclick="deleteOrder('${o.id}')" class="border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs px-2.5 py-1.5 rounded-lg" title="Excluir">&times;</button>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openOrderModal(id = null) {
@@ -644,6 +750,157 @@
       renderOrders();
       if (window.deleteOrderFromCloud) window.deleteOrderFromCloud(id);
       showToast('Pedido excluído.');
+    }
+
+    function openAttachmentsModal(id) {
+      activeAttachmentOrderId = id;
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('attachmentsSubtitle').textContent = `${o.client} — Pedido #${o.orderNumber || '---'}`;
+      renderAttachmentsList(o);
+      const m = document.getElementById('attachmentsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAttachmentsModal() {
+      const m = document.getElementById('attachmentsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderAttachmentsList(o) {
+      const el = document.getElementById('attachmentsList');
+      const list = Array.isArray(o.attachments) ? o.attachments : [];
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum anexo adicionado a este pedido.</p>`;
+        return;
+      }
+      el.innerHTML = list.map((att, idx) => {
+        const isImg = (att.type || '').startsWith('image/') || (att.dataUrl || '').startsWith('data:image/');
+        const name = att.name || `Anexo ${idx + 1}`;
+        return `
+          <div class="border border-slate-200 rounded-xl p-2.5 flex items-center gap-3">
+            <button onclick="previewAttachment(${idx})" class="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 text-lg">
+              ${isImg ? `<img src="${att.dataUrl}" alt="${name}" class="w-full h-full object-cover" />` : '📄'}
+            </button>
+            <div class="min-w-0 flex-1">
+              <button onclick="previewAttachment(${idx})" class="text-xs font-semibold text-slate-800 hover:text-blue-600 truncate block max-w-full text-left">${name}</button>
+              <p class="text-[11px] text-slate-400">${att.size ? formatBytes(att.size) : (isImg ? 'Imagem' : 'PDF')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="previewAttachment(${idx})" class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs px-2.5 py-1 rounded-lg">Visualizar</button>
+              <button onclick="deleteAttachment(${idx})" class="text-rose-500 hover:bg-rose-50 text-xs px-2 py-1 rounded-lg">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAddAttachment(event) {
+      const file = event.target.files?.[0];
+      const o = orders.find(x => x.id === activeAttachmentOrderId);
+      if (!file || !o) return;
+      try {
+        const isImg = file.type.startsWith('image/');
+        const dataUrl = isImg ? await compressImageToDataUrl(file) : await fileToDataUrl(file);
+        const approxSize = Math.round((dataUrl.length * 3) / 4);
+        if (approxSize > 800 * 1024) {
+          showToast('Arquivo muito grande para o limite de 1 MB por pedido no Firebase.');
+          return;
+        }
+        if (!Array.isArray(o.attachments)) o.attachments = [];
+        o.attachments.push({
+          name: file.name,
+          type: isImg ? 'image/jpeg' : file.type,
+          size: approxSize,
+          dataUrl,
+          addedAt: formatNowBr()
+        });
+        addFbUsage('write', 1);
+        saveOrders();
+        renderAttachmentsList(o);
+        renderOrders();
+        if (window.saveOrderToCloud) window.saveOrderToCloud(o);
+        showToast('Anexo adicionado!');
+      } catch (e) {
+        showToast('Erro ao processar anexo.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function previewAttachment(idx) {
+      const o = orders.find(x => x.id === activeAttachmentOrderId);
+      const att = o?.attachments?.[idx];
+      if (!att || !att.dataUrl) return;
+      const isImg = (att.type || '').startsWith('image/') || att.dataUrl.startsWith('data:image/');
+      document.getElementById('previewTitle').textContent = att.name || 'Anexo';
+      const openLink = document.getElementById('previewOpenLink');
+      const dlLink = document.getElementById('previewDownloadLink');
+      openLink.href = att.dataUrl;
+      dlLink.href = att.dataUrl;
+      dlLink.download = att.name || 'anexo';
+      document.getElementById('previewBody').innerHTML = isImg
+        ? `<img src="${att.dataUrl}" alt="${att.name || ''}" class="max-h-[70vh] max-w-full rounded-lg shadow" />`
+        : `<iframe src="${att.dataUrl}" class="w-full h-[70vh] rounded-lg bg-white border border-slate-200"></iframe>`;
+      const m = document.getElementById('attachmentPreviewModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAttachmentPreview() {
+      const m = document.getElementById('attachmentPreviewModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.getElementById('previewBody').innerHTML = '';
+    }
+
+    function deleteAttachment(idx) {
+      const o = orders.find(x => x.id === activeAttachmentOrderId);
+      if (!o || !Array.isArray(o.attachments)) return;
+      o.attachments.splice(idx, 1);
+      addFbUsage('write', 1);
+      saveOrders();
+      renderAttachmentsList(o);
+      renderOrders();
+      if (window.saveOrderToCloud) window.saveOrderToCloud(o);
+      showToast('Anexo removido.');
     }
 
     async function handleImportPdf(event) {
@@ -1055,7 +1312,7 @@
     loadTemplates();
     loadOrders();
     loadUsers();
-    renderOrders();
+    setViewMode(viewMode);
   </script>
 
   <!-- Firebase Auth + Firestore (rastreio-s-c) -->
