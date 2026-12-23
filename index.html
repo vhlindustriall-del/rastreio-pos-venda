@@ -106,7 +106,6 @@
             </div>
             <div class="py-1 border-b border-slate-100">
               <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-400">Dados e Backup</p>
-              <button type="button" onclick="closeTopMenu(); document.getElementById('pdfImportInput').click();" class="w-full px-4 py-2 text-left text-xs font-semibold text-blue-700 hover:bg-blue-50">Importar Pedido de PDF</button>
               <button type="button" onclick="closeTopMenu(); exportCsv();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Exportar CSV</button>
               <button type="button" onclick="closeTopMenu(); exportBackupJson();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Baixar Backup JSON</button>
               <button type="button" onclick="closeTopMenu(); document.getElementById('backupFileInput').click();" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50">Restaurar Backup JSON</button>
@@ -209,6 +208,16 @@
       </div>
       <form id="orderForm" class="p-5 overflow-y-auto flex-1 space-y-3">
         <input id="orderId" type="hidden" />
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-blue-900">Preenchimento rápido via PDF</p>
+            <p class="text-[11px] text-blue-700/80">Importe o pedido para preencher os campos abaixo automaticamente.</p>
+          </div>
+          <button type="button" onclick="document.getElementById('pdfImportInput').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V3m0 0l-3 3m3-3l3 3"/></svg>
+            <span>Importar PDF</span>
+          </button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente *</label>
@@ -292,11 +301,6 @@
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
             <textarea id="orderNotes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Anexar arquivos (imagens ou PDF)</label>
-            <input id="orderAttachmentInput" type="file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-            <p id="orderAttachmentInfo" class="text-[11px] text-slate-500 mt-1"></p>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -741,10 +745,6 @@
     async function handlePdfImportFile(file) {
       if (!file) return;
       pendingImportedPdfFile = file;
-      document.getElementById('pdfImportFileName').textContent = file.name;
-      document.getElementById('pdfImportForm').reset();
-      document.getElementById('pdfAttachOriginal').checked = true;
-      document.getElementById('pdfStatus').value = 'Em separação';
 
       let fullText = '';
       if (window.pdfjsLib) {
@@ -769,13 +769,20 @@
       const phoneMatch = fullText.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}-?\d{4}/);
       const ufMatch = fullText.match(/\b(GO|DF|TO|MT|MS|MG|SP|RJ|ES|BA|PR|SC|RS|PA|MA|PI|CE|RN|PB|PE|AL|SE|RO|AC|AM|RR|AP)\b/);
 
-      document.getElementById('pdfOrderNumber').value = numMatch ? numMatch[1] : '';
-      document.getElementById('pdfNfe').value = nfeMatch ? nfeMatch[1] : '';
-      document.getElementById('pdfPhone').value = phoneMatch ? phoneMatch[0] : '';
-      document.getElementById('pdfUf').value = ufMatch ? ufMatch[1] : '';
-      document.getElementById('pdfClient').value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+      const clientName = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
 
-      document.getElementById('pdfImportModal').classList.remove('hidden');
+      // Alimenta diretamente o formulário de Novo/Editar Pedido
+      setVal('orderClient', clientName);
+      setVal('orderNumber', numMatch ? numMatch[1] : '');
+      setVal('orderNfe', nfeMatch ? nfeMatch[1] : '');
+      setVal('orderPhone', phoneMatch ? phoneMatch[0] : '');
+      setVal('orderUf', ufMatch ? ufMatch[1] : '');
+
+      const infoEl = document.getElementById('orderAttachmentInfo');
+      if (infoEl) infoEl.textContent = `PDF carregado: ${file.name} (será anexado ao salvar).`;
+      document.getElementById('orderModal')?.classList.remove('hidden');
+      showToast('Dados do PDF carregados no formulário!');
     }
 
     // ---------------------------------------------------------
@@ -1198,11 +1205,37 @@
     // PEDIDOS, HISTÓRICO E ANEXOS
     // ---------------------------------------------------------
     function openNewOrderModal() {
+      pendingImportedPdfFile = null;
       document.getElementById('orderModalTitle').textContent = 'Novo Pedido';
       document.getElementById('orderForm').reset();
       document.getElementById('orderId').value = '';
       document.getElementById('orderShipDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('orderAttachmentInfo').textContent = '';
+      const infoEl = document.getElementById('orderAttachmentInfo');
+      if (infoEl) infoEl.textContent = '';
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('orderModalTitle').textContent = `Editar Pedido #${o.orderNumber}`;
+      document.getElementById('orderId').value = o.id;
+      document.getElementById('orderClient').value = o.client || '';
+      document.getElementById('orderNumber').value = o.orderNumber || '';
+      document.getElementById('orderNfe').value = o.nfe || '';
+      document.getElementById('orderPhone').value = o.phone || '';
+      document.getElementById('orderStatus').value = o.status || 'Em separação';
+      document.getElementById('orderCarrier').value = o.carrier || '';
+      document.getElementById('orderTracking').value = o.tracking || '';
+      document.getElementById('orderCity').value = o.city || '';
+      document.getElementById('orderUf').value = o.uf || '';
+      document.getElementById('orderShipDate').value = o.shipDate || '';
+      document.getElementById('orderEtaDate').value = o.etaDate || '';
+      document.getElementById('orderEtaHint').textContent = o.etaAutoNote || 'Se vazio ao mudar para Despachado, calcula automático pela UF.';
+      document.getElementById('orderNotes').value = o.notes || '';
+      const atts = Array.isArray(o.attachments) ? o.attachments : [];
+      const infoEl = document.getElementById('orderAttachmentInfo');
+      if (infoEl) infoEl.textContent = atts.length ? `${atts.length} anexo(s) vinculado(s) (${formatFileSize(getTotalAttachmentsSize(o))}).` : '';
       document.getElementById('orderModal').classList.remove('hidden');
     }
 
@@ -1805,8 +1838,13 @@
           orders.unshift(targetOrder);
           showToast('Pedido cadastrado!');
         }
-        const files = document.getElementById('orderAttachmentInput').files;
+        const attachInput = document.getElementById('orderAttachmentInput');
+        const files = attachInput ? attachInput.files : null;
         if (files && files.length && targetOrder) await processFilesForOrder(targetOrder, files);
+        if (pendingImportedPdfFile && targetOrder) {
+          await processFilesForOrder(targetOrder, [pendingImportedPdfFile]);
+          pendingImportedPdfFile = null;
+        }
         saveOrders();
         closeOrderModal();
         renderAll();
