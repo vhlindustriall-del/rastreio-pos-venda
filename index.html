@@ -193,14 +193,18 @@
           <button
             id="clearFiltersBtn"
             type="button"
-            onclick="clearFilters()"
-            title="Limpar todos os filtros e busca"
-            class="border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition"
+            onclick="clearFilters(false)"
+            ondblclick="clearFilters(true)"
+            title="1 clique: limpa todos os filtros • 2 cliques: limpa e fecha o painel de filtros"
+            class="group relative border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition"
           >
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
             <span id="clearFiltersLabel">Limpar filtros</span>
+            <span class="pointer-events-none hidden sm:group-hover:block absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-medium whitespace-nowrap shadow-lg z-30">
+              1 clique: limpa filtros • 2 cliques: limpa e fecha painel
+            </span>
           </button>
 
           <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1 shrink-0">
@@ -1346,16 +1350,16 @@
           + (sortMode !== 'newest' ? 1 : 0);
 
         if (activeCount > 0) {
-          clearBtn.className = 'border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm ring-2 ring-rose-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearBtn.className = 'group relative border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm ring-2 ring-rose-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
           clearLbl.textContent = `Limpar filtros (${activeCount})`;
         } else {
-          clearBtn.className = 'border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearBtn.className = 'group relative border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
           clearLbl.textContent = 'Limpar filtros';
         }
       }
     }
 
-    function clearFilters() {
+    function clearFilters(closePanel = false) {
       document.getElementById('searchInput').value = '';
       activeStatusFilter = '';
       document.getElementById('messageFilter').value = '';
@@ -1375,6 +1379,9 @@
       if (sortEl) sortEl.value = 'newest';
       try { localStorage.setItem('rastreio_sort_mode_v1', 'newest'); } catch (e) {}
       clearDateFilters(false);
+      if (closePanel) {
+        document.getElementById('extraFiltersPanel')?.classList.add('hidden');
+      }
       renderOrders();
     }
 
