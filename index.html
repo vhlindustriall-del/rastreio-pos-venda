@@ -258,15 +258,55 @@
           <option value="without">Sem anexo</option>
         </select>
 
-        <select id="carrierFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-          <option value="">Transportadora: Todas</option>
-          <option value="with">Com transportadora</option>
-          <option value="without">Sem transportadora</option>
-        </select>
+        <div id="carrierDropdownWrap" class="relative">
+          <input type="hidden" id="carrierFilter" value="" />
+          <button
+            id="carrierTriggerBtn"
+            type="button"
+            onclick="toggleCarrierDropdown(event)"
+            class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]"
+          >
+            <span id="carrierTriggerLabel" class="truncate">Transportadora: Todas</span>
+            <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+          </button>
+          <div id="carrierDropdown" class="hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+            <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+              <input
+                id="carrierSearchInput"
+                type="search"
+                oninput="renderCarrierDropdownOptions()"
+                placeholder="🔍 Buscar transportadora..."
+                class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div id="carrierOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-0.5 text-xs"></div>
+          </div>
+        </div>
 
-        <select id="subStatusFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-          <option value="">Subcategoria: Todas</option>
-        </select>
+        <div id="subStatusDropdownWrap" class="relative">
+          <input type="hidden" id="subStatusFilter" value="" />
+          <button
+            id="subStatusTriggerBtn"
+            type="button"
+            onclick="toggleSubStatusDropdown(event)"
+            class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]"
+          >
+            <span id="subStatusTriggerLabel" class="truncate">Subcategoria: Todas</span>
+            <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+          </button>
+          <div id="subStatusDropdown" class="hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+            <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+              <input
+                id="subStatusSearchInput"
+                type="search"
+                oninput="renderSubStatusDropdownOptions()"
+                placeholder="🔍 Buscar subcategoria..."
+                class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div id="subStatusOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-0.5 text-xs"></div>
+          </div>
+        </div>
 
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
           <input id="includeConcludedFilter" type="checkbox" onchange="renderOrders()" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
@@ -448,12 +488,12 @@
     </div>
   </div>
 
-  <!-- Modal: Histórico e WhatsApp -->
+  <!-- Modal: Histórico de Processos -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Histórico e WhatsApp</h2>
+          <h2 class="text-base font-bold text-slate-900">Histórico de Processos</h2>
           <p id="historySubtitle" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
         <button type="button" onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
@@ -793,10 +833,7 @@
       sel.value = selectedValue || '';
     }
 
-    function populateSubStatusFilter() {
-      const sel = document.getElementById('subStatusFilter');
-      if (!sel) return;
-      const current = sel.value || '';
+    function getAllSubcategories() {
       const allSubs = [];
       Object.values(STATUS_SUBCATEGORIES).forEach(arr => arr.forEach(s => {
         if (!allSubs.includes(s)) allSubs.push(s);
@@ -804,22 +841,175 @@
       orders.forEach(o => {
         if (o.subStatus && !allSubs.includes(o.subStatus)) allSubs.push(o.subStatus);
       });
-      sel.innerHTML = `<option value="">Subcategoria: Todas</option>` +
-        allSubs.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
-      sel.value = current;
+      return allSubs;
+    }
+
+    function updateSubStatusTriggerLabel() {
+      const val = document.getElementById('subStatusFilter')?.value || '';
+      const lbl = document.getElementById('subStatusTriggerLabel');
+      const btn = document.getElementById('subStatusTriggerBtn');
+      if (lbl) lbl.textContent = val ? `Sub: ${val}` : 'Subcategoria: Todas';
+      if (btn) {
+        btn.className = val
+          ? 'border border-blue-400 rounded-xl px-2.5 py-1.5 text-xs bg-blue-50 text-blue-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]'
+          : 'border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]';
+      }
+    }
+
+    function renderSubStatusDropdownOptions() {
+      const listEl = document.getElementById('subStatusOptionsList');
+      if (!listEl) return;
+      const current = document.getElementById('subStatusFilter')?.value || '';
+      const q = (document.getElementById('subStatusSearchInput')?.value || '').trim().toLowerCase();
+      const allSubs = getAllSubcategories();
+      const filtered = q ? allSubs.filter(s => s.toLowerCase().includes(q)) : allSubs;
+
+      const items = [];
+      if (!q || 'todas'.includes(q)) {
+        items.push(`<button type="button" onclick="selectSubStatusFilter('')" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition ${
+          !current ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+        }">Subcategoria: Todas</button>`);
+      }
+      filtered.forEach(sub => {
+        const active = current === sub;
+        items.push(`<button type="button" onclick="selectSubStatusFilter(${safeJsArg(sub)})" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition flex items-center justify-between gap-2 ${
+          active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+        }">
+          <span class="truncate">${escapeHtml(sub)}</span>
+          ${active ? '<span class="text-blue-600 font-bold shrink-0">✓</span>' : ''}
+        </button>`);
+      });
+
+      listEl.innerHTML = items.length > 0
+        ? items.join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma subcategoria encontrada.</p>`;
+    }
+
+    function toggleSubStatusDropdown(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('carrierDropdown')?.classList.add('hidden');
+      const dd = document.getElementById('subStatusDropdown');
+      if (!dd) return;
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden');
+      if (willOpen) {
+        const inp = document.getElementById('subStatusSearchInput');
+        if (inp) {
+          inp.value = '';
+          renderSubStatusDropdownOptions();
+          setTimeout(() => inp.focus(), 20);
+        } else {
+          renderSubStatusDropdownOptions();
+        }
+      }
+    }
+
+    function selectSubStatusFilter(val) {
+      const hid = document.getElementById('subStatusFilter');
+      if (hid) hid.value = val || '';
+      updateSubStatusTriggerLabel();
+      document.getElementById('subStatusDropdown')?.classList.add('hidden');
+      renderOrders();
+    }
+
+    function populateSubStatusFilter() {
+      updateSubStatusTriggerLabel();
+      const dd = document.getElementById('subStatusDropdown');
+      if (dd && !dd.classList.contains('hidden')) {
+        renderSubStatusDropdownOptions();
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const subWrap = document.getElementById('subStatusDropdownWrap');
+      const subDd = document.getElementById('subStatusDropdown');
+      if (subDd && !subDd.classList.contains('hidden') && subWrap && !subWrap.contains(e.target)) {
+        subDd.classList.add('hidden');
+      }
+      const carWrap = document.getElementById('carrierDropdownWrap');
+      const carDd = document.getElementById('carrierDropdown');
+      if (carDd && !carDd.classList.contains('hidden') && carWrap && !carWrap.contains(e.target)) {
+        carDd.classList.add('hidden');
+      }
+    });
+
+    function updateCarrierTriggerLabel() {
+      const val = document.getElementById('carrierFilter')?.value || '';
+      const lbl = document.getElementById('carrierTriggerLabel');
+      const btn = document.getElementById('carrierTriggerBtn');
+      const text = val === 'with' ? 'Transp.: Com transportadora'
+        : val === 'without' ? 'Transp.: Sem transportadora'
+        : val ? `Transp.: ${val}` : 'Transportadora: Todas';
+      if (lbl) lbl.textContent = text;
+      if (btn) {
+        btn.className = val
+          ? 'border border-blue-400 rounded-xl px-2.5 py-1.5 text-xs bg-blue-50 text-blue-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]'
+          : 'border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]';
+      }
+    }
+
+    function renderCarrierDropdownOptions() {
+      const listEl = document.getElementById('carrierOptionsList');
+      if (!listEl) return;
+      const current = document.getElementById('carrierFilter')?.value || '';
+      const q = (document.getElementById('carrierSearchInput')?.value || '').trim().toLowerCase();
+      const carriers = [...new Set(orders.map(o => (o.carrier || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      const baseOpts = [
+        { val: '', label: 'Transportadora: Todas' },
+        { val: 'with', label: 'Com transportadora' },
+        { val: 'without', label: 'Sem transportadora' }
+      ];
+      const allOpts = [...baseOpts, ...carriers.map(c => ({ val: c, label: c }))];
+      const filtered = q ? allOpts.filter(o => o.label.toLowerCase().includes(q)) : allOpts;
+
+      listEl.innerHTML = filtered.length > 0
+        ? filtered.map(o => {
+            const active = current === o.val;
+            return `<button type="button" onclick="selectCarrierFilter(${safeJsArg(o.val)})" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition flex items-center justify-between gap-2 ${
+              active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+            }">
+              <span class="truncate">${escapeHtml(o.label)}</span>
+              ${active ? '<span class="text-blue-600 font-bold shrink-0">✓</span>' : ''}
+            </button>`;
+          }).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma transportadora encontrada.</p>`;
+    }
+
+    function toggleCarrierDropdown(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('subStatusDropdown')?.classList.add('hidden');
+      const dd = document.getElementById('carrierDropdown');
+      if (!dd) return;
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden');
+      if (willOpen) {
+        const inp = document.getElementById('carrierSearchInput');
+        if (inp) {
+          inp.value = '';
+          renderCarrierDropdownOptions();
+          setTimeout(() => inp.focus(), 20);
+        } else {
+          renderCarrierDropdownOptions();
+        }
+      }
+    }
+
+    function selectCarrierFilter(val) {
+      const hid = document.getElementById('carrierFilter');
+      if (hid) hid.value = val || '';
+      updateCarrierTriggerLabel();
+      document.getElementById('carrierDropdown')?.classList.add('hidden');
+      renderOrders();
     }
 
     function populateCarrierFilter() {
-      const sel = document.getElementById('carrierFilter');
-      if (!sel) return;
-      const current = sel.value || '';
-      const carriers = [...new Set(orders.map(o => (o.carrier || '').trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      sel.innerHTML = `<option value="">Transportadora: Todas</option>`
-        + `<option value="with">Com transportadora</option>`
-        + `<option value="without">Sem transportadora</option>`
-        + carriers.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      sel.value = current;
+      updateCarrierTriggerLabel();
+      const dd = document.getElementById('carrierDropdown');
+      if (dd && !dd.classList.contains('hidden')) {
+        renderCarrierDropdownOptions();
+      }
     }
 
     function renderQuickFilterMatches() {
@@ -1665,7 +1855,7 @@
               <div class="inline-flex items-center gap-1.5">
                 ${editBtnHtml(o.id)}
                 ${attachBtnHtml(o.id, attCount)}
-                <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+                <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" title="Histórico de Processos" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Processos</button>
                 ${iconDeleteBtnHtml(`deleteOrder(${safeJsArg(o.id)})`, 'Excluir pedido')}
               </div>
             </td>
@@ -1720,7 +1910,7 @@
           <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
             ${editBtnHtml(o.id)}
             ${attachBtnHtml(o.id, attCount)}
-            <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Histórico / Zap</button>
+            <button type="button" onclick="openHistoryModal(${safeJsArg(o.id)})" title="Histórico de Processos" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Processos</button>
             ${iconDeleteBtnHtml(`deleteOrder(${safeJsArg(o.id)})`, 'Excluir pedido')}
           </div>
         </article>`;

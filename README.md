@@ -11,7 +11,7 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
 - **Subcategorias de Status e Troca Rápida:**
   - Cada status principal possui **subcategorias** opcionais (*Separação e conferência*, *Aguardando NF-e*, *Pronto para coleta*, *Pronto para retirada na loja*, *Retirado na loja (cliente/terceiro)*, *Em trânsito*, *Em rota de entrega*, *Ocorrência / Atraso*, *Aguardando confirmação*, *Entrega confirmada*, *Atendimento encerrado* e *Pesquisa / Recompra*).
   - Badge de status clicável (`▾`) nos cards e na lista para abrir o modal **Alterar Status**, permitindo escolher **Status + Subcategoria** e usar **Confirmar**, **Limpar** ou **Cancelar**.
-  - Ao passar um pedido de **Em separação → Despachado**, o modal **Histórico e WhatsApp** abre automaticamente para anexar o canhoto/DACTE/controle de entrega ou enviar a atualização.
+  - Ao passar um pedido de **Em separação → Despachado**, o modal **Histórico de Processos** abre automaticamente para anexar o canhoto/DACTE/controle de entrega ou enviar a atualização.
 - **Visualização detalhada ao clicar no pedido:**
   - Ao clicar em um card ou linha da tabela, abre um modal com todos os dados do pedido e os botões **Editar** e **Fechar**.
 - **Ordenação por ordem de entrada, critérios múltiplos e títulos clicáveis:**
@@ -19,8 +19,8 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - No modo **Lista**, clique nos títulos das colunas (**Pedido**, **Cliente / Destino**, **Transportadora / Tel**, **Status**, **Saída / Previsão**) para ordenar em ordem crescente (`↑`) ou decrescente (`↓`).
 - **Barra de filtros compacta e painel retrátil:**
   - Busca geral por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
-  - Botão retrátil **Filtros** (com indicador azul quando há filtro extra ativo) contendo **Buscar nos filtros** (com sugestões clicáveis em 1 toque para uso rápido no celular), **Movimento do dia**, período personalizado (**De / Até**, **Hoje**, **Limpar datas**), filtros por **Anexos** (*Todos / Com anexo / Sem anexo*), **Transportadora** (*Todas / Com / Sem* ou por transportadora específica), **Subcategoria**, opção **Incluir concluídos** (para listar também entregas confirmadas e pós-venda encerrados) e **Filtrar por mensagem no histórico**.
-  - Botão **Limpar filtros** com destaque visual e contador dinâmico de filtros ativos na barra principal.
+  - Botão retrátil **Filtros** (com indicador azul quando há filtro extra ativo) contendo **Buscar nos filtros** (com sugestões clicáveis em 1 toque para uso rápido no celular), **Movimento do dia**, período personalizado (**De / Até**, **Hoje**, **Limpar datas**), filtros por **Anexos** (*Todos / Com anexo / Sem anexo*), dropdowns com **busca interna** para **Transportadora** e **Subcategoria**, opção **Incluir concluídos** (para listar também entregas confirmadas e pós-venda encerrados) e **Filtrar por mensagem no histórico**.
+  - Botão **Limpar filtros** com destaque visual, contador dinâmico de filtros ativos e **clique duplo** para limpar e fechar o painel de filtros (com legenda ao passar o mouse).
   - Alternância entre **Cards** e **Lista** com destaque azul na opção ativa, exibindo **Data de Saída**, **Previsão** e **Prazo em dias** (dias restantes, *Vence hoje*, dias de atraso ou prazo total nos concluídos).
 - **Segurança na exclusão e restauração:**
   - Modal de **Confirmação de exclusão** unificado em **todos** os botões de excluir do sistema (pedidos, anexos, modelos de mensagens e usuários), além de fechamento de modais pela tecla `Esc`.
@@ -32,7 +32,7 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - Limpeza opcional de anexos ao concluir um pedido em **Pós-venda concluído**, mantendo dados e histórico intactos.
   - Exibição do tamanho estimado/real em **KB/MB** tanto para **PDFs** quanto para **imagens** (incluindo anexos antigos sem campo `size`).
   - Pré-visualização em modal por índice com conversão para **`Blob URL`** (compatível com **Abrir em nova aba**, **Baixar** e prévia de imagens/PDFs sem bloqueio do navegador), botão **Compartilhar** ao lado de **Visualizar** (via Web Share API nativa para arquivos ou download automático como fallback) e botão **Excluir**.
-- **Histórico e WhatsApp:**
+- **Histórico de Processos e WhatsApp:**
   - Compatível com registros legados (`text`, `message`, `note`, `obs`, `description`, `msg`) e datas normalizadas no padrão brasileiro (`dd/mm/aaaa hh:mm`).
   - Ordenação do histórico do **último registro para o mais antigo**.
   - Seleção de mensagens por checkbox no histórico (com **Marcar todas** / **Limpar**) para enviar ou copiar apenas os itens desejados; caso nenhum esteja marcado e o campo de texto esteja vazio, envia todas as mensagens do histórico.
@@ -40,7 +40,7 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - Botão **📎 Anexar foto / canhoto** dentro do próprio modal, com preenchimento automático de texto na coleta, botões de **Textos Rápidos** (1 clique) e **marcação visual clicável** (`📎 Anexo: ...`) no histórico para identificar e abrir diretamente o arquivo vinculado.
   - Filtro automático de modelos conforme o status selecionado, seleção de subcategoria, botões **Copiar**, **Enviar WhatsApp** e **Registrar Etapa**.
 - **Modelos de Mensagens e Textos Rápidos:**
-  - Duas abas no modal: **Modelos de Mensagens** (**19 modelos padrão** por etapa, com **edição**, cadastro, exclusão, busca e filtro) e **Textos Rápidos** (adicionar, editar, excluir e restaurar os atalhos de 1 clique exibidos no **Histórico e WhatsApp**).
+  - Duas abas no modal: **Modelos de Mensagens** (**19 modelos padrão** por etapa, com **edição**, cadastro, exclusão, busca e filtro) e **Textos Rápidos** (adicionar, editar, excluir e restaurar os atalhos de 1 clique exibidos no **Histórico de Processos**).
 - **Preenchimento rápido e importação em lote via PDF:**
   - Importação **individual** (clique ou arrastar 1 PDF) ou **em lote / pasta** (selecionar vários PDFs ou **Importar pasta de PDFs**), com leitura via `pdf.js` e proteção contra duplicados (normalizando zeros à esquerda no nº do pedido).
   - Extração automática de **Nº Pedido** (com fallback no nome do arquivo), **Data de Saída** (`Data Pedido`), **Cliente** (`Razão Social`), **NF-e**, **Telefone** (priorizando o bloco do cliente e ignorando o telefone do cabeçalho da empresa), **Cidade/UF** (priorizando `Município:` do bloco do cliente) e **Transportadora** (`Obs: TRANSP. ...`), mantendo **Observações** em branco e **sem anexar/salvar o PDF** no armazenamento para economizar espaço no Firebase.
