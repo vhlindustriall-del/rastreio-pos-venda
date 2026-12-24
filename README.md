@@ -13,31 +13,33 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - Ordenação padrão por **Último lançamento** (priorizando `createdAt`, com fallback para `updatedAt` e `shipDate`), além de **Mais antigos**, **Cliente (A → Z)**, **Cliente (Z → A)**, **Pedido (maior → menor)** e **Previsão mais próxima**.
 - **Barra de filtros compacta e painel retrátil:**
   - Busca geral por cliente, pedido, NF-e, telefone, transportadora e texto do histórico.
-  - Botão retrátil **Filtros** (com indicador azul quando há filtro extra ativo) contendo **Movimento do dia**, período personalizado (**De / Até**, **Hoje**, **Limpar datas**) e **Filtrar por mensagem no histórico**.
+  - Botão retrátil **Filtros** (com indicador azul quando há filtro extra ativo) contendo **Movimento do dia**, período personalizado (**De / Até**, **Hoje**, **Limpar datas**), filtros por **Anexos** (*Todos / Com anexo / Sem anexo*), **Transportadora** (*Todas / Com transportadora / Sem transportadora*) e **Filtrar por mensagem no histórico**.
   - Botão **Limpar filtros** sempre acessível na barra principal.
   - Alternância entre **Cards** (espaçamento e bordas reforçadas) e **Lista** (linhas alternadas suaves e divisórias nítidas).
 - **Segurança na exclusão e restauração:**
   - Modal de **Confirmação de exclusão** unificado em **todos** os botões de excluir do sistema (pedidos, anexos, modelos de mensagens e usuários), além de fechamento de modais pela tecla `Esc`.
-  - Opção **Desfazer** no toast (e registro do último pedido excluído no `localStorage`) para restaurar rapidamente pedidos excluídos, inclusive sincronizando com o Firestore.
+  - Opção **Desfazer** no toast (6 segundos), botão dinâmico em destaque no cabeçalho (`Desfazer #...`), item dedicado no menu superior (exibindo pedido e cliente) e atalho `Ctrl + Z` / `Cmd + Z`, usando o registro do último pedido excluído no `localStorage` para restaurar rapidamente com sincronização no Firestore.
 - **Gestão Inteligente de Anexos:**
   - Botão de anexos com ícone SVG e contador quando há arquivos.
   - Suporte a **arrastar e soltar (drag & drop)** e seleção por clique.
   - **Compactação automática de imagens** (máx. `1280px`, JPEG qualidade `0.72` via `<canvas>`).
   - Exibição do tamanho estimado/real em **KB/MB** tanto para **PDFs** quanto para **imagens** (incluindo anexos antigos sem campo `size`).
-  - Pré-visualização em modal por índice com conversão para **`Blob URL`** (compatível com **Abrir em nova aba**, **Baixar** e prévia de imagens/PDFs sem bloqueio do navegador) e botão **Excluir**.
+  - Pré-visualização em modal por índice com conversão para **`Blob URL`** (compatível com **Abrir em nova aba**, **Baixar** e prévia de imagens/PDFs sem bloqueio do navegador), botão **Compartilhar** ao lado de **Visualizar** (via Web Share API nativa para arquivos ou download automático como fallback) e botão **Excluir**.
 - **Histórico e WhatsApp:**
   - Compatível com registros legados (`text`, `message`, `note`, `obs`, `description`, `msg`) e datas normalizadas no padrão brasileiro (`dd/mm/aaaa hh:mm`).
   - Ordenação do histórico do **último registro para o mais antigo**.
+  - Seleção de mensagens por checkbox no histórico (com **Marcar todas** / **Limpar**) para enviar ou copiar apenas os itens desejados; caso nenhum esteja marcado e o campo de texto esteja vazio, envia todas as mensagens do histórico.
+  - Extração automática do **primeiro telefone (à esquerda)** quando houver mais de um contato cadastrado no campo de telefone, evitando erros no envio pelo `wa.me`.
   - Filtro automático de modelos conforme o status selecionado, com botões **Copiar**, **Enviar WhatsApp** e **Registrar Etapa**.
 - **Modelos de Mensagens:**
   - **18 modelos padrão** organizados por etapa (*Em separação*, *Despachado*, *Entregue* e *Pós-venda concluído*), com botão **Restaurar 18 padrões**, cadastro de novos modelos, exclusão, **busca por texto** e **filtro por tipo/etapa**.
 - **Preenchimento rápido via PDF:**
   - Importação de PDF no topo do modal de pedido por **clique ou arrastar e soltar (drag & drop)** com leitura via `pdf.js`.
-  - Extração automática de **Nº Pedido** (com fallback no nome do arquivo), **Data de Saída** (`Data Pedido`), **Cliente** (`Razão Social`), **NF-e**, **Telefone** (priorizando o bloco do cliente e ignorando o telefone do cabeçalho da empresa), **Cidade/UF** (`Município - UF`) e **Transportadora** (`Obs: TRANSP. ...`), mantendo o campo **Observações** em branco e anexando o PDF ao salvar.
+  - Extração automática de **Nº Pedido** (com fallback no nome do arquivo), **Data de Saída** (`Data Pedido`), **Cliente** (`Razão Social`), **NF-e**, **Telefone** (priorizando o bloco do cliente e ignorando o telefone do cabeçalho da empresa), **Cidade/UF** (`Município - UF`) e **Transportadora** (`Obs: TRANSP. ...`), mantendo o campo **Observações** em branco e **sem anexar/salvar o PDF** no armazenamento para economizar espaço no Firebase.
 - **Autenticação, Usuários, Uso do Firebase e Backup:**
   - Login por **E-mail e senha** e **Recuperar acesso** via Firebase Auth, com opção **Continuar no modo local** (ou fechar com `×` / `Esc`) quando desconectado e badge clicável no cabeçalho.
   - Sincronização em tempo real com o Firestore (incluindo exclusão total de pedidos e validação do limite de ~1 MB por documento).
-  - Gerenciamento de **Usuários** (local), **Uso do Firebase** (leituras, escritas, exclusões e espaço estimado do dia), exportação **CSV** e **Backup / Restauração JSON** (com sincronização automática na nuvem quando conectado).
+  - Gerenciamento de **Usuários** (local), **Uso do Firebase** (leituras, escritas, exclusões, espaço estimado em **MB/KB e porcentagem** sobre o limite gratuito de `1 GB` com barra de progresso, além de banner na tela principal e orientações automáticas a partir de **70%** e **90%** de uso), exportação **CSV** e **Backup / Restauração JSON** (com sincronização automática na nuvem quando conectado).
 
 ## 🚀 Como Publicar no GitHub Pages
 

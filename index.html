@@ -224,6 +224,18 @@
         <button type="button" onclick="setDatesToday()" class="text-xs font-semibold text-blue-600 hover:underline px-1 cursor-pointer">Hoje</button>
         <button type="button" onclick="clearDateFilters()" class="text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline px-1 cursor-pointer">Limpar datas</button>
 
+        <select id="attachmentFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+          <option value="">Anexos: Todos</option>
+          <option value="with">Com anexo</option>
+          <option value="without">Sem anexo</option>
+        </select>
+
+        <select id="carrierFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+          <option value="">Transportadora: Todas</option>
+          <option value="with">Com transportadora</option>
+          <option value="without">Sem transportadora</option>
+        </select>
+
         <input
           id="messageFilter"
           type="text"
@@ -1026,6 +1038,8 @@
       const active = todayOnlyFilter ||
         !!(document.getElementById('dateFrom')?.value) ||
         !!(document.getElementById('dateTo')?.value) ||
+        !!(document.getElementById('attachmentFilter')?.value) ||
+        !!(document.getElementById('carrierFilter')?.value) ||
         !!(document.getElementById('messageFilter')?.value || '').trim();
       dot.classList.toggle('hidden', !active);
     }
@@ -1034,6 +1048,10 @@
       document.getElementById('searchInput').value = '';
       activeStatusFilter = '';
       document.getElementById('messageFilter').value = '';
+      const attEl = document.getElementById('attachmentFilter');
+      if (attEl) attEl.value = '';
+      const carEl = document.getElementById('carrierFilter');
+      if (carEl) carEl.value = '';
       sortMode = 'newest';
       const sortEl = document.getElementById('sortFilter');
       if (sortEl) sortEl.value = 'newest';
@@ -1131,6 +1149,8 @@
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const sf = activeStatusFilter;
       const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
+      const attFilter = document.getElementById('attachmentFilter')?.value || '';
+      const carFilter = document.getElementById('carrierFilter')?.value || '';
       const dateFrom = document.getElementById('dateFrom')?.value || '';
       const dateTo = document.getElementById('dateTo')?.value || '';
 
@@ -1152,6 +1172,18 @@
         }
 
         if (!orderMatchesDateRange(o, dateFrom, dateTo)) return false;
+
+        if (attFilter) {
+          const hasAtt = Array.isArray(o.attachments) && o.attachments.length > 0;
+          if (attFilter === 'with' && !hasAtt) return false;
+          if (attFilter === 'without' && hasAtt) return false;
+        }
+
+        if (carFilter) {
+          const hasCarrier = Boolean((o.carrier || '').trim());
+          if (carFilter === 'with' && !hasCarrier) return false;
+          if (carFilter === 'without' && hasCarrier) return false;
+        }
 
         if (mf) {
           const histText = (o.history || []).map(h => getHistoryText(h)).join(' ').toLowerCase();
