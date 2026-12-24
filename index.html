@@ -520,6 +520,24 @@
 
         <div id="historyQuickTextsBar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
 
+        <div id="historyAttachmentsSendBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-emerald-800 inline-flex items-center gap-1.5">
+              <span>📎</span>
+              <span>Marcar anexo para enviar no WhatsApp</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleAllHistoryAttachments(true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">Marcar todos</button>
+              <span class="text-emerald-300">|</span>
+              <button type="button" onclick="toggleAllHistoryAttachments(false)" class="text-slate-500 hover:underline font-medium cursor-pointer">Limpar</button>
+            </div>
+          </div>
+          <div id="historyAttachmentsSendList" class="flex flex-wrap gap-1.5"></div>
+          <p class="text-[11px] text-emerald-700/90 leading-snug">
+            💡 <strong>Como funciona:</strong> 1 imagem marcada é copiada automaticamente ao clicar em <strong>Enviar WhatsApp</strong> (cole com <kbd class="px-1 py-0.5 bg-white border border-emerald-200 rounded text-[10px] font-mono">Ctrl+V</kbd> na conversa). Para PDF ou vários anexos juntos, use <strong>Compartilhar</strong>.
+          </p>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button id="historyAttachBtn" type="button" onclick="openAttachmentsFromHistory()" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition">
             <span>📎</span>
@@ -528,6 +546,7 @@
           </button>
           <div class="flex flex-wrap justify-end gap-2">
             <button type="button" onclick="copyHistoryMessage()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium cursor-pointer">Copiar</button>
+            <button type="button" onclick="shareHistoryMessageAndAttachments()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">Compartilhar</button>
             <button type="button" onclick="sendHistoryWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Enviar WhatsApp</button>
             <button type="button" onclick="addHistoryEntry()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">Registrar Etapa</button>
           </div>
@@ -2477,10 +2496,49 @@
 
     function updateHistoryAttachBadge(o) {
       const badge = document.getElementById('historyAttachCount');
-      if (!badge) return;
-      const count = Array.isArray(o?.attachments) ? o.attachments.length : 0;
-      badge.textContent = count;
-      badge.classList.toggle('hidden', count === 0);
+      if (badge) {
+        const count = Array.isArray(o?.attachments) ? o.attachments.length : 0;
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+      }
+      renderHistoryAttachmentsSendBox(o);
+    }
+
+    function renderHistoryAttachmentsSendBox(o) {
+      const box = document.getElementById('historyAttachmentsSendBox');
+      const listEl = document.getElementById('historyAttachmentsSendList');
+      if (!box || !listEl) return;
+      const atts = Array.isArray(o?.attachments) ? o.attachments : [];
+      if (atts.length === 0) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      const prevChecked = new Set(
+        Array.from(document.querySelectorAll('#historyAttachmentsSendList .history-att-cb:checked')).map(cb => cb.value)
+      );
+      box.classList.remove('hidden');
+      listEl.innerHTML = atts.map((att, idx) => {
+        const attKey = String(att.id || idx);
+        const isChecked = prevChecked.has(attKey);
+        const rawSrc = att.dataUrl || att.url || '';
+        const isImg = (att.type || '').startsWith('image/') || rawSrc.startsWith('data:image/');
+        const name = att.name || `Anexo ${idx + 1}`;
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-xs text-slate-700 cursor-pointer transition max-w-full">
+            <input type="checkbox" value="${escapeHtml(attKey)}" data-att-idx="${idx}" ${isChecked ? 'checked' : ''} class="history-att-cb w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
+            <span class="shrink-0">${isImg ? '🖼️' : '📄'}</span>
+            <span class="truncate max-w-[180px] font-medium">${escapeHtml(name)}</span>
+            ${att.id ? `<button type="button" onclick="event.preventDefault(); event.stopPropagation(); previewOrderAttachmentById(${safeJsArg(o.id)}, ${safeJsArg(att.id)})" title="Visualizar anexo" class="text-blue-600 hover:text-blue-800 ml-0.5 shrink-0 cursor-pointer">👁</button>` : ''}
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleAllHistoryAttachments(checked) {
+      document.querySelectorAll('#historyAttachmentsSendList .history-att-cb').forEach(cb => {
+        cb.checked = !!checked;
+      });
     }
 
     function openAttachmentsFromHistory() {
@@ -2612,6 +2670,9 @@
               ? `<button type="button" onclick="event.preventDefault(); event.stopPropagation(); previewOrderAttachmentById(${safeJsArg(o.id)}, ${safeJsArg(h.attachmentId)})" title="Visualizar anexo vinculado" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 inline-flex items-center gap-1 cursor-pointer transition">📎 <span class="truncate max-w-[160px]">${escapeHtml(linkLabel)}</span></button>`
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200 inline-flex items-center gap-1">📎 <span class="truncate max-w-[160px]">${escapeHtml(linkLabel)}${h.attachmentId ? ' (removido)' : ''}</span></span>`)
           : '';
+        const whatsappBadgeHtml = h.viaWhatsApp
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">💬 Enviado por WhatsApp</span>`
+          : '';
         return `
         <label class="block border border-slate-200 rounded-xl p-3 bg-slate-50/70 hover:bg-slate-100/70 space-y-1 cursor-pointer transition">
           <div class="flex items-center justify-between gap-2">
@@ -2620,8 +2681,9 @@
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(h.status || o.status)}">${escapeHtml(h.status || o.status)}</span>
               ${h.subStatus ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white text-slate-600 border border-slate-200">${escapeHtml(h.subStatus)}</span>` : ''}
               ${linkBadgeHtml}
+              ${whatsappBadgeHtml}
             </div>
-            <span class="text-[11px] text-slate-500">${escapeHtml(formatAnyDateBr(h.date))}</span>
+            <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(formatAnyDateBr(h.date))}</span>
           </div>
           <p class="text-xs text-slate-700 whitespace-pre-wrap pl-6">${escapeHtml(getHistoryText(h))}</p>
         </label>
@@ -2630,19 +2692,14 @@
       updateHistorySelectionInfo();
     }
 
-    function addHistoryEntry() {
-      const o = orders.find(x => x.id === currentHistoryOrderId);
-      if (!o) return;
-      const status = document.getElementById('historyStatus').value;
-      const subStatus = (document.getElementById('historySubStatus')?.value || '').trim();
-      const text = document.getElementById('historyMessage').value.trim();
-      if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
+    function registerHistoryEntry(o, { status, subStatus, text, viaWhatsApp = false }) {
       const prevStatus = o.status;
       o.status = status;
       o.subStatus = subStatus;
       o.updatedAt = new Date().toISOString();
       o.history = Array.isArray(o.history) ? o.history : [];
       const entry = { date: formatNowBr(), status, subStatus, text };
+      if (viaWhatsApp) entry.viaWhatsApp = true;
       if (pendingHistoryAttachmentLink) {
         entry.hasAttachmentLink = true;
         if (pendingHistoryAttachmentLink.id) entry.attachmentId = pendingHistoryAttachmentLink.id;
@@ -2664,10 +2721,20 @@
       document.getElementById('historyMessage').value = '';
       renderHistoryList(o);
       renderOrders();
-      showToast('Etapa registrada!');
       if (status === 'Pós-venda concluído' && prevStatus !== 'Pós-venda concluído') {
         promptCleanupConcludedAttachments(o.id);
       }
+    }
+
+    function addHistoryEntry() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const status = document.getElementById('historyStatus').value;
+      const subStatus = (document.getElementById('historySubStatus')?.value || '').trim();
+      const text = document.getElementById('historyMessage').value.trim();
+      if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
+      registerHistoryEntry(o, { status, subStatus, text });
+      showToast('Etapa registrada!');
     }
 
     function buildHistoryOutgoingText(o) {
@@ -2731,16 +2798,202 @@
       return String(firstPart || '').replace(/\D/g, '');
     }
 
-    function sendHistoryWhatsApp() {
+    async function attachmentToBlobAndFile(att) {
+      const rawSrc = att?.dataUrl || att?.url || '';
+      if (!isSafeMediaSrc(rawSrc)) return null;
+      const rawName = (att.name || 'anexo').trim();
+      let blob;
+      if (rawSrc.startsWith('data:')) {
+        blob = dataUrlToBlob(rawSrc);
+      } else {
+        const res = await fetch(rawSrc);
+        blob = await res.blob();
+      }
+      const mime = att.type || blob.type || 'application/octet-stream';
+      const extFromMime = mime === 'application/pdf' ? '.pdf'
+        : mime === 'image/png' ? '.png'
+        : mime === 'image/webp' ? '.webp'
+        : mime.startsWith('image/') ? '.jpg' : '';
+      const fileName = /\.[a-z0-9]{2,5}$/i.test(rawName) ? rawName : `${rawName}${extFromMime}`;
+      const file = new File([blob], fileName, { type: mime });
+      return { blob, file, fileName, mime, isImage: mime.startsWith('image/') };
+    }
+
+    function isImageAttachment(att) {
+      const rawSrc = att?.dataUrl || att?.url || '';
+      return (att?.type || '').startsWith('image/') || rawSrc.startsWith('data:image/');
+    }
+
+    async function blobToPngBlob(blob) {
+      if (blob.type === 'image/png') return blob;
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || img.width;
+          canvas.height = img.naturalHeight || img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+        };
+        img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }
+
+    function startImageClipboardCopy(att) {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return null;
+      try {
+        const pngPromise = attachmentToBlobAndFile(att).then(item => {
+          if (!item) throw new Error('Anexo indisponível');
+          return blobToPngBlob(item.blob);
+        });
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })])
+          .then(() => true)
+          .catch(() => false);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function downloadBlobFile(blob, fileName) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    }
+
+    async function downloadSelectedWhatsAppAttachments(selectedAtts) {
+      let downloadedCount = 0;
+      for (const att of selectedAtts) {
+        try {
+          const item = await attachmentToBlobAndFile(att);
+          if (item) {
+            downloadBlobFile(item.blob, item.fileName);
+            downloadedCount++;
+          }
+        } catch (e) {}
+      }
+      return downloadedCount;
+    }
+
+    async function shareHistoryMessageAndAttachments() {
       const o = orders.find(x => x.id === currentHistoryOrderId);
       if (!o) return;
-      const digits = getPrimaryPhoneDigits(o.phone);
       const text = buildHistoryOutgoingText(o);
+      const selectedAtts = Array.from(document.querySelectorAll('#historyAttachmentsSendList .history-att-cb:checked'))
+        .map(cb => o.attachments?.[Number(cb.dataset.attIdx)])
+        .filter(Boolean);
+
+      if (!text && selectedAtts.length === 0) {
+        showToast('Digite, selecione uma mensagem ou marque um anexo primeiro.');
+        return;
+      }
+
+      const prepared = [];
+      for (const att of selectedAtts) {
+        try {
+          const item = await attachmentToBlobAndFile(att);
+          if (item) prepared.push(item);
+        } catch (e) {}
+      }
+      const files = prepared.map(p => p.file);
+      const shareTitle = o.orderNumber
+        ? `Pedido #${o.orderNumber}${o.client ? ` — ${o.client}` : ''}`
+        : (o.client || 'Histórico de Processos');
+      const shareData = { title: shareTitle };
+      if (text) shareData.text = text;
+      if (files.length > 0) shareData.files = files;
+
+      if (navigator.share && (!files.length || !navigator.canShare || navigator.canShare({ files }))) {
+        try {
+          await navigator.share(shareData);
+          const typedText = (document.getElementById('historyMessage')?.value || '').trim();
+          const status = document.getElementById('historyStatus').value;
+          const subStatus = (document.getElementById('historySubStatus')?.value || '').trim();
+          if (typedText || selectedAtts.length > 0) {
+            if (!pendingHistoryAttachmentLink && selectedAtts.length === 1) {
+              pendingHistoryAttachmentLink = { id: selectedAtts[0].id || '', name: selectedAtts[0].name || 'Anexo' };
+            }
+            const attSuffix = selectedAtts.length > 1
+              ? `\nAnexos compartilhados: ${selectedAtts.map(a => a.name || 'Anexo').join(', ')}`
+              : '';
+            const baseText = typedText || 'Anexo(s) compartilhado(s).';
+            registerHistoryEntry(o, { status, subStatus, text: `${baseText}${attSuffix}` });
+          }
+          showToast('Compartilhado com sucesso!');
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+
+      if (text && navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); } catch (e) {}
+      }
+      for (const item of prepared) {
+        downloadBlobFile(item.blob, item.fileName);
+      }
+      showToast(prepared.length > 0
+        ? 'Compartilhamento direto indisponível. Texto copiado e anexo(s) baixado(s)!'
+        : 'Compartilhamento direto indisponível neste navegador.');
+    }
+
+    async function sendHistoryWhatsApp() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const text = buildHistoryOutgoingText(o);
+      if (!text) { showToast('Digite, selecione ou possua mensagens no histórico primeiro.'); return; }
+
+      const selectedAtts = Array.from(document.querySelectorAll('#historyAttachmentsSendList .history-att-cb:checked'))
+        .map(cb => o.attachments?.[Number(cb.dataset.attIdx)])
+        .filter(Boolean);
+
+      // Inicia a cópia da imagem antes do window.open para manter o foco do documento
+      const clipboardPromise = (selectedAtts.length === 1 && isImageAttachment(selectedAtts[0]))
+        ? startImageClipboardCopy(selectedAtts[0])
+        : null;
+
+      const digits = getPrimaryPhoneDigits(o.phone);
       const phone = digits ? ((digits.startsWith('55') && digits.length >= 12) ? digits : '55' + digits) : '';
       const url = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
         : `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank', 'noopener');
+
+      const typedText = (document.getElementById('historyMessage')?.value || '').trim();
+      const checkedCount = document.querySelectorAll('#historyList .history-select-cb:checked').length;
+      const status = document.getElementById('historyStatus').value;
+      const subStatus = (document.getElementById('historySubStatus')?.value || '').trim();
+      if (!pendingHistoryAttachmentLink && selectedAtts.length === 1) {
+        pendingHistoryAttachmentLink = { id: selectedAtts[0].id || '', name: selectedAtts[0].name || 'Anexo' };
+      }
+      const attSuffix = selectedAtts.length > 1
+        ? `\nAnexos enviados: ${selectedAtts.map(a => a.name || 'Anexo').join(', ')}`
+        : '';
+      const baseText = typedText || (checkedCount > 0 ? 'Etapas selecionadas enviadas por WhatsApp.' : 'Histórico enviado por WhatsApp.');
+      registerHistoryEntry(o, { status, subStatus, text: `${baseText}${attSuffix}`, viaWhatsApp: true });
+
+      if (selectedAtts.length > 0) {
+        const copied = clipboardPromise ? await clipboardPromise : false;
+        if (copied) {
+          showToast('WhatsApp aberto! Imagem copiada — cole (Ctrl+V) na conversa.');
+        } else {
+          const count = await downloadSelectedWhatsAppAttachments(selectedAtts);
+          if (count > 0) {
+            showToast(`WhatsApp aberto! ${count} anexo(s) baixado(s) para enviar na conversa.`);
+          } else {
+            showToast('Etapa registrada e WhatsApp aberto!');
+          }
+        }
+      } else {
+        showToast('Etapa registrada e enviada por WhatsApp!');
+      }
     }
 
     // Anexos com Drag & Drop e compactação
@@ -2851,6 +3104,12 @@
       bindDropZone(document.getElementById('pdfImportDropZone'), processImportedPdfFiles, true);
     }
 
+    function toggleHistoryAttachmentFromModal(attKey, checked) {
+      const cb = Array.from(document.querySelectorAll('#historyAttachmentsSendList .history-att-cb'))
+        .find(el => el.value === String(attKey));
+      if (cb) cb.checked = !!checked;
+    }
+
     function renderAttachmentsList(o) {
       if (o?.id === currentHistoryOrderId) updateHistoryAttachBadge(o);
       const el = document.getElementById('attachmentsList');
@@ -2860,12 +3119,18 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum anexo adicionado ainda.</p>`;
         return;
       }
+      const checkedKeys = new Set(
+        Array.from(document.querySelectorAll('#historyAttachmentsSendList .history-att-cb:checked')).map(cb => cb.value)
+      );
+      const isFromHistory = o?.id === currentHistoryOrderId;
       el.innerHTML = list.map((att, idx) => {
         const rawSrc = att.dataUrl || att.url || '';
         const safeSrc = isSafeMediaSrc(rawSrc) ? escapeHtml(rawSrc) : '';
         const isImg = (att.type || '').startsWith('image/') || rawSrc.startsWith('data:image/');
         const sizeBytes = att.size || estimateDataUrlBytes(att.dataUrl);
-        return `<div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-3">
+        const attKey = String(att.id || idx);
+        const isChecked = checkedKeys.has(attKey);
+        return `<div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="previewAttachment(${idx})">
             ${isImg && safeSrc
               ? `<img src="${safeSrc}" alt="" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
@@ -2875,7 +3140,11 @@
               <p class="text-[11px] text-slate-500">${formatBytes(sizeBytes)}</p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+            ${isFromHistory ? `<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer transition">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHistoryAttachmentFromModal(${safeJsArg(attKey)}, this.checked)" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <span>WhatsApp</span>
+            </label>` : ''}
             <button type="button" onclick="previewAttachment(${idx})" title="Visualizar anexo" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               <span>Visualizar</span>
