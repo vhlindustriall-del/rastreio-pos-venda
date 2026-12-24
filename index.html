@@ -41,6 +41,16 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="headerUndoBtn" type="button" onclick="undoDeleteOrder()" title="Restaurar último pedido excluído (Ctrl+Z)" class="hidden group relative items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          <svg class="w-4 h-4 text-amber-700 group-hover:-rotate-45 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+          </svg>
+          <span id="headerUndoLabel" class="truncate max-w-[110px] sm:max-w-[150px]">Desfazer</span>
+        </button>
         <button type="button" onclick="openOrderModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-xl shadow-sm cursor-pointer transition">
           + Novo Pedido
         </button>
@@ -49,7 +59,19 @@
             <span>☰</span>
             <span class="hidden sm:inline">Menu</span>
           </button>
-          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50 text-sm">
+          <div id="topMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50 text-sm">
+            <button id="menuUndoBtn" type="button" onclick="closeTopMenu(); undoDeleteOrder()" disabled class="w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-slate-400 cursor-not-allowed transition">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                </svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold">Desfazer exclusão</span>
+                <span id="menuUndoSub" class="block text-[11px] truncate opacity-80">Nenhum pedido recente</span>
+              </span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
             <button type="button" onclick="closeTopMenu(); openFbUsageModal()" class="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer">
               <span>📊</span><span>Uso do Firebase</span>
             </button>
@@ -250,7 +272,7 @@
         <!-- Importar PDF -->
         <label id="pdfImportDropZone" class="flex items-center justify-center gap-2 border-2 border-dashed border-blue-200 bg-blue-50/60 hover:bg-blue-50 text-blue-700 rounded-xl p-3 text-sm font-semibold cursor-pointer transition text-center">
           <span>📄</span>
-          <span>Clique ou arraste o PDF do Pedido de Venda (preenchimento automático)</span>
+          <span>Clique ou arraste o PDF do Pedido de Venda (preenchimento automático — sem salvar o PDF)</span>
           <input type="file" accept="application/pdf,.pdf" onchange="handleImportPdf(event)" class="hidden" />
         </label>
 
@@ -362,7 +384,16 @@
           <button type="button" onclick="addHistoryEntry()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">Registrar Etapa</button>
         </div>
 
-        <div id="historyList" class="space-y-2.5 pt-2 border-t border-slate-100"></div>
+        <div id="historySelectionBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="historySelectionInfo" class="text-slate-500">Nenhuma marcada — enviará todas do histórico</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAllHistorySelection(true)" class="text-blue-600 hover:underline font-semibold cursor-pointer">Marcar todas</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" onclick="toggleAllHistorySelection(false)" class="text-slate-500 hover:underline font-medium cursor-pointer">Limpar</button>
+          </div>
+        </div>
+
+        <div id="historyList" class="space-y-2.5"></div>
       </div>
     </div>
   </div>
@@ -601,7 +632,6 @@
     let users = [];
     let currentHistoryOrderId = null;
     let currentAttachmentsOrderId = null;
-    let pendingImportedPdf = null;
     let viewMode = 'cards';
     let sortMode = 'newest';
     let todayOnlyFilter = false;
@@ -719,6 +749,16 @@
         if (undoBtn) undoBtn.classList.add('hidden');
       }, showUndo ? 6000 : 2800);
     }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && getLastDeletedOrder()) {
+          e.preventDefault();
+          undoDeleteOrder();
+        }
+      }
+    });
 
     function toggleTopMenu(e) {
       if (e) e.stopPropagation();
@@ -1264,7 +1304,6 @@
     }
 
     function openOrderModal(orderId = '') {
-      pendingImportedPdf = null;
       const form = document.getElementById('orderForm');
       form.reset();
       document.getElementById('orderId').value = orderId || '';
@@ -1332,11 +1371,6 @@
         history: Array.isArray(existing?.history) ? [...existing.history] : [{ date: formatNowBr(), status: newStatus, text: 'Pedido cadastrado no sistema.' }]
       };
 
-      if (pendingImportedPdf) {
-        data.attachments.push(pendingImportedPdf);
-        pendingImportedPdf = null;
-      }
-
       if (existing) {
         if (existing.status !== newStatus) {
           data.history.unshift({ date: formatNowBr(), status: newStatus, text: `Status alterado de "${existing.status}" para "${newStatus}".` });
@@ -1389,17 +1423,62 @@
           orders = orders.filter(x => x.id !== id);
           saveOrders();
           if (window.fbDeleteOrder) window.fbDeleteOrder(id);
+          updateUndoButtons();
           renderOrders();
           showToast(`Pedido #${current.orderNumber || ''} excluído.`, true);
         }
       );
     }
 
-    function undoDeleteOrder() {
-      let restored = lastDeletedOrder;
-      if (!restored) {
-        try { restored = JSON.parse(localStorage.getItem('rastreio_last_deleted_v1') || 'null'); } catch (e) {}
+    function getLastDeletedOrder() {
+      if (lastDeletedOrder) return lastDeletedOrder;
+      try {
+        const saved = JSON.parse(localStorage.getItem('rastreio_last_deleted_v1') || 'null');
+        if (saved && saved.id) return saved;
+      } catch (e) {}
+      return null;
+    }
+
+    function updateUndoButtons() {
+      const last = getLastDeletedOrder();
+      const hdrBtn = document.getElementById('headerUndoBtn');
+      const hdrLbl = document.getElementById('headerUndoLabel');
+      const menuBtn = document.getElementById('menuUndoBtn');
+      const menuSub = document.getElementById('menuUndoSub');
+
+      if (last) {
+        const num = last.orderNumber ? `#${last.orderNumber}` : 'pedido';
+        const client = last.client || 'Cliente';
+        if (hdrBtn) {
+          hdrBtn.classList.remove('hidden');
+          hdrBtn.classList.add('inline-flex');
+          hdrBtn.title = `Restaurar ${num} — ${client} (Ctrl+Z)`;
+        }
+        if (hdrLbl) hdrLbl.textContent = `Desfazer ${num}`;
+        if (menuBtn) {
+          menuBtn.disabled = false;
+          menuBtn.className = 'w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-amber-900 bg-amber-50/70 hover:bg-amber-100 cursor-pointer transition';
+          const iconWrap = menuBtn.querySelector('span');
+          if (iconWrap) iconWrap.className = 'w-7 h-7 rounded-lg bg-amber-200/80 text-amber-800 flex items-center justify-center shrink-0';
+        }
+        if (menuSub) menuSub.textContent = `${num} — ${client}`;
+      } else {
+        if (hdrBtn) {
+          hdrBtn.classList.add('hidden');
+          hdrBtn.classList.remove('inline-flex');
+        }
+        if (menuBtn) {
+          menuBtn.disabled = true;
+          menuBtn.className = 'w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-slate-400 cursor-not-allowed transition';
+          const iconWrap = menuBtn.querySelector('span');
+          if (iconWrap) iconWrap.className = 'w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0';
+        }
+        if (menuSub) menuSub.textContent = 'Nenhum pedido recente';
       }
+    }
+
+    function undoDeleteOrder() {
+      const restored = getLastDeletedOrder();
       if (!restored) { showToast('Nenhum pedido recente para restaurar.'); return; }
       lastDeletedOrder = null;
       try { localStorage.removeItem('rastreio_last_deleted_v1'); } catch (e) {}
@@ -1409,6 +1488,7 @@
         if (window.fbSaveOrder) window.fbSaveOrder(restored);
         renderOrders();
       }
+      updateUndoButtons();
       showToast(`Pedido #${restored.orderNumber || ''} restaurado!`);
     }
 
@@ -1483,15 +1563,7 @@
           document.getElementById('fUf').value = cityUf[2].toUpperCase();
         }
 
-        const dataUrl = await fileToDataUrl(file);
-        pendingImportedPdf = {
-          id: 'att_' + Date.now(),
-          name: file.name,
-          type: 'application/pdf',
-          size: file.size,
-          dataUrl
-        };
-        showToast('PDF importado! Confira os campos e salve.');
+        showToast('Dados do PDF preenchidos! (PDF não anexado para economizar espaço)');
       } catch (err) {
         showToast('Não foi possível ler o PDF.');
       }
@@ -1539,24 +1611,51 @@
       return isNaN(d.getTime()) ? 0 : d.getTime();
     }
 
+    let currentRenderedHistory = [];
+
+    function updateHistorySelectionInfo() {
+      const infoEl = document.getElementById('historySelectionInfo');
+      if (!infoEl) return;
+      const checkedCount = document.querySelectorAll('#historyList .history-select-cb:checked').length;
+      infoEl.textContent = checkedCount > 0
+        ? `${checkedCount} ${checkedCount === 1 ? 'mensagem selecionada' : 'mensagens selecionadas'} para envio`
+        : 'Nenhuma marcada — enviará todas do histórico';
+    }
+
+    function toggleAllHistorySelection(checked) {
+      document.querySelectorAll('#historyList .history-select-cb').forEach(cb => {
+        cb.checked = !!checked;
+      });
+      updateHistorySelectionInfo();
+    }
+
     function renderHistoryList(o) {
       const el = document.getElementById('historyList');
+      const bar = document.getElementById('historySelectionBar');
       if (!el) return;
       const hist = Array.isArray(o.history) ? [...o.history] : [];
       if (hist.length === 0) {
+        currentRenderedHistory = [];
+        if (bar) bar.classList.add('hidden');
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum registro ainda.</p>`;
         return;
       }
       hist.sort((a, b) => getHistorySortTime(b) - getHistorySortTime(a));
-      el.innerHTML = hist.map(h => `
-        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-1">
+      currentRenderedHistory = hist;
+      if (bar) bar.classList.remove('hidden');
+      el.innerHTML = hist.map((h, idx) => `
+        <label class="block border border-slate-200 rounded-xl p-3 bg-slate-50/70 hover:bg-slate-100/70 space-y-1 cursor-pointer transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(h.status || o.status)}">${escapeHtml(h.status || o.status)}</span>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" value="${idx}" onchange="updateHistorySelectionInfo()" class="history-select-cb w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(h.status || o.status)}">${escapeHtml(h.status || o.status)}</span>
+            </div>
             <span class="text-[11px] text-slate-500">${escapeHtml(formatAnyDateBr(h.date))}</span>
           </div>
-          <p class="text-xs text-slate-700 whitespace-pre-wrap">${escapeHtml(getHistoryText(h))}</p>
-        </div>
+          <p class="text-xs text-slate-700 whitespace-pre-wrap pl-6">${escapeHtml(getHistoryText(h))}</p>
+        </label>
       `).join('');
+      updateHistorySelectionInfo();
     }
 
     function addHistoryEntry() {
@@ -1577,35 +1676,72 @@
       showToast('Etapa registrada!');
     }
 
+    function buildHistoryOutgoingText(o) {
+      const typedText = (document.getElementById('historyMessage')?.value || '').trim();
+      const checkedIndices = Array.from(document.querySelectorAll('#historyList .history-select-cb:checked'))
+        .map(cb => Number(cb.value))
+        .filter(idx => Number.isInteger(idx) && currentRenderedHistory[idx]);
+
+      const parts = [];
+      if (typedText) parts.push(typedText);
+
+      // Se houver itens marcados, usa apenas os marcados; se não houver nenhum marcado e o campo de texto estiver vazio, envia todos
+      const itemsToInclude = checkedIndices.length > 0
+        ? checkedIndices.map(idx => currentRenderedHistory[idx])
+        : (!typedText ? currentRenderedHistory : []);
+
+      if (itemsToInclude.length > 0) {
+        const header = o?.orderNumber
+          ? `*Pedido #${o.orderNumber}${o.client ? ` — ${o.client}` : ''}*`
+          : (o?.client ? `*${o.client}*` : '');
+        const formattedItems = itemsToInclude.map(h => {
+          const st = h.status || o?.status || '';
+          const dt = formatAnyDateBr(h.date);
+          const body = getHistoryText(h);
+          return `*[${st}]*${dt ? ` (${dt})` : ''}\n${body}`;
+        });
+        if (header) parts.push(header);
+        parts.push(...formattedItems);
+      }
+
+      return parts.join('\n\n').trim();
+    }
+
     async function copyHistoryMessage() {
-      const msgEl = document.getElementById('historyMessage');
-      const text = (msgEl?.value || '').trim();
-      if (!text) { showToast('Digite ou selecione uma mensagem primeiro.'); return; }
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      const text = buildHistoryOutgoingText(o);
+      if (!text) { showToast('Digite, selecione ou possua mensagens no histórico primeiro.'); return; }
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(text);
         } else {
-          msgEl.select();
+          const tmp = document.createElement('textarea');
+          tmp.value = text;
+          document.body.appendChild(tmp);
+          tmp.select();
           document.execCommand('copy');
+          tmp.remove();
         }
         showToast('Mensagem copiada!');
       } catch (e) {
-        try {
-          msgEl.select();
-          document.execCommand('copy');
-          showToast('Mensagem copiada!');
-        } catch (err) {
-          showToast('Não foi possível copiar.');
-        }
+        showToast('Não foi possível copiar.');
       }
+    }
+
+    function getPrimaryPhoneDigits(rawPhone) {
+      const str = String(rawPhone || '').trim();
+      if (!str) return '';
+      const firstMatch = str.match(/(?:\+?55[\s-]*)?\(?\d{2}\)?[\s-]*(?:9[\s-]?)?\d{4}[-\s]?\d{4}/);
+      const firstPart = firstMatch ? firstMatch[0] : str.split(/[\/,;\|\n]|\bou\b/i)[0];
+      return String(firstPart || '').replace(/\D/g, '');
     }
 
     function sendHistoryWhatsApp() {
       const o = orders.find(x => x.id === currentHistoryOrderId);
       if (!o) return;
-      const digits = String(o.phone || '').replace(/\D/g, '');
-      const text = (document.getElementById('historyMessage').value || '').trim();
-      const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+      const digits = getPrimaryPhoneDigits(o.phone);
+      const text = buildHistoryOutgoingText(o);
+      const phone = digits ? ((digits.startsWith('55') && digits.length >= 12) ? digits : '55' + digits) : '';
       const url = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
         : `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -2077,6 +2213,7 @@
     const sortElInit = document.getElementById('sortFilter');
     if (sortElInit) sortElInit.value = sortMode;
     updateViewModeButtons();
+    updateUndoButtons();
     setupDropZone();
     renderOrders();
   </script>
