@@ -191,18 +191,23 @@
           </button>
 
           <button
+            id="clearFiltersBtn"
             type="button"
             onclick="clearFilters()"
-            class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl cursor-pointer whitespace-nowrap"
+            title="Limpar todos os filtros e busca"
+            class="border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition"
           >
-            Limpar filtros
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            <span id="clearFiltersLabel">Limpar filtros</span>
           </button>
 
-          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5">
-            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1 shrink-0">
+            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer whitespace-nowrap transition">
               ⊞ Cards
             </button>
-            <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+            <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 opacity-80 cursor-pointer whitespace-nowrap transition">
               ☰ Lista
             </button>
           </div>
@@ -211,6 +216,17 @@
 
       <!-- Painel retrátil de filtros extras -->
       <div id="extraFiltersPanel" class="hidden pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+        <div class="w-full space-y-1.5">
+          <input
+            id="extraFilterSearch"
+            type="search"
+            oninput="renderQuickFilterMatches()"
+            placeholder="🔍 Buscar nos filtros (subcategoria, transportadora, anexo)..."
+            class="w-full border border-blue-200 bg-blue-50/40 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <div id="quickFilterMatches" class="hidden flex flex-wrap gap-1.5"></div>
+        </div>
+
         <button
           type="button"
           id="todayOnlyBtn"
@@ -789,6 +805,90 @@
       sel.value = current;
     }
 
+    function populateCarrierFilter() {
+      const sel = document.getElementById('carrierFilter');
+      if (!sel) return;
+      const current = sel.value || '';
+      const carriers = [...new Set(orders.map(o => (o.carrier || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      sel.innerHTML = `<option value="">Transportadora: Todas</option>`
+        + `<option value="with">Com transportadora</option>`
+        + `<option value="without">Sem transportadora</option>`
+        + carriers.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.value = current;
+    }
+
+    function renderQuickFilterMatches() {
+      const input = document.getElementById('extraFilterSearch');
+      const box = document.getElementById('quickFilterMatches');
+      if (!input || !box) return;
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        return;
+      }
+
+      const items = [];
+      Object.values(STATUS_SUBCATEGORIES).forEach(arr => arr.forEach(s => {
+        if (!items.some(i => i.kind === 'sub' && i.value === s)) {
+          items.push({ kind: 'sub', label: `Subcategoria: ${s}`, value: s });
+        }
+      }));
+      orders.forEach(o => {
+        if (o.subStatus && !items.some(i => i.kind === 'sub' && i.value === o.subStatus)) {
+          items.push({ kind: 'sub', label: `Subcategoria: ${o.subStatus}`, value: o.subStatus });
+        }
+      });
+
+      items.push(
+        { kind: 'att', label: 'Anexos: Com anexo', value: 'with' },
+        { kind: 'att', label: 'Anexos: Sem anexo', value: 'without' },
+        { kind: 'car', label: 'Transportadora: Com transportadora', value: 'with' },
+        { kind: 'car', label: 'Transportadora: Sem transportadora', value: 'without' },
+        { kind: 'today', label: 'Movimento do dia', value: '1' },
+        { kind: 'concluded', label: 'Incluir concluídos', value: '1' }
+      );
+
+      const carriers = [...new Set(orders.map(o => (o.carrier || '').trim()).filter(Boolean))];
+      carriers.forEach(c => items.push({ kind: 'car', label: `Transp.: ${c}`, value: c }));
+
+      const matches = items.filter(it => it.label.toLowerCase().includes(q)).slice(0, 8);
+      if (matches.length === 0) {
+        box.innerHTML = `<span class="text-[11px] text-slate-400 px-1">Nenhuma opção de filtro encontrada para "${escapeHtml(input.value.trim())}".</span>`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map(m =>
+        `<button type="button" onclick="applyQuickFilterMatch(${safeJsArg(m.kind)}, ${safeJsArg(m.value)})" class="px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold cursor-pointer transition">+ ${escapeHtml(m.label)}</button>`
+      ).join('');
+      box.classList.remove('hidden');
+    }
+
+    function applyQuickFilterMatch(kind, value) {
+      if (kind === 'sub') {
+        const el = document.getElementById('subStatusFilter');
+        if (el) el.value = value;
+      } else if (kind === 'att') {
+        const el = document.getElementById('attachmentFilter');
+        if (el) el.value = value;
+      } else if (kind === 'car') {
+        const el = document.getElementById('carrierFilter');
+        if (el) el.value = value;
+      } else if (kind === 'today') {
+        todayOnlyFilter = true;
+        updateTodayOnlyBtn();
+      } else if (kind === 'concluded') {
+        const el = document.getElementById('includeConcludedFilter');
+        if (el) el.checked = true;
+      }
+      const searchEl = document.getElementById('extraFilterSearch');
+      if (searchEl) searchEl.value = '';
+      renderQuickFilterMatches();
+      renderOrders();
+    }
+
     const DEFAULT_QUICK_TEXTS = [
       { id: 'qt1', label: '📄 Canhoto NF-e', text: 'Canhoto da nota fiscal anexado na coleta da mercadoria.' },
       { id: 'qt2', label: '🚚 DACTE', text: 'DACTE anexado na coleta da mercadoria.' },
@@ -1160,12 +1260,14 @@
       const c = document.getElementById('viewCardsBtn');
       const l = document.getElementById('viewListBtn');
       if (!c || !l) return;
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm ring-1 ring-blue-600 cursor-pointer whitespace-nowrap transition';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 opacity-80 cursor-pointer whitespace-nowrap transition';
       if (viewMode === 'cards') {
-        c.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
-        l.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+        c.className = activeCls;
+        l.className = inactiveCls;
       } else {
-        l.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
-        c.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+        l.className = activeCls;
+        c.className = inactiveCls;
       }
     }
 
@@ -1223,16 +1325,34 @@
 
     function updateExtraFiltersBadge() {
       const dot = document.getElementById('extraFiltersDot');
-      if (!dot) return;
-      const active = todayOnlyFilter ||
-        !!(document.getElementById('dateFrom')?.value) ||
-        !!(document.getElementById('dateTo')?.value) ||
-        !!(document.getElementById('attachmentFilter')?.value) ||
-        !!(document.getElementById('carrierFilter')?.value) ||
-        !!(document.getElementById('subStatusFilter')?.value) ||
-        !!(document.getElementById('includeConcludedFilter')?.checked) ||
-        !!(document.getElementById('messageFilter')?.value || '').trim();
-      dot.classList.toggle('hidden', !active);
+      const extraChecks = [
+        todayOnlyFilter,
+        !!(document.getElementById('dateFrom')?.value),
+        !!(document.getElementById('dateTo')?.value),
+        !!(document.getElementById('attachmentFilter')?.value),
+        !!(document.getElementById('carrierFilter')?.value),
+        !!(document.getElementById('subStatusFilter')?.value),
+        !!(document.getElementById('includeConcludedFilter')?.checked),
+        !!(document.getElementById('messageFilter')?.value || '').trim()
+      ];
+      if (dot) dot.classList.toggle('hidden', !extraChecks.some(Boolean));
+
+      const clearBtn = document.getElementById('clearFiltersBtn');
+      const clearLbl = document.getElementById('clearFiltersLabel');
+      if (clearBtn && clearLbl) {
+        const activeCount = extraChecks.filter(Boolean).length
+          + (activeStatusFilter ? 1 : 0)
+          + ((document.getElementById('searchInput')?.value || '').trim() ? 1 : 0)
+          + (sortMode !== 'newest' ? 1 : 0);
+
+        if (activeCount > 0) {
+          clearBtn.className = 'border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm ring-2 ring-rose-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearLbl.textContent = `Limpar filtros (${activeCount})`;
+        } else {
+          clearBtn.className = 'border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearLbl.textContent = 'Limpar filtros';
+        }
+      }
     }
 
     function clearFilters() {
@@ -1247,6 +1367,9 @@
       if (subEl) subEl.value = '';
       const incEl = document.getElementById('includeConcludedFilter');
       if (incEl) incEl.checked = false;
+      const fSearchEl = document.getElementById('extraFilterSearch');
+      if (fSearchEl) fSearchEl.value = '';
+      renderQuickFilterMatches();
       sortMode = 'newest';
       const sortEl = document.getElementById('sortFilter');
       if (sortEl) sortEl.value = 'newest';
@@ -1398,6 +1521,7 @@
     function renderOrders() {
       updateFbStorageBanner();
       populateSubStatusFilter();
+      populateCarrierFilter();
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const sf = activeStatusFilter;
       const mf = (document.getElementById('messageFilter')?.value || '').trim().toLowerCase();
@@ -1454,9 +1578,10 @@
         }
 
         if (carFilter) {
-          const hasCarrier = Boolean((o.carrier || '').trim());
-          if (carFilter === 'with' && !hasCarrier) return false;
-          if (carFilter === 'without' && hasCarrier) return false;
+          const carrierVal = (o.carrier || '').trim();
+          if (carFilter === 'with' && !carrierVal) return false;
+          else if (carFilter === 'without' && carrierVal) return false;
+          else if (carFilter !== 'with' && carFilter !== 'without' && carrierVal !== carFilter) return false;
         }
 
         if (subFilter && (o.subStatus || '') !== subFilter) return false;
