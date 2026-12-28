@@ -1423,12 +1423,32 @@
     }
 
     function loadTemplates() {
+      const SEEDED_KEY = 'rastreio_templates_seeded_v1';
+      const LEGACY_DEFAULT_IDS = ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t10b','t11','t12','t13','t14','t15','t16','t17','t18'];
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_TEMPLATES) || 'null');
-        if (Array.isArray(saved) && saved.length > 0) { templates = saved; return; }
+        if (Array.isArray(saved) && saved.length > 0) {
+          let seeded = JSON.parse(localStorage.getItem(SEEDED_KEY) || 'null');
+          if (!Array.isArray(seeded)) seeded = [...LEGACY_DEFAULT_IDS];
+          let changed = false;
+          DEFAULT_TEMPLATES.forEach(def => {
+            if (!seeded.includes(def.id)) {
+              if (!saved.some(t => t.id === def.id)) {
+                saved.push({ ...def });
+                changed = true;
+              }
+              seeded.push(def.id);
+            }
+          });
+          templates = saved;
+          if (changed) saveTemplates();
+          try { localStorage.setItem(SEEDED_KEY, JSON.stringify(seeded)); } catch (e) {}
+          return;
+        }
       } catch (e) {}
       templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
       saveTemplates();
+      try { localStorage.setItem(SEEDED_KEY, JSON.stringify(DEFAULT_TEMPLATES.map(t => t.id))); } catch (e) {}
     }
 
     function saveTemplates() {
