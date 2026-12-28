@@ -219,71 +219,69 @@
       </div>
 
       <!-- Painel retrátil de filtros extras -->
-      <div id="extraFiltersPanel" class="hidden pt-3 border-t border-slate-200/80 space-y-3">
+      <div id="extraFiltersPanel" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2">
         <!-- Busca rápida nos filtros -->
-        <div class="bg-blue-50/50 border border-blue-200/80 rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center gap-2">
-            <input
-              id="extraFilterSearch"
-              type="search"
-              oninput="renderQuickFilterMatches()"
-              onkeydown="onExtraFilterSearchKeydown(event)"
-              placeholder="🔍 Buscar e aplicar filtro rápido (status, subcategoria, transportadora, anexo, hoje... — Enter aplica o 1º)"
-              class="w-full border border-blue-200 bg-white rounded-xl px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+        <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2 space-y-1.5">
+          <input
+            id="extraFilterSearch"
+            type="search"
+            oninput="renderQuickFilterMatches()"
+            onkeydown="onExtraFilterSearchKeydown(event)"
+            placeholder="🔍 Buscar nos filtros (status, transp., subcategoria, saída...)"
+            class="w-full h-9 border border-slate-200 bg-white rounded-xl px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
           <div id="quickFilterMatches" class="hidden flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Grade organizada de filtros -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- Grade compacta e padronizada de filtros -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
           <!-- Bloco 1: Período e Data de Saída -->
-          <div class="lg:col-span-7 bg-slate-50/70 border border-slate-200 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="lg:col-span-7 bg-slate-50/70 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 px-0.5">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Período</span>
               <button type="button" onclick="clearDateFilters()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer">Limpar datas</button>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="dateFieldFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                <option value="any">Data: Qualquer movimento</option>
-                <option value="ship">Data: Data de saída</option>
-                <option value="eta">Data: Previsão de entrega</option>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <select id="dateFieldFilter" onchange="renderOrders()" class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <option value="any">Data: Movimento</option>
+                <option value="ship">Data: Saída</option>
+                <option value="eta">Data: Previsão</option>
               </select>
               <button
                 type="button"
                 id="todayOnlyBtn"
                 onclick="toggleTodayOnly()"
-                class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition"
+                class="w-full h-9 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition whitespace-nowrap"
               >
-                <span>📅</span><span>Movimento do dia</span>
+                <span>📅</span><span>Hoje</span>
               </button>
-              <div class="flex items-center gap-1.5 text-xs text-slate-600">
-                <span>De:</span>
-                <input id="dateFrom" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div class="flex items-center gap-1 h-9 border border-slate-200 rounded-xl px-2 bg-white focus-within:ring-2 focus-within:ring-blue-500">
+                <span class="text-[11px] font-medium text-slate-400 shrink-0">De</span>
+                <input id="dateFrom" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="w-full min-w-0 text-xs text-slate-700 bg-transparent focus:outline-none" />
               </div>
-              <div class="flex items-center gap-1.5 text-xs text-slate-600">
-                <span>Até:</span>
-                <input id="dateTo" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div class="flex items-center gap-1 h-9 border border-slate-200 rounded-xl px-2 bg-white focus-within:ring-2 focus-within:ring-blue-500">
+                <span class="text-[11px] font-medium text-slate-400 shrink-0">Até</span>
+                <input id="dateTo" type="date" onchange="todayOnlyFilter=false; updateTodayOnlyBtn(); renderOrders();" class="w-full min-w-0 text-xs text-slate-700 bg-transparent focus:outline-none" />
               </div>
             </div>
           </div>
 
           <!-- Bloco 2: Classificação & Anexos -->
-          <div class="lg:col-span-5 bg-slate-50/70 border border-slate-200 rounded-xl p-2.5 space-y-2">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Classificação & Anexos</span>
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="lg:col-span-5 bg-slate-50/70 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Classificação & Anexos</span>
+            <div class="grid grid-cols-2 gap-1.5">
               <div id="carrierDropdownWrap" class="relative">
                 <input type="hidden" id="carrierFilter" value="" />
                 <button
                   id="carrierTriggerBtn"
                   type="button"
                   onclick="toggleCarrierDropdown(event)"
-                  class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[200px]"
+                  class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <span id="carrierTriggerLabel" class="truncate">Transportadora: Todas</span>
                   <span class="text-slate-400 text-[10px] shrink-0">▾</span>
                 </button>
-                <div id="carrierDropdown" class="hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+                <div id="carrierDropdown" class="hidden absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
                   <div class="p-2 border-b border-slate-100 bg-slate-50/70">
                     <input
                       id="carrierSearchInput"
@@ -303,12 +301,12 @@
                   id="subStatusTriggerBtn"
                   type="button"
                   onclick="toggleSubStatusDropdown(event)"
-                  class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[200px]"
+                  class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <span id="subStatusTriggerLabel" class="truncate">Subcategoria: Todas</span>
                   <span class="text-slate-400 text-[10px] shrink-0">▾</span>
                 </button>
-                <div id="subStatusDropdown" class="hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+                <div id="subStatusDropdown" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
                   <div class="p-2 border-b border-slate-100 bg-slate-50/70">
                     <input
                       id="subStatusSearchInput"
@@ -322,15 +320,15 @@
                 </div>
               </div>
 
-              <select id="attachmentFilter" onchange="renderOrders()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+              <select id="attachmentFilter" onchange="renderOrders()" class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 <option value="">Anexos: Todos</option>
                 <option value="with">Com anexo</option>
                 <option value="without">Sem anexo</option>
               </select>
 
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
+              <label class="w-full h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
                 <input id="includeConcludedFilter" type="checkbox" onchange="renderOrders()" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
-                <span>Incluir concluídos</span>
+                <span class="truncate">Incluir concluídos</span>
               </label>
             </div>
           </div>
@@ -1603,8 +1601,8 @@
       const btn = document.getElementById('todayOnlyBtn');
       if (!btn) return;
       btn.className = todayOnlyFilter
-        ? 'border border-blue-500 bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition'
-        : 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition';
+        ? 'w-full h-9 border border-blue-500 bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition whitespace-nowrap'
+        : 'w-full h-9 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition whitespace-nowrap';
     }
 
     function setDatesToday() {
