@@ -477,6 +477,13 @@
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subcategoria (opcional)</p>
           <div id="quickSubStatusOptions" class="flex flex-wrap gap-1.5"></div>
         </div>
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mensagem / Modelo (opcional)</p>
+          <select id="quickStatusTemplateSelect" onchange="applyQuickStatusTemplate()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Selecione um modelo de mensagem...</option>
+          </select>
+          <textarea id="quickStatusMessage" rows="2" placeholder="Mensagem opcional para o histórico (deixe em branco para usar o registro padrão)..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
       </div>
       <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
         <button type="button" onclick="clearQuickStatusSelection()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer transition">Limpar</button>
@@ -612,17 +619,19 @@
           <h2 class="text-base font-bold text-slate-900">Modelos de Mensagens</h2>
           <p id="templatesCountLabel" class="text-xs text-slate-500">19 modelos prontos por etapa</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="restoreTemplatesBtn" type="button" onclick="restoreDefaultTemplates()" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer">Restaurar padrões</button>
-          <button id="restoreQuickTextsBtn" type="button" onclick="restoreDefaultQuickTexts()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer">Restaurar padrões</button>
-          <button type="button" onclick="closeModal('templatesModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
-        </div>
+        <button type="button" onclick="closeModal('templatesModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <!-- Abas: Modelos | Textos Rápidos -->
-      <div class="px-5 pt-3 flex items-center gap-2 border-b border-slate-100 bg-slate-50/50">
-        <button id="tabBtnTemplates" type="button" onclick="switchTemplatesTab('templates')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-700 cursor-pointer transition">💬 Modelos de Mensagens</button>
-        <button id="tabBtnQuickTexts" type="button" onclick="switchTemplatesTab('quick')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer transition">⚡ Textos Rápidos (Histórico)</button>
+      <div class="px-5 pt-3 flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
+        <div class="flex items-center gap-2">
+          <button id="tabBtnTemplates" type="button" onclick="switchTemplatesTab('templates')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-700 cursor-pointer transition">💬 Modelos de Mensagens</button>
+          <button id="tabBtnQuickTexts" type="button" onclick="switchTemplatesTab('quick')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer transition">⚡ Textos Rápidos (Histórico)</button>
+        </div>
+        <div class="pb-1.5">
+          <button id="restoreTemplatesBtn" type="button" onclick="restoreDefaultTemplates()" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
+          <button id="restoreQuickTextsBtn" type="button" onclick="restoreDefaultQuickTexts()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
+        </div>
       </div>
 
       <div id="templatesSection" class="p-5 space-y-4">
@@ -769,19 +778,19 @@
     </div>
   </div>
 
-  <!-- Modal: Confirmar Exclusão -->
+  <!-- Modal: Confirmar Ação -->
   <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg">🗑️</div>
+        <div id="confirmDeleteIcon" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg">🗑️</div>
         <div>
-          <h3 class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
+          <h3 id="confirmDeleteTitle" class="text-base font-bold text-slate-900">Confirmar exclusão</h3>
           <p id="confirmDeleteText" class="text-xs text-slate-600 mt-1">Tem certeza que deseja excluir este pedido?</p>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="cancelConfirmDelete()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Cancelar</button>
-        <button type="button" onclick="confirmDeleteAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Sim, excluir</button>
+        <button id="confirmDeleteConfirmBtn" type="button" onclick="confirmDeleteAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Sim, excluir</button>
       </div>
     </div>
   </div>
@@ -2131,6 +2140,24 @@
       ].join('');
     }
 
+    function populateQuickStatusTemplateSelect() {
+      const sel = document.getElementById('quickStatusTemplateSelect');
+      if (!sel) return;
+      const filtered = templates.filter(t => !quickDraftStatus || t.status === quickDraftStatus);
+      sel.innerHTML = `<option value="">Selecione um modelo de mensagem...</option>` +
+        filtered.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`).join('');
+    }
+
+    function applyQuickStatusTemplate() {
+      const id = document.getElementById('quickStatusTemplateSelect')?.value;
+      if (!id) return;
+      const tpl = templates.find(t => t.id === id);
+      const msgEl = document.getElementById('quickStatusMessage');
+      if (tpl && msgEl) {
+        msgEl.value = tpl.text;
+      }
+    }
+
     function openQuickStatusModal(orderId) {
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
@@ -2138,7 +2165,10 @@
       quickDraftStatus = o.status || 'Em separação';
       quickDraftSubStatus = o.subStatus || '';
       document.getElementById('quickStatusSubtitle').textContent = `${o.client || 'Cliente'} — Pedido #${o.orderNumber || '—'}`;
+      const msgEl = document.getElementById('quickStatusMessage');
+      if (msgEl) msgEl.value = '';
       renderQuickStatusOptions();
+      populateQuickStatusTemplateSelect();
       openModal('quickStatusModal');
     }
 
@@ -2147,6 +2177,7 @@
       const validSubs = STATUS_SUBCATEGORIES[st] || [];
       if (!validSubs.includes(quickDraftSubStatus)) quickDraftSubStatus = '';
       renderQuickStatusOptions();
+      populateQuickStatusTemplateSelect();
     }
 
     function selectQuickSubStatus(sub) {
@@ -2158,7 +2189,10 @@
       const o = orders.find(x => x.id === currentQuickStatusOrderId);
       quickDraftStatus = o?.status || 'Em separação';
       quickDraftSubStatus = '';
+      const msgEl = document.getElementById('quickStatusMessage');
+      if (msgEl) msgEl.value = '';
       renderQuickStatusOptions();
+      populateQuickStatusTemplateSelect();
     }
 
     function confirmQuickStatusSelection() {
@@ -2168,8 +2202,9 @@
       const resolvedSub = quickDraftSubStatus;
       const prevStatus = o.status;
       const prevSub = o.subStatus || '';
+      const customMsg = (document.getElementById('quickStatusMessage')?.value || '').trim();
 
-      if (prevStatus === newStatus && prevSub === resolvedSub) {
+      if (prevStatus === newStatus && prevSub === resolvedSub && !customMsg) {
         closeModal('quickStatusModal');
         return;
       }
@@ -2192,7 +2227,7 @@
         date: formatNowBr(),
         status: newStatus,
         subStatus: resolvedSub,
-        text: `Status alterado de "${prevLabel}" para "${nextLabel}".`
+        text: customMsg || `Status alterado de "${prevLabel}" para "${nextLabel}".`
       });
 
       saveOrders();
@@ -2224,10 +2259,22 @@
     let pendingDeleteAction = null;
     let lastDeletedOrder = null;
 
-    function openConfirmDelete(message, onConfirm) {
+    function openConfirmDelete(message, onConfirm, options = {}) {
       pendingDeleteAction = onConfirm;
-      const txt = document.getElementById('confirmDeleteText');
-      if (txt) txt.textContent = message;
+      const titleEl = document.getElementById('confirmDeleteTitle');
+      const iconEl = document.getElementById('confirmDeleteIcon');
+      const txtEl = document.getElementById('confirmDeleteText');
+      const btnEl = document.getElementById('confirmDeleteConfirmBtn');
+      if (titleEl) titleEl.textContent = options.title || 'Confirmar exclusão';
+      if (iconEl) {
+        iconEl.textContent = options.icon || '🗑️';
+        iconEl.className = options.iconClass || 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg';
+      }
+      if (txtEl) txtEl.textContent = message;
+      if (btnEl) {
+        btnEl.textContent = options.confirmLabel || 'Sim, excluir';
+        btnEl.className = options.confirmClass || 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer';
+      }
       openModal('confirmDeleteModal');
     }
 
@@ -3332,12 +3379,25 @@
     }
 
     function restoreDefaultTemplates() {
-      templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
-      saveTemplates();
-      cancelEditTemplate();
-      renderTemplatesList();
-      populateHistoryTemplateSelect();
-      showToast('Modelos padrão restaurados!');
+      openConfirmDelete(
+        'Tem certeza que deseja restaurar os modelos de mensagens padrão? Todos os modelos personalizados serão substituídos.',
+        () => {
+          templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+          saveTemplates();
+          cancelEditTemplate();
+          renderTemplatesList();
+          populateHistoryTemplateSelect();
+          populateQuickStatusTemplateSelect();
+          showToast('Modelos padrão restaurados!');
+        },
+        {
+          title: 'Restaurar modelos padrão',
+          icon: '↺',
+          iconClass: 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg font-bold',
+          confirmLabel: 'Sim, restaurar',
+          confirmClass: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
     }
 
     function clearTemplatesFilter() {
@@ -3422,6 +3482,7 @@
       saveTemplates();
       renderTemplatesList();
       populateHistoryTemplateSelect();
+      populateQuickStatusTemplateSelect();
     }
 
     function deleteTemplate(id) {
@@ -3435,6 +3496,7 @@
           saveTemplates();
           renderTemplatesList();
           populateHistoryTemplateSelect();
+          populateQuickStatusTemplateSelect();
           showToast('Modelo removido.');
         }
       );
@@ -3525,12 +3587,24 @@
     }
 
     function restoreDefaultQuickTexts() {
-      quickTexts = DEFAULT_QUICK_TEXTS.map(q => ({ ...q }));
-      saveQuickTexts();
-      cancelEditQuickText();
-      renderQuickTextsList();
-      renderHistoryQuickTexts();
-      showToast('Textos rápidos padrão restaurados!');
+      openConfirmDelete(
+        'Tem certeza que deseja restaurar os textos rápidos padrão? Todos os textos rápidos personalizados serão substituídos.',
+        () => {
+          quickTexts = DEFAULT_QUICK_TEXTS.map(q => ({ ...q }));
+          saveQuickTexts();
+          cancelEditQuickText();
+          renderQuickTextsList();
+          renderHistoryQuickTexts();
+          showToast('Textos rápidos padrão restaurados!');
+        },
+        {
+          title: 'Restaurar textos rápidos padrão',
+          icon: '↺',
+          iconClass: 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg font-bold',
+          confirmLabel: 'Sim, restaurar',
+          confirmClass: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
     }
 
     // Usuários
