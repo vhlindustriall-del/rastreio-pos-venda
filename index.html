@@ -2603,8 +2603,23 @@
       }
     }
 
+    const UNDO_DELETE_TTL_MS = 5 * 60 * 1000;
     let pendingDeleteAction = null;
     let lastDeletedOrder = null;
+    let lastDeletedAt = 0;
+    let undoExpireTimer = null;
+
+    function scheduleUndoExpiration(remainingMs) {
+      clearTimeout(undoExpireTimer);
+      if (remainingMs > 0) {
+        undoExpireTimer = setTimeout(() => {
+          lastDeletedOrder = null;
+          lastDeletedAt = 0;
+          try { localStorage.removeItem('rastreio_last_deleted_v1'); } catch (e) {}
+          updateUndoButtons();
+        }, remainingMs + 50);
+      }
+    }
 
     function openConfirmDelete(message, onConfirm, options = {}) {
       pendingDeleteAction = onConfirm;
@@ -2646,7 +2661,11 @@
           const current = orders.find(x => x.id === id);
           if (!current) return;
           lastDeletedOrder = JSON.parse(JSON.stringify(current));
-          try { localStorage.setItem('rastreio_last_deleted_v1', JSON.stringify(lastDeletedOrder)); } catch (e) {}
+          lastDeletedAt = Date.now();
+          try {
+            localStorage.setItem('rastreio_last_deleted_v1', JSON.stringify({ order: lastDeletedOrder, deletedAt: lastDeletedAt }));
+          } catch (e) {}
+          scheduleUndoExpiration(UNDO_DELETE_TTL_MS);
           orders = orders.filter(x => x.id !== id);
           saveOrders();
           if (window.fbDeleteOrder) window.fbDeleteOrder(id);
@@ -2657,11 +2676,32 @@
       );
     }
 
+    function clearExpiredLastDeleted() {
+      lastDeletedOrder = null;
+      lastDeletedAt = 0;
+      clearTimeout(undoExpireTimer);
+      try { localStorage.removeItem('rastreio_last_deleted_v1'); } catch (e) {}
+    }
+
     function getLastDeletedOrder() {
-      if (lastDeletedOrder) return lastDeletedOrder;
+      if (lastDeletedOrder && lastDeletedAt) {
+        const remaining = UNDO_DELETE_TTL_MS - (Date.now() - lastDeletedAt);
+        if (remaining > 0) return lastDeletedOrder;
+        clearExpiredLastDeleted();
+        return null;
+      }
       try {
         const saved = JSON.parse(localStorage.getItem('rastreio_last_deleted_v1') || 'null');
-        if (saved && saved.id) return saved;
+        if (saved && saved.order && saved.order.id && saved.deletedAt) {
+          const remaining = UNDO_DELETE_TTL_MS - (Date.now() - Number(saved.deletedAt));
+          if (remaining > 0) {
+            lastDeletedOrder = saved.order;
+            lastDeletedAt = Number(saved.deletedAt);
+            scheduleUndoExpiration(remaining);
+            return lastDeletedOrder;
+          }
+        }
+        if (saved) clearExpiredLastDeleted();
       } catch (e) {}
       return null;
     }
@@ -2676,10 +2716,11 @@
       if (last) {
         const num = last.orderNumber ? `#${last.orderNumber}` : 'pedido';
         const client = last.client || 'Cliente';
+        const minsLeft = Math.max(1, Math.ceil((UNDO_DELETE_TTL_MS - (Date.now() - lastDeletedAt)) / 60000));
         if (hdrBtn) {
           hdrBtn.classList.remove('hidden');
           hdrBtn.classList.add('inline-flex');
-          hdrBtn.title = `Restaurar ${num} — ${client} (Ctrl+Z)`;
+          hdrBtn.title = `Restaurar ${num} — ${client} (Ctrl+Z • expira em ${minsLeft} min)`;
         }
         if (hdrLbl) hdrLbl.textContent = `Desfazer ${num}`;
         if (menuBtn) {
@@ -2688,7 +2729,7 @@
           const iconWrap = menuBtn.querySelector('span');
           if (iconWrap) iconWrap.className = 'w-7 h-7 rounded-lg bg-amber-200/80 text-amber-800 flex items-center justify-center shrink-0';
         }
-        if (menuSub) menuSub.textContent = `${num} — ${client}`;
+        if (menuSub) menuSub.textContent = `${num} — ${client} (${minsLeft} min)`;
       } else {
         if (hdrBtn) {
           hdrBtn.classList.add('hidden');
@@ -2706,9 +2747,12 @@
 
     function undoDeleteOrder() {
       const restored = getLastDeletedOrder();
-      if (!restored) { showToast('Nenhum pedido recente para restaurar.'); return; }
-      lastDeletedOrder = null;
-      try { localStorage.removeItem('rastreio_last_deleted_v1'); } catch (e) {}
+      if (!restored) {
+        updateUndoButtons();
+        showToast('O prazo para desfazer a exclusão expirou.');
+        return;
+      }
+      clearExpiredLastDeleted();
       if (!orders.some(x => x.id === restored.id)) {
         orders.unshift(restored);
         saveOrders();
