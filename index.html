@@ -158,25 +158,31 @@
           class="flex-1 h-9 sm:h-10 border border-slate-200 rounded-xl px-3 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-2">
-          <select
-            id="sortFilter"
-            onchange="onSortFilterChange()"
-            class="col-span-2 sm:col-span-1 h-9 sm:h-10 border border-slate-200 rounded-xl px-2.5 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-            title="Ordenar lista"
-          >
-            <option value="newest">🕒 Último lançamento</option>
-            <option value="oldest">🕒 Mais antigos</option>
-            <option value="az">🔤 Cliente (A → Z)</option>
-            <option value="za">🔤 Cliente (Z → A)</option>
-            <option value="order_asc">🔢 Pedido (menor → maior)</option>
-            <option value="order_desc">🔢 Pedido (maior → menor)</option>
-            <option value="carrier_asc">🚚 Transportadora (A → Z)</option>
-            <option value="carrier_desc">🚚 Transportadora (Z → A)</option>
-            <option value="status_asc">🏷️ Status (A → Z)</option>
-            <option value="status_desc">🏷️ Status (Z → A)</option>
-            <option value="eta_asc">📅 Previsão mais próxima</option>
-            <option value="eta_desc">📅 Previsão mais distante</option>
-          </select>
+          <div id="sortDropdownWrap" class="relative col-span-2 sm:col-span-1">
+            <input type="hidden" id="sortFilter" value="newest" />
+            <button
+              id="sortTriggerBtn"
+              type="button"
+              onclick="toggleSortDropdown(event)"
+              title="Ordenar lista"
+              class="w-full sm:w-auto sm:min-w-[185px] h-9 sm:h-10 border border-slate-200 rounded-xl px-2.5 text-xs sm:text-sm bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <span id="sortTriggerLabel" class="truncate">🕒 Último lançamento</span>
+              <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+            </button>
+            <div id="sortDropdown" class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+              <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+                <input
+                  id="sortSearchInput"
+                  type="search"
+                  oninput="renderSortDropdownOptions()"
+                  placeholder="🔍 Buscar ordenação..."
+                  class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div id="sortOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-0.5 text-xs"></div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -242,11 +248,30 @@
               <button type="button" onclick="clearDateFilters()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer">Limpar datas</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              <select id="dateFieldFilter" onchange="renderOrders()" class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                <option value="any">Data: Movimento</option>
-                <option value="ship">Data: Saída</option>
-                <option value="eta">Data: Previsão</option>
-              </select>
+              <div id="dateFieldDropdownWrap" class="relative">
+                <input type="hidden" id="dateFieldFilter" value="any" />
+                <button
+                  id="dateFieldTriggerBtn"
+                  type="button"
+                  onclick="toggleDateFieldDropdown(event)"
+                  class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <span id="dateFieldTriggerLabel" class="truncate">Data: Movimento</span>
+                  <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+                </button>
+                <div id="dateFieldDropdown" class="hidden absolute left-0 mt-1.5 w-56 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+                  <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+                    <input
+                      id="dateFieldSearchInput"
+                      type="search"
+                      oninput="renderDateFieldDropdownOptions()"
+                      placeholder="🔍 Buscar tipo de data..."
+                      class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div id="dateFieldOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-0.5 text-xs"></div>
+                </div>
+              </div>
               <button
                 type="button"
                 id="todayOnlyBtn"
@@ -320,11 +345,30 @@
                 </div>
               </div>
 
-              <select id="attachmentFilter" onchange="renderOrders()" class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                <option value="">Anexos: Todos</option>
-                <option value="with">Com anexo</option>
-                <option value="without">Sem anexo</option>
-              </select>
+              <div id="attachmentDropdownWrap" class="relative">
+                <input type="hidden" id="attachmentFilter" value="" />
+                <button
+                  id="attachmentTriggerBtn"
+                  type="button"
+                  onclick="toggleAttachmentDropdown(event)"
+                  class="w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <span id="attachmentTriggerLabel" class="truncate">Anexos: Todos</span>
+                  <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+                </button>
+                <div id="attachmentDropdown" class="hidden absolute left-0 mt-1.5 w-56 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden">
+                  <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+                    <input
+                      id="attachmentSearchInput"
+                      type="search"
+                      oninput="renderAttachmentDropdownOptions()"
+                      placeholder="🔍 Buscar anexo..."
+                      class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div id="attachmentOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-0.5 text-xs"></div>
+                </div>
+              </div>
 
               <label class="w-full h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
                 <input id="includeConcludedFilter" type="checkbox" onchange="renderOrders()" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
@@ -902,8 +946,8 @@
       if (lbl) lbl.textContent = val ? `Sub: ${val}` : 'Subcategoria: Todas';
       if (btn) {
         btn.className = val
-          ? 'border border-blue-400 rounded-xl px-2.5 py-1.5 text-xs bg-blue-50 text-blue-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]'
-          : 'border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]';
+          ? 'w-full h-9 border border-blue-400 rounded-xl px-2.5 text-xs bg-blue-50 text-blue-700 font-semibold flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500'
+          : 'w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
       }
     }
 
@@ -936,9 +980,15 @@
         : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma subcategoria encontrada.</p>`;
     }
 
+    function closeAllFilterDropdowns(exceptId = '') {
+      ['sortDropdown', 'dateFieldDropdown', 'attachmentDropdown', 'carrierDropdown', 'subStatusDropdown'].forEach(id => {
+        if (id !== exceptId) document.getElementById(id)?.classList.add('hidden');
+      });
+    }
+
     function toggleSubStatusDropdown(e) {
       if (e) e.stopPropagation();
-      document.getElementById('carrierDropdown')?.classList.add('hidden');
+      closeAllFilterDropdowns('subStatusDropdown');
       const dd = document.getElementById('subStatusDropdown');
       if (!dd) return;
       const willOpen = dd.classList.contains('hidden');
@@ -972,17 +1022,224 @@
     }
 
     document.addEventListener('click', (e) => {
-      const subWrap = document.getElementById('subStatusDropdownWrap');
-      const subDd = document.getElementById('subStatusDropdown');
-      if (subDd && !subDd.classList.contains('hidden') && subWrap && !subWrap.contains(e.target)) {
-        subDd.classList.add('hidden');
-      }
-      const carWrap = document.getElementById('carrierDropdownWrap');
-      const carDd = document.getElementById('carrierDropdown');
-      if (carDd && !carDd.classList.contains('hidden') && carWrap && !carWrap.contains(e.target)) {
-        carDd.classList.add('hidden');
-      }
+      [
+        ['sortDropdownWrap', 'sortDropdown'],
+        ['dateFieldDropdownWrap', 'dateFieldDropdown'],
+        ['attachmentDropdownWrap', 'attachmentDropdown'],
+        ['subStatusDropdownWrap', 'subStatusDropdown'],
+        ['carrierDropdownWrap', 'carrierDropdown']
+      ].forEach(([wrapId, ddId]) => {
+        const wrap = document.getElementById(wrapId);
+        const dd = document.getElementById(ddId);
+        if (dd && !dd.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+          dd.classList.add('hidden');
+        }
+      });
     });
+
+    const SORT_OPTIONS = [
+      { val: 'newest', label: '🕒 Último lançamento' },
+      { val: 'oldest', label: '🕒 Mais antigos' },
+      { val: 'az', label: '🔤 Cliente (A → Z)' },
+      { val: 'za', label: '🔤 Cliente (Z → A)' },
+      { val: 'order_asc', label: '🔢 Pedido (menor → maior)' },
+      { val: 'order_desc', label: '🔢 Pedido (maior → menor)' },
+      { val: 'carrier_asc', label: '🚚 Transportadora (A → Z)' },
+      { val: 'carrier_desc', label: '🚚 Transportadora (Z → A)' },
+      { val: 'status_asc', label: '🏷️ Status (A → Z)' },
+      { val: 'status_desc', label: '🏷️ Status (Z → A)' },
+      { val: 'eta_asc', label: '📅 Previsão mais próxima' },
+      { val: 'eta_desc', label: '📅 Previsão mais distante' }
+    ];
+
+    function updateSortTriggerLabel() {
+      const val = document.getElementById('sortFilter')?.value || 'newest';
+      const opt = SORT_OPTIONS.find(o => o.val === val) || SORT_OPTIONS[0];
+      const lbl = document.getElementById('sortTriggerLabel');
+      const btn = document.getElementById('sortTriggerBtn');
+      if (lbl) lbl.textContent = opt.label;
+      if (btn) {
+        btn.className = val !== 'newest'
+          ? 'w-full sm:w-auto sm:min-w-[185px] h-9 sm:h-10 border border-blue-400 rounded-xl px-2.5 text-xs sm:text-sm bg-blue-50 text-blue-700 font-semibold flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500'
+          : 'w-full sm:w-auto sm:min-w-[185px] h-9 sm:h-10 border border-slate-200 rounded-xl px-2.5 text-xs sm:text-sm bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
+      }
+    }
+
+    function renderSortDropdownOptions() {
+      const listEl = document.getElementById('sortOptionsList');
+      if (!listEl) return;
+      const current = document.getElementById('sortFilter')?.value || 'newest';
+      const q = (document.getElementById('sortSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q ? SORT_OPTIONS.filter(o => o.label.toLowerCase().includes(q)) : SORT_OPTIONS;
+      listEl.innerHTML = filtered.length > 0
+        ? filtered.map(o => {
+            const active = current === o.val;
+            return `<button type="button" onclick="selectSortFilter(${safeJsArg(o.val)})" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition flex items-center justify-between gap-2 ${
+              active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+            }">
+              <span class="truncate">${escapeHtml(o.label)}</span>
+              ${active ? '<span class="text-blue-600 font-bold shrink-0">✓</span>' : ''}
+            </button>`;
+          }).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma ordenação encontrada.</p>`;
+    }
+
+    function toggleSortDropdown(e) {
+      if (e) e.stopPropagation();
+      closeAllFilterDropdowns('sortDropdown');
+      const dd = document.getElementById('sortDropdown');
+      if (!dd) return;
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden');
+      if (willOpen) {
+        const inp = document.getElementById('sortSearchInput');
+        if (inp) {
+          inp.value = '';
+          renderSortDropdownOptions();
+          setTimeout(() => inp.focus(), 20);
+        } else {
+          renderSortDropdownOptions();
+        }
+      }
+    }
+
+    function selectSortFilter(val) {
+      const hid = document.getElementById('sortFilter');
+      if (hid) hid.value = val || 'newest';
+      updateSortTriggerLabel();
+      document.getElementById('sortDropdown')?.classList.add('hidden');
+      onSortFilterChange();
+    }
+
+    const DATE_FIELD_OPTIONS = [
+      { val: 'any', label: 'Data: Movimento' },
+      { val: 'ship', label: 'Data: Saída' },
+      { val: 'eta', label: 'Data: Previsão' }
+    ];
+
+    function updateDateFieldTriggerLabel() {
+      const val = document.getElementById('dateFieldFilter')?.value || 'any';
+      const opt = DATE_FIELD_OPTIONS.find(o => o.val === val) || DATE_FIELD_OPTIONS[0];
+      const lbl = document.getElementById('dateFieldTriggerLabel');
+      const btn = document.getElementById('dateFieldTriggerBtn');
+      if (lbl) lbl.textContent = opt.label;
+      if (btn) {
+        btn.className = val !== 'any'
+          ? 'w-full h-9 border border-blue-400 rounded-xl px-2.5 text-xs bg-blue-50 text-blue-700 font-semibold flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500'
+          : 'w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
+      }
+    }
+
+    function renderDateFieldDropdownOptions() {
+      const listEl = document.getElementById('dateFieldOptionsList');
+      if (!listEl) return;
+      const current = document.getElementById('dateFieldFilter')?.value || 'any';
+      const q = (document.getElementById('dateFieldSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q ? DATE_FIELD_OPTIONS.filter(o => o.label.toLowerCase().includes(q)) : DATE_FIELD_OPTIONS;
+      listEl.innerHTML = filtered.length > 0
+        ? filtered.map(o => {
+            const active = current === o.val;
+            return `<button type="button" onclick="selectDateFieldFilter(${safeJsArg(o.val)})" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition flex items-center justify-between gap-2 ${
+              active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+            }">
+              <span class="truncate">${escapeHtml(o.label)}</span>
+              ${active ? '<span class="text-blue-600 font-bold shrink-0">✓</span>' : ''}
+            </button>`;
+          }).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma opção encontrada.</p>`;
+    }
+
+    function toggleDateFieldDropdown(e) {
+      if (e) e.stopPropagation();
+      closeAllFilterDropdowns('dateFieldDropdown');
+      const dd = document.getElementById('dateFieldDropdown');
+      if (!dd) return;
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden');
+      if (willOpen) {
+        const inp = document.getElementById('dateFieldSearchInput');
+        if (inp) {
+          inp.value = '';
+          renderDateFieldDropdownOptions();
+          setTimeout(() => inp.focus(), 20);
+        } else {
+          renderDateFieldDropdownOptions();
+        }
+      }
+    }
+
+    function selectDateFieldFilter(val) {
+      const hid = document.getElementById('dateFieldFilter');
+      if (hid) hid.value = val || 'any';
+      updateDateFieldTriggerLabel();
+      document.getElementById('dateFieldDropdown')?.classList.add('hidden');
+      renderOrders();
+    }
+
+    const ATTACHMENT_OPTIONS = [
+      { val: '', label: 'Anexos: Todos' },
+      { val: 'with', label: 'Com anexo' },
+      { val: 'without', label: 'Sem anexo' }
+    ];
+
+    function updateAttachmentTriggerLabel() {
+      const val = document.getElementById('attachmentFilter')?.value || '';
+      const opt = ATTACHMENT_OPTIONS.find(o => o.val === val) || ATTACHMENT_OPTIONS[0];
+      const lbl = document.getElementById('attachmentTriggerLabel');
+      const btn = document.getElementById('attachmentTriggerBtn');
+      if (lbl) lbl.textContent = opt.label;
+      if (btn) {
+        btn.className = val
+          ? 'w-full h-9 border border-blue-400 rounded-xl px-2.5 text-xs bg-blue-50 text-blue-700 font-semibold flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500'
+          : 'w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
+      }
+    }
+
+    function renderAttachmentDropdownOptions() {
+      const listEl = document.getElementById('attachmentOptionsList');
+      if (!listEl) return;
+      const current = document.getElementById('attachmentFilter')?.value || '';
+      const q = (document.getElementById('attachmentSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q ? ATTACHMENT_OPTIONS.filter(o => o.label.toLowerCase().includes(q)) : ATTACHMENT_OPTIONS;
+      listEl.innerHTML = filtered.length > 0
+        ? filtered.map(o => {
+            const active = current === o.val;
+            return `<button type="button" onclick="selectAttachmentFilter(${safeJsArg(o.val)})" class="w-full text-left px-2.5 py-1.5 rounded-xl cursor-pointer transition flex items-center justify-between gap-2 ${
+              active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+            }">
+              <span class="truncate">${escapeHtml(o.label)}</span>
+              ${active ? '<span class="text-blue-600 font-bold shrink-0">✓</span>' : ''}
+            </button>`;
+          }).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-3">Nenhuma opção encontrada.</p>`;
+    }
+
+    function toggleAttachmentDropdown(e) {
+      if (e) e.stopPropagation();
+      closeAllFilterDropdowns('attachmentDropdown');
+      const dd = document.getElementById('attachmentDropdown');
+      if (!dd) return;
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden');
+      if (willOpen) {
+        const inp = document.getElementById('attachmentSearchInput');
+        if (inp) {
+          inp.value = '';
+          renderAttachmentDropdownOptions();
+          setTimeout(() => inp.focus(), 20);
+        } else {
+          renderAttachmentDropdownOptions();
+        }
+      }
+    }
+
+    function selectAttachmentFilter(val) {
+      const hid = document.getElementById('attachmentFilter');
+      if (hid) hid.value = val || '';
+      updateAttachmentTriggerLabel();
+      document.getElementById('attachmentDropdown')?.classList.add('hidden');
+      renderOrders();
+    }
 
     function updateCarrierTriggerLabel() {
       const val = document.getElementById('carrierFilter')?.value || '';
@@ -994,8 +1251,8 @@
       if (lbl) lbl.textContent = text;
       if (btn) {
         btn.className = val
-          ? 'border border-blue-400 rounded-xl px-2.5 py-1.5 text-xs bg-blue-50 text-blue-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]'
-          : 'border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[220px]';
+          ? 'w-full h-9 border border-blue-400 rounded-xl px-2.5 text-xs bg-blue-50 text-blue-700 font-semibold flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500'
+          : 'w-full h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-between gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
       }
     }
 
@@ -1030,7 +1287,7 @@
 
     function toggleCarrierDropdown(e) {
       if (e) e.stopPropagation();
-      document.getElementById('subStatusDropdown')?.classList.add('hidden');
+      closeAllFilterDropdowns('carrierDropdown');
       const dd = document.getElementById('carrierDropdown');
       if (!dd) return;
       const willOpen = dd.classList.contains('hidden');
@@ -1144,6 +1401,7 @@
       } else if (kind === 'att') {
         const el = document.getElementById('attachmentFilter');
         if (el) el.value = value;
+        updateAttachmentTriggerLabel();
       } else if (kind === 'car') {
         const el = document.getElementById('carrierFilter');
         if (el) el.value = value;
@@ -1156,6 +1414,7 @@
       } else if (kind === 'dateField') {
         const el = document.getElementById('dateFieldFilter');
         if (el) el.value = value;
+        updateDateFieldTriggerLabel();
       } else if (kind === 'concluded') {
         const el = document.getElementById('includeConcludedFilter');
         if (el) el.checked = true;
@@ -1665,8 +1924,10 @@
       activeStatusFilter = '';
       const dfTypeEl = document.getElementById('dateFieldFilter');
       if (dfTypeEl) dfTypeEl.value = 'any';
+      updateDateFieldTriggerLabel();
       const attEl = document.getElementById('attachmentFilter');
       if (attEl) attEl.value = '';
+      updateAttachmentTriggerLabel();
       const carEl = document.getElementById('carrierFilter');
       if (carEl) carEl.value = '';
       const subEl = document.getElementById('subStatusFilter');
@@ -1679,6 +1940,7 @@
       sortMode = 'newest';
       const sortEl = document.getElementById('sortFilter');
       if (sortEl) sortEl.value = 'newest';
+      updateSortTriggerLabel();
       try { localStorage.setItem('rastreio_sort_mode_v1', 'newest'); } catch (e) {}
       clearDateFilters(false);
       if (closePanel) {
@@ -3912,6 +4174,9 @@
     loadOrders();
     const sortElInit = document.getElementById('sortFilter');
     if (sortElInit) sortElInit.value = sortMode;
+    updateSortTriggerLabel();
+    updateDateFieldTriggerLabel();
+    updateAttachmentTriggerLabel();
     updateViewModeButtons();
     updateUndoButtons();
     setupDropZone();
