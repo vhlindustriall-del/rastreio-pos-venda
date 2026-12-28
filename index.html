@@ -628,8 +628,10 @@
           <button id="tabBtnTemplates" type="button" onclick="switchTemplatesTab('templates')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-700 cursor-pointer transition">💬 Modelos de Mensagens</button>
           <button id="tabBtnQuickTexts" type="button" onclick="switchTemplatesTab('quick')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer transition">⚡ Textos Rápidos (Histórico)</button>
         </div>
-        <div class="pb-1.5">
+        <div class="pb-1.5 flex items-center gap-1.5 flex-wrap">
+          <button id="setDefaultTemplatesBtn" type="button" onclick="setAsDefaultTemplates()" title="Salvar os modelos atuais como padrão" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer transition">Tornar padrão</button>
           <button id="restoreTemplatesBtn" type="button" onclick="restoreDefaultTemplates()" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
+          <button id="setDefaultQuickTextsBtn" type="button" onclick="setAsDefaultQuickTexts()" title="Salvar os textos rápidos atuais como padrão" class="hidden px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer transition">Tornar padrão</button>
           <button id="restoreQuickTextsBtn" type="button" onclick="restoreDefaultQuickTexts()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
         </div>
       </div>
@@ -799,7 +801,9 @@
   <script>
     const STORAGE_KEY_ORDERS = 'rastreio_orders_v1';
     const STORAGE_KEY_TEMPLATES = 'rastreio_templates_v1';
+    const STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES = 'rastreio_custom_default_templates_v1';
     const STORAGE_KEY_QUICK_TEXTS = 'rastreio_quick_texts_v1';
+    const STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS = 'rastreio_custom_default_quick_texts_v1';
     const STORAGE_KEY_USERS = 'rastreio_users_v1';
     const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
 
@@ -3374,7 +3378,9 @@
       const isQuick = currentTemplatesTab === 'quick';
       document.getElementById('templatesSection')?.classList.toggle('hidden', isQuick);
       document.getElementById('quickTextsSection')?.classList.toggle('hidden', !isQuick);
+      document.getElementById('setDefaultTemplatesBtn')?.classList.toggle('hidden', isQuick);
       document.getElementById('restoreTemplatesBtn')?.classList.toggle('hidden', isQuick);
+      document.getElementById('setDefaultQuickTextsBtn')?.classList.toggle('hidden', !isQuick);
       document.getElementById('restoreQuickTextsBtn')?.classList.toggle('hidden', !isQuick);
 
       const tBtn = document.getElementById('tabBtnTemplates');
@@ -3400,11 +3406,40 @@
       openModal('templatesModal');
     }
 
+    function getEffectiveDefaultTemplates() {
+      try {
+        const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES) || 'null');
+        if (Array.isArray(custom) && custom.length > 0) return custom;
+      } catch (e) {}
+      return DEFAULT_TEMPLATES;
+    }
+
+    function setAsDefaultTemplates() {
+      openConfirmDelete(
+        `Deseja definir os ${templates.length} modelos atuais como padrão? Ao clicar em "Restaurar padrões" no futuro, esta lista será restaurada.`,
+        () => {
+          try {
+            localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES, JSON.stringify(templates));
+            showToast('Modelos atuais definidos como padrão!');
+          } catch (e) {
+            showToast('Não foi possível salvar os modelos padrão.');
+          }
+        },
+        {
+          title: 'Tornar modelos padrão',
+          icon: '⭐',
+          iconClass: 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-lg',
+          confirmLabel: 'Sim, tornar padrão',
+          confirmClass: 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
+    }
+
     function restoreDefaultTemplates() {
       openConfirmDelete(
-        'Tem certeza que deseja restaurar os modelos de mensagens padrão? Todos os modelos personalizados serão substituídos.',
+        'Tem certeza que deseja restaurar os modelos de mensagens padrão? Os modelos não salvos como padrão serão substituídos.',
         () => {
-          templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+          templates = getEffectiveDefaultTemplates().map(t => ({ ...t }));
           saveTemplates();
           cancelEditTemplate();
           renderTemplatesList();
@@ -3608,11 +3643,40 @@
       );
     }
 
+    function getEffectiveDefaultQuickTexts() {
+      try {
+        const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS) || 'null');
+        if (Array.isArray(custom) && custom.length > 0) return custom;
+      } catch (e) {}
+      return DEFAULT_QUICK_TEXTS;
+    }
+
+    function setAsDefaultQuickTexts() {
+      openConfirmDelete(
+        `Deseja definir os ${quickTexts.length} textos rápidos atuais como padrão? Ao clicar em "Restaurar padrões" no futuro, esta lista será restaurada.`,
+        () => {
+          try {
+            localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS, JSON.stringify(quickTexts));
+            showToast('Textos rápidos atuais definidos como padrão!');
+          } catch (e) {
+            showToast('Não foi possível salvar os textos rápidos padrão.');
+          }
+        },
+        {
+          title: 'Tornar textos rápidos padrão',
+          icon: '⭐',
+          iconClass: 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-lg',
+          confirmLabel: 'Sim, tornar padrão',
+          confirmClass: 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
+    }
+
     function restoreDefaultQuickTexts() {
       openConfirmDelete(
-        'Tem certeza que deseja restaurar os textos rápidos padrão? Todos os textos rápidos personalizados serão substituídos.',
+        'Tem certeza que deseja restaurar os textos rápidos padrão? Os textos rápidos não salvos como padrão serão substituídos.',
         () => {
-          quickTexts = DEFAULT_QUICK_TEXTS.map(q => ({ ...q }));
+          quickTexts = getEffectiveDefaultQuickTexts().map(q => ({ ...q }));
           saveQuickTexts();
           cancelEditQuickText();
           renderQuickTextsList();
@@ -3694,7 +3758,19 @@
     }
 
     function exportJsonBackup() {
-      const payload = JSON.stringify({ orders, templates, users, exportedAt: new Date().toISOString() }, null, 2);
+      let customDefaultTemplates = null;
+      let customDefaultQuickTexts = null;
+      try { customDefaultTemplates = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES) || 'null'); } catch (e) {}
+      try { customDefaultQuickTexts = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS) || 'null'); } catch (e) {}
+      const payload = JSON.stringify({
+        orders,
+        templates,
+        quickTexts,
+        customDefaultTemplates,
+        customDefaultQuickTexts,
+        users,
+        exportedAt: new Date().toISOString()
+      }, null, 2);
       const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
@@ -3720,7 +3796,14 @@
               }
             }
           }
-          if (Array.isArray(data.templates)) { templates = data.templates; saveTemplates(); }
+          if (Array.isArray(data.templates)) { templates = data.templates; saveTemplates(); populateHistoryTemplateSelect(); populateQuickStatusTemplateSelect(); }
+          if (Array.isArray(data.quickTexts)) { quickTexts = data.quickTexts; saveQuickTexts(); renderHistoryQuickTexts(); }
+          if (Array.isArray(data.customDefaultTemplates)) {
+            try { localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES, JSON.stringify(data.customDefaultTemplates)); } catch (e) {}
+          }
+          if (Array.isArray(data.customDefaultQuickTexts)) {
+            try { localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS, JSON.stringify(data.customDefaultQuickTexts)); } catch (e) {}
+          }
           if (Array.isArray(data.users)) { users = data.users; saveUsers(); }
           renderOrders();
           showToast(`${orders.length} pedido(s) restaurado(s)!`);
