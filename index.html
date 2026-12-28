@@ -148,20 +148,20 @@
     </section>
 
     <!-- Barra de Filtros Compacta -->
-    <section class="bg-white border border-slate-300 rounded-2xl p-3 shadow-sm space-y-2.5">
-      <div class="flex flex-col sm:flex-row gap-2.5">
+    <section class="bg-white border border-slate-300 rounded-2xl p-2.5 sm:p-3 shadow-sm space-y-2.5">
+      <div class="flex flex-col lg:flex-row gap-2">
         <input
           id="searchInput"
-          type="text"
+          type="search"
           oninput="renderOrders()"
-          placeholder="Buscar cliente, pedido, NF-e, telefone, transportadora ou histórico..."
-          class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="🔍 Buscar cliente, pedido, NF-e, telefone, transportadora ou histórico..."
+          class="flex-1 h-9 sm:h-10 border border-slate-200 rounded-xl px-3 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-2">
           <select
             id="sortFilter"
             onchange="onSortFilterChange()"
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 sm:flex-none"
+            class="col-span-2 sm:col-span-1 h-9 sm:h-10 border border-slate-200 rounded-xl px-2.5 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             title="Ordenar lista"
           >
             <option value="newest">🕒 Último lançamento</option>
@@ -181,9 +181,9 @@
           <button
             type="button"
             onclick="toggleExtraFilters()"
-            class="relative border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+            class="relative h-9 sm:h-10 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition"
           >
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
             </svg>
             <span>Filtros</span>
@@ -196,7 +196,7 @@
             onclick="clearFilters(false)"
             ondblclick="clearFilters(true)"
             title="1 clique: limpa todos os filtros • 2 cliques: limpa e fecha o painel de filtros"
-            class="group relative border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition"
+            class="group relative h-9 sm:h-10 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition"
           >
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -207,11 +207,11 @@
             </span>
           </button>
 
-          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1 shrink-0">
-            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer whitespace-nowrap transition">
+          <div class="col-span-2 sm:col-span-1 h-9 sm:h-10 inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1 shrink-0">
+            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="flex-1 sm:flex-none px-3 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer whitespace-nowrap transition flex items-center justify-center">
               ⊞ Cards
             </button>
-            <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 opacity-80 cursor-pointer whitespace-nowrap transition">
+            <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="flex-1 sm:flex-none px-3 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 opacity-80 cursor-pointer whitespace-nowrap transition flex items-center justify-center">
               ☰ Lista
             </button>
           </div>
@@ -669,16 +669,16 @@
         </form>
 
         <!-- Busca e filtro de modelos -->
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="tplSearchInput" type="text" oninput="renderTemplatesList()" placeholder="Buscar modelo por título ou texto..." class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select id="tplFilterStatus" onchange="renderTemplatesList()" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2 grid grid-cols-2 sm:flex gap-1.5">
+          <input id="tplSearchInput" type="search" oninput="renderTemplatesList()" placeholder="🔍 Buscar modelo por título ou texto..." class="col-span-2 sm:flex-1 h-9 border border-slate-200 bg-white rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="tplFilterStatus" onchange="renderTemplatesList()" class="h-9 border border-slate-200 rounded-xl px-2.5 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
             <option value="">Todos os tipos</option>
             <option value="Em separação">Em separação</option>
             <option value="Despachado">Despachado</option>
             <option value="Entregue">Entregue</option>
             <option value="Pós-venda concluído">Pós-venda concluído</option>
           </select>
-          <button type="button" onclick="clearTemplatesFilter()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer">Limpar</button>
+          <button type="button" onclick="clearTemplatesFilter()" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer transition">Limpar</button>
         </div>
 
         <div id="templatesList" class="space-y-2.5"></div>
@@ -694,6 +694,10 @@
             <button id="qtCancelEditBtn" type="button" onclick="cancelEditQuickText()" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium cursor-pointer">Cancelar edição</button>
           </div>
         </form>
+        <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2 flex gap-1.5">
+          <input id="qtSearchInput" type="search" oninput="renderQuickTextsList()" placeholder="🔍 Buscar texto rápido..." class="flex-1 h-9 border border-slate-200 bg-white rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="button" onclick="clearQuickTextsFilter()" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer transition">Limpar</button>
+        </div>
         <div id="quickTextsList" class="space-y-2.5"></div>
       </div>
     </div>
@@ -1647,10 +1651,10 @@
           + (sortMode !== 'newest' ? 1 : 0);
 
         if (activeCount > 0) {
-          clearBtn.className = 'group relative border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm ring-2 ring-rose-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearBtn.className = 'group relative h-9 sm:h-10 border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3 rounded-xl shadow-sm ring-2 ring-rose-200 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition';
           clearLbl.textContent = `Limpar filtros (${activeCount})`;
         } else {
-          clearBtn.className = 'group relative border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition';
+          clearBtn.className = 'group relative h-9 sm:h-10 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3 rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition';
           clearLbl.textContent = 'Limpar filtros';
         }
       }
@@ -3614,17 +3618,25 @@
       );
     }
 
+    function clearQuickTextsFilter() {
+      const el = document.getElementById('qtSearchInput');
+      if (el) el.value = '';
+      renderQuickTextsList();
+    }
+
     function renderQuickTextsList() {
       const el = document.getElementById('quickTextsList');
       if (!el) return;
+      const q = (document.getElementById('qtSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = quickTexts.filter(item => !q || (item.label + ' ' + item.text).toLowerCase().includes(q));
       if (currentTemplatesTab === 'quick') {
         document.getElementById('templatesCountLabel').textContent = `${quickTexts.length} textos rápidos cadastrados`;
       }
-      if (quickTexts.length === 0) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum texto rápido cadastrado.</p>`;
+      if (filtered.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum texto rápido encontrado.</p>`;
         return;
       }
-      el.innerHTML = quickTexts.map(q => `
+      el.innerHTML = filtered.map(q => `
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(q.label)}</span>
