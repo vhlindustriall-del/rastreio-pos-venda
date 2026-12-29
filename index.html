@@ -531,7 +531,10 @@
           <div id="quickStatusOptions" class="grid grid-cols-2 gap-2"></div>
         </div>
         <div class="space-y-2 pt-2 border-t border-slate-100">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subcategoria (opcional)</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subcategoria (opcional)</p>
+            <button type="button" onclick="openSubcategoriesManager()" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">+ Gerenciar</button>
+          </div>
           <div id="quickSubStatusOptions" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div class="space-y-2 pt-2 border-t border-slate-100">
@@ -619,6 +622,8 @@
         <div id="historySelectionBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="historySelectionInfo" class="text-slate-500">Nenhuma marcada — enviará todas do histórico</span>
           <div class="flex items-center gap-2">
+            <button id="historyDeleteSelectedBtn" type="button" onclick="deleteSelectedHistoryEntries()" class="hidden text-rose-600 hover:underline font-semibold cursor-pointer">Excluir selecionadas</button>
+            <span id="historyDeleteSelectedSep" class="hidden text-slate-300">|</span>
             <button type="button" onclick="toggleAllHistorySelection(true)" class="text-blue-600 hover:underline font-semibold cursor-pointer">Marcar todas</button>
             <span class="text-slate-300">|</span>
             <button type="button" onclick="toggleAllHistorySelection(false)" class="text-slate-500 hover:underline font-medium cursor-pointer">Limpar</button>
@@ -669,7 +674,7 @@
   </div>
 
   <!-- Modal: Modelos de Mensagens -->
-  <div id="templatesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+  <div id="templatesModal" class="hidden fixed inset-0 z-[65] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 sticky top-0 bg-white z-10">
         <div>
@@ -679,17 +684,20 @@
         <button type="button" onclick="closeModal('templatesModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
-      <!-- Abas: Modelos | Textos Rápidos -->
-      <div class="px-5 pt-3 flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
-        <div class="flex items-center gap-2">
-          <button id="tabBtnTemplates" type="button" onclick="switchTemplatesTab('templates')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-700 cursor-pointer transition">💬 Modelos de Mensagens</button>
-          <button id="tabBtnQuickTexts" type="button" onclick="switchTemplatesTab('quick')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer transition">⚡ Textos Rápidos (Histórico)</button>
+      <!-- Abas: Modelos | Textos Rápidos | Subcategorias -->
+      <div class="px-5 pt-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
+        <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <button id="tabBtnTemplates" type="button" onclick="switchTemplatesTab('templates')" class="px-3 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-700 cursor-pointer whitespace-nowrap transition">💬 Modelos</button>
+          <button id="tabBtnQuickTexts" type="button" onclick="switchTemplatesTab('quick')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer whitespace-nowrap transition">⚡ Textos Rápidos</button>
+          <button id="tabBtnSubcategories" type="button" onclick="switchTemplatesTab('subcategories')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer whitespace-nowrap transition">🏷️ Subcategorias</button>
         </div>
         <div class="pb-1.5 flex items-center gap-1.5 flex-wrap">
           <button id="setDefaultTemplatesBtn" type="button" onclick="setAsDefaultTemplates()" title="Salvar os modelos atuais como padrão" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer transition">Tornar padrão</button>
           <button id="restoreTemplatesBtn" type="button" onclick="restoreDefaultTemplates()" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
           <button id="setDefaultQuickTextsBtn" type="button" onclick="setAsDefaultQuickTexts()" title="Salvar os textos rápidos atuais como padrão" class="hidden px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer transition">Tornar padrão</button>
           <button id="restoreQuickTextsBtn" type="button" onclick="restoreDefaultQuickTexts()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
+          <button id="setDefaultSubcategoriesBtn" type="button" onclick="setAsDefaultSubcategories()" title="Salvar as subcategorias atuais como padrão" class="hidden px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer transition">Tornar padrão</button>
+          <button id="restoreSubcategoriesBtn" type="button" onclick="restoreDefaultSubcategories()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer transition">Restaurar padrões</button>
         </div>
       </div>
 
@@ -743,6 +751,36 @@
           <button type="button" onclick="clearQuickTextsFilter()" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer transition">Limpar</button>
         </div>
         <div id="quickTextsList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="subcategoriesSection" class="hidden p-5 space-y-4">
+        <form onsubmit="handleSaveSubcategory(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <input type="hidden" id="subEditStatus" />
+          <input type="hidden" id="subEditOldName" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="subStatusParent" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+            <input id="subNameInput" required type="text" placeholder="Nome da subcategoria" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="subSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">+ Adicionar Subcategoria</button>
+            <button id="subCancelEditBtn" type="button" onclick="cancelEditSubcategory()" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium cursor-pointer">Cancelar edição</button>
+          </div>
+        </form>
+        <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2 flex gap-1.5">
+          <select id="subFilterStatus" onchange="renderSubcategoriesList()" class="flex-1 h-9 border border-slate-200 bg-white rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Todos os status principais</option>
+            <option value="Em separação">Em separação</option>
+            <option value="Despachado">Despachado</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pós-venda concluído">Pós-venda concluído</option>
+          </select>
+        </div>
+        <div id="subcategoriesList" class="space-y-3"></div>
       </div>
     </div>
   </div>
@@ -865,6 +903,8 @@
     const STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES = 'rastreio_custom_default_templates_v1';
     const STORAGE_KEY_QUICK_TEXTS = 'rastreio_quick_texts_v1';
     const STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS = 'rastreio_custom_default_quick_texts_v1';
+    const STORAGE_KEY_SUBCATEGORIES = 'rastreio_subcategories_v1';
+    const STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES = 'rastreio_custom_default_subcategories_v1';
     const STORAGE_KEY_USERS = 'rastreio_users_v1';
     const STORAGE_KEY_FB_USAGE = 'rastreio_fb_usage_v1';
 
@@ -892,7 +932,7 @@
       { id: 't18', status: 'Pós-venda concluído', title: 'Encerramento do acompanhamento', text: 'Atendimento pós-venda finalizado com sucesso! Muito obrigado pela confiança e parceria.' }
     ];
 
-    const STATUS_SUBCATEGORIES = {
+    const DEFAULT_STATUS_SUBCATEGORIES = {
       'Em separação': [
         'Separação e conferência',
         'Aguardando NF-e',
@@ -917,6 +957,53 @@
         'Pesquisa / Recompra'
       ]
     };
+
+    const PROTECTED_SUBCATEGORIES = {
+      'Pós-venda concluído': ['Atendimento encerrado']
+    };
+
+    let STATUS_SUBCATEGORIES = JSON.parse(JSON.stringify(DEFAULT_STATUS_SUBCATEGORIES));
+
+    function cloneSubcategoriesMap(src) {
+      const out = {};
+      Object.keys(DEFAULT_STATUS_SUBCATEGORIES).forEach(st => {
+        const list = Array.isArray(src?.[st]) ? src[st].map(s => String(s || '').trim()).filter(Boolean) : [...DEFAULT_STATUS_SUBCATEGORIES[st]];
+        const prot = PROTECTED_SUBCATEGORIES[st] || [];
+        prot.forEach(p => { if (!list.includes(p)) list.unshift(p); });
+        out[st] = [...new Set(list)];
+      });
+      return out;
+    }
+
+    function loadSubcategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBCATEGORIES) || 'null');
+        if (saved && typeof saved === 'object') {
+          STATUS_SUBCATEGORIES = cloneSubcategoriesMap(saved);
+          return;
+        }
+      } catch (e) {}
+      STATUS_SUBCATEGORIES = cloneSubcategoriesMap(DEFAULT_STATUS_SUBCATEGORIES);
+      saveSubcategories();
+    }
+
+    function saveSubcategories() {
+      try { localStorage.setItem(STORAGE_KEY_SUBCATEGORIES, JSON.stringify(STATUS_SUBCATEGORIES)); } catch (e) {}
+    }
+
+    function refreshAllSubcategoryUIs() {
+      const fStatus = document.getElementById('fStatus')?.value;
+      const fSub = document.getElementById('fSubStatus')?.value || '';
+      if (fStatus) populateSubStatusSelect('fSubStatus', fStatus, fSub);
+      const hStatus = document.getElementById('historyStatus')?.value;
+      const hSub = document.getElementById('historySubStatus')?.value || '';
+      if (hStatus) populateSubStatusSelect('historySubStatus', hStatus, hSub, 'Subcategoria (opcional)');
+      if (!document.getElementById('quickStatusModal')?.classList.contains('hidden')) {
+        renderQuickStatusOptions();
+      }
+      populateSubStatusFilter();
+      renderOrders();
+    }
 
     function populateSubStatusSelect(selectId, status, selectedValue = '', emptyLabel = 'Nenhuma (opcional)') {
       const sel = document.getElementById(selectId);
@@ -1606,7 +1693,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const modalIds = ['previewModal', 'confirmDeleteModal', 'quickStatusModal', 'loginModal', 'attachmentsModal', 'historyModal', 'orderModal', 'viewOrderModal', 'templatesModal', 'usersModal', 'fbUsageModal'];
+      const modalIds = ['previewModal', 'confirmDeleteModal', 'loginModal', 'templatesModal', 'quickStatusModal', 'attachmentsModal', 'historyModal', 'orderModal', 'viewOrderModal', 'usersModal', 'fbUsageModal'];
       for (const id of modalIds) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) {
@@ -3076,6 +3163,8 @@
       infoEl.textContent = checkedCount > 0
         ? `${checkedCount} ${checkedCount === 1 ? 'mensagem selecionada' : 'mensagens selecionadas'} para envio`
         : 'Nenhuma marcada — enviará todas do histórico';
+      document.getElementById('historyDeleteSelectedBtn')?.classList.toggle('hidden', checkedCount === 0);
+      document.getElementById('historyDeleteSelectedSep')?.classList.toggle('hidden', checkedCount === 0);
     }
 
     function toggleAllHistorySelection(checked) {
@@ -3121,13 +3210,87 @@
               ${linkBadgeHtml}
               ${whatsappBadgeHtml}
             </div>
-            <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(formatAnyDateBr(h.date))}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] text-slate-500">${escapeHtml(formatAnyDateBr(h.date))}</span>
+              <button type="button" onclick="event.preventDefault(); event.stopPropagation(); deleteHistoryEntry(${idx})" title="Excluir registro do histórico" class="p-1 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+              </button>
+            </div>
           </div>
           <p class="text-xs text-slate-700 whitespace-pre-wrap pl-6">${escapeHtml(getHistoryText(h))}</p>
         </label>
       `;
       }).join('');
       updateHistorySelectionInfo();
+    }
+
+    function removeHistoryEntries(order, entriesToRemove) {
+      if (!order || !Array.isArray(order.history) || !entriesToRemove.length) return 0;
+      let removed = 0;
+      entriesToRemove.forEach(targetEntry => {
+        const realIdx = order.history.indexOf(targetEntry);
+        if (realIdx >= 0) {
+          order.history.splice(realIdx, 1);
+          removed++;
+        }
+      });
+      if (removed > 0) {
+        order.updatedAt = new Date().toISOString();
+        saveOrders();
+        if (window.fbUpdateOrderFields) {
+          window.fbUpdateOrderFields(order.id, { updatedAt: order.updatedAt, history: order.history });
+        } else if (window.fbSaveOrder) {
+          window.fbSaveOrder(order);
+        }
+        renderHistoryList(order);
+        renderOrders();
+      }
+      return removed;
+    }
+
+    function deleteHistoryEntry(renderedIdx) {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      const targetEntry = currentRenderedHistory[renderedIdx];
+      if (!o || !targetEntry) return;
+      const st = targetEntry.status || o.status || 'Registro';
+      const dt = formatAnyDateBr(targetEntry.date);
+      const rawTxt = getHistoryText(targetEntry).trim();
+      const preview = rawTxt.length > 70 ? rawTxt.slice(0, 70) + '...' : rawTxt;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir este registro do histórico (${st}${dt ? ` — ${dt}` : ''})?\n"${preview}"\n\nO status atual do pedido e os anexos não serão apagados.`,
+        () => {
+          const currentOrder = orders.find(x => x.id === currentHistoryOrderId);
+          if (!currentOrder) return;
+          const count = removeHistoryEntries(currentOrder, [targetEntry]);
+          if (count > 0) showToast('Registro do histórico excluído.');
+        },
+        {
+          title: 'Excluir registro do histórico',
+          confirmLabel: 'Sim, excluir registro'
+        }
+      );
+    }
+
+    function deleteSelectedHistoryEntries() {
+      const o = orders.find(x => x.id === currentHistoryOrderId);
+      if (!o) return;
+      const selectedEntries = Array.from(document.querySelectorAll('#historyList .history-select-cb:checked'))
+        .map(cb => currentRenderedHistory[Number(cb.value)])
+        .filter(Boolean);
+      if (selectedEntries.length === 0) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir ${selectedEntries.length} ${selectedEntries.length === 1 ? 'registro selecionado' : 'registros selecionados'} do histórico?\n\nO status atual do pedido e os anexos não serão apagados.`,
+        () => {
+          const currentOrder = orders.find(x => x.id === currentHistoryOrderId);
+          if (!currentOrder) return;
+          const count = removeHistoryEntries(currentOrder, selectedEntries);
+          if (count > 0) showToast(`${count} ${count === 1 ? 'registro excluído' : 'registros excluídos'} do histórico.`);
+        },
+        {
+          title: 'Excluir registros selecionados',
+          confirmLabel: `Sim, excluir (${selectedEntries.length})`
+        }
+      );
     }
 
     function registerHistoryEntry(o, { status, subStatus, text, viaWhatsApp = false }) {
@@ -3739,36 +3902,51 @@
     let currentTemplatesTab = 'templates';
 
     function switchTemplatesTab(tab) {
-      currentTemplatesTab = tab === 'quick' ? 'quick' : 'templates';
+      currentTemplatesTab = tab === 'quick' ? 'quick' : tab === 'subcategories' ? 'subcategories' : 'templates';
+      const isTpl = currentTemplatesTab === 'templates';
       const isQuick = currentTemplatesTab === 'quick';
-      document.getElementById('templatesSection')?.classList.toggle('hidden', isQuick);
+      const isSub = currentTemplatesTab === 'subcategories';
+
+      document.getElementById('templatesSection')?.classList.toggle('hidden', !isTpl);
       document.getElementById('quickTextsSection')?.classList.toggle('hidden', !isQuick);
-      document.getElementById('setDefaultTemplatesBtn')?.classList.toggle('hidden', isQuick);
-      document.getElementById('restoreTemplatesBtn')?.classList.toggle('hidden', isQuick);
+      document.getElementById('subcategoriesSection')?.classList.toggle('hidden', !isSub);
+
+      document.getElementById('setDefaultTemplatesBtn')?.classList.toggle('hidden', !isTpl);
+      document.getElementById('restoreTemplatesBtn')?.classList.toggle('hidden', !isTpl);
       document.getElementById('setDefaultQuickTextsBtn')?.classList.toggle('hidden', !isQuick);
       document.getElementById('restoreQuickTextsBtn')?.classList.toggle('hidden', !isQuick);
+      document.getElementById('setDefaultSubcategoriesBtn')?.classList.toggle('hidden', !isSub);
+      document.getElementById('restoreSubcategoriesBtn')?.classList.toggle('hidden', !isSub);
 
-      const tBtn = document.getElementById('tabBtnTemplates');
-      const qBtn = document.getElementById('tabBtnQuickTexts');
-      if (tBtn) {
-        tBtn.className = `px-3.5 py-2 text-xs font-semibold border-b-2 cursor-pointer transition ${
-          !isQuick ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'
-        }`;
-      }
-      if (qBtn) {
-        qBtn.className = `px-3.5 py-2 text-xs font-semibold border-b-2 cursor-pointer transition ${
-          isQuick ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'
-        }`;
-      }
+      const tabs = [
+        { id: 'tabBtnTemplates', active: isTpl },
+        { id: 'tabBtnQuickTexts', active: isQuick },
+        { id: 'tabBtnSubcategories', active: isSub }
+      ];
+      tabs.forEach(t => {
+        const el = document.getElementById(t.id);
+        if (el) {
+          el.className = `px-3 py-2 text-xs font-semibold border-b-2 cursor-pointer whitespace-nowrap transition ${
+            t.active ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`;
+        }
+      });
+
       if (isQuick) renderQuickTextsList();
+      else if (isSub) renderSubcategoriesList();
       else renderTemplatesList();
     }
 
-    function openTemplatesModal() {
+    function openTemplatesModal(initialTab = 'templates') {
       cancelEditTemplate();
       cancelEditQuickText();
-      switchTemplatesTab('templates');
+      cancelEditSubcategory();
+      switchTemplatesTab(initialTab);
       openModal('templatesModal');
+    }
+
+    function openSubcategoriesManager() {
+      openTemplatesModal('subcategories');
     }
 
     function getEffectiveDefaultTemplates() {
@@ -3785,6 +3963,7 @@
         () => {
           try {
             localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES, JSON.stringify(templates));
+            renderTemplatesList();
             showToast('Modelos atuais definidos como padrão!');
           } catch (e) {
             showToast('Não foi possível salvar os modelos padrão.');
@@ -3828,6 +4007,18 @@
       renderTemplatesList();
     }
 
+    function defaultLockBadgeHtml(title = 'Item definido como padrão') {
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0" title="${escapeHtml(title)}">🔒 Padrão</span>`;
+    }
+
+    function getCustomDefaultRaw(storageKey) {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
     function renderTemplatesList() {
       const el = document.getElementById('templatesList');
       if (!el) return;
@@ -3845,10 +4036,16 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum modelo encontrado.</p>`;
         return;
       }
-      el.innerHTML = filtered.map(t => `
+      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES);
+      el.innerHTML = filtered.map(t => {
+        const isDefaultSaved = Array.isArray(customDefaults) && customDefaults.some(d => d.id === t.id || (d.status === t.status && d.title === t.title && d.text === t.text));
+        return `
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+              ${isDefaultSaved ? defaultLockBadgeHtml('Modelo salvo como padrão') : ''}
+            </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="editTemplate(${safeJsArg(t.id)})" title="Editar modelo" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-slate-600 text-[11px] font-semibold cursor-pointer transition">Editar</button>
               ${iconDeleteBtnHtml(`deleteTemplate(${safeJsArg(t.id)})`, 'Excluir modelo')}
@@ -3857,7 +4054,8 @@
           <p class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</p>
           <p class="text-xs text-slate-600 whitespace-pre-wrap">${escapeHtml(t.text)}</p>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function editTemplate(id) {
@@ -3942,10 +4140,16 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum texto rápido encontrado.</p>`;
         return;
       }
-      el.innerHTML = filtered.map(q => `
+      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS);
+      el.innerHTML = filtered.map(q => {
+        const isDefaultSaved = Array.isArray(customDefaults) && customDefaults.some(d => d.id === q.id || (d.label === q.label && d.text === q.text));
+        return `
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(q.label)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(q.label)}</span>
+              ${isDefaultSaved ? defaultLockBadgeHtml('Texto rápido salvo como padrão') : ''}
+            </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="editQuickText(${safeJsArg(q.id)})" title="Editar texto rápido" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-slate-600 text-[11px] font-semibold cursor-pointer transition">Editar</button>
               ${iconDeleteBtnHtml(`deleteQuickText(${safeJsArg(q.id)})`, 'Excluir texto rápido')}
@@ -3953,7 +4157,8 @@
           </div>
           <p class="text-xs text-slate-600 whitespace-pre-wrap">${escapeHtml(q.text)}</p>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function editQuickText(id) {
@@ -4030,6 +4235,7 @@
         () => {
           try {
             localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS, JSON.stringify(quickTexts));
+            renderQuickTextsList();
             showToast('Textos rápidos atuais definidos como padrão!');
           } catch (e) {
             showToast('Não foi possível salvar os textos rápidos padrão.');
@@ -4058,6 +4264,187 @@
         },
         {
           title: 'Restaurar textos rápidos padrão',
+          icon: '↺',
+          iconClass: 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg font-bold',
+          confirmLabel: 'Sim, restaurar',
+          confirmClass: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
+    }
+
+    // Gerenciamento de Subcategorias
+    function isProtectedSubcategory(status, name) {
+      return (PROTECTED_SUBCATEGORIES[status] || []).includes(name);
+    }
+
+    function renderSubcategoriesList() {
+      const el = document.getElementById('subcategoriesList');
+      if (!el) return;
+      const filterStatus = document.getElementById('subFilterStatus')?.value || '';
+      const allStatuses = Object.keys(DEFAULT_STATUS_SUBCATEGORIES);
+      const totalCount = allStatuses.reduce((acc, st) => acc + (STATUS_SUBCATEGORIES[st]?.length || 0), 0);
+      if (currentTemplatesTab === 'subcategories') {
+        document.getElementById('templatesCountLabel').textContent = `${totalCount} subcategorias em 4 status`;
+      }
+
+      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES);
+      const targetStatuses = filterStatus ? [filterStatus] : allStatuses;
+      el.innerHTML = targetStatuses.map(st => {
+        const list = STATUS_SUBCATEGORIES[st] || [];
+        const defList = Array.isArray(customDefaults?.[st]) ? customDefaults[st] : null;
+        const itemsHtml = list.length === 0
+          ? `<p class="text-[11px] text-slate-400 py-1">Nenhuma subcategoria neste status.</p>`
+          : list.map(sub => {
+              const prot = isProtectedSubcategory(st, sub);
+              const isDefaultSaved = !prot && Array.isArray(defList) && defList.includes(sub);
+              return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-medium text-slate-800 truncate">${escapeHtml(sub)}</span>
+                  ${isDefaultSaved ? defaultLockBadgeHtml('Subcategoria salva como padrão') : ''}
+                </div>
+                ${prot
+                  ? defaultLockBadgeHtml('Subcategoria usada nos KPIs do sistema')
+                  : `<div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="editSubcategory(${safeJsArg(st)}, ${safeJsArg(sub)})" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-slate-600 text-[11px] font-semibold cursor-pointer transition">Editar</button>
+                      ${iconDeleteBtnHtml(`deleteSubcategory(${safeJsArg(st)}, ${safeJsArg(sub)})`, 'Excluir subcategoria')}
+                    </div>`}
+              </div>`;
+            }).join('');
+
+        return `<div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/60 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+            <span class="text-[11px] text-slate-400">${list.length} opção(ões)</span>
+          </div>
+          <div class="space-y-1.5">${itemsHtml}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function editSubcategory(status, name) {
+      if (isProtectedSubcategory(status, name)) return;
+      document.getElementById('subEditStatus').value = status;
+      document.getElementById('subEditOldName').value = name;
+      document.getElementById('subStatusParent').value = status;
+      document.getElementById('subNameInput').value = name;
+      document.getElementById('subSubmitBtn').textContent = 'Salvar Alterações';
+      document.getElementById('subCancelEditBtn')?.classList.remove('hidden');
+      document.getElementById('subNameInput').focus();
+    }
+
+    function cancelEditSubcategory() {
+      const sEl = document.getElementById('subEditStatus');
+      const oEl = document.getElementById('subEditOldName');
+      const nEl = document.getElementById('subNameInput');
+      const bEl = document.getElementById('subSubmitBtn');
+      if (sEl) sEl.value = '';
+      if (oEl) oEl.value = '';
+      if (nEl) nEl.value = '';
+      if (bEl) bEl.textContent = '+ Adicionar Subcategoria';
+      document.getElementById('subCancelEditBtn')?.classList.add('hidden');
+    }
+
+    function handleSaveSubcategory(e) {
+      e.preventDefault();
+      const editStatus = document.getElementById('subEditStatus')?.value || '';
+      const editOldName = document.getElementById('subEditOldName')?.value || '';
+      const targetStatus = document.getElementById('subStatusParent').value;
+      const newName = document.getElementById('subNameInput').value.trim();
+      if (!newName) return;
+
+      const targetList = STATUS_SUBCATEGORIES[targetStatus] || [];
+      if (editStatus && editOldName) {
+        const oldList = STATUS_SUBCATEGORIES[editStatus] || [];
+        const duplicate = targetList.some(s => s.toLowerCase() === newName.toLowerCase() && !(editStatus === targetStatus && s === editOldName));
+        if (duplicate) {
+          showToast('Já existe uma subcategoria com esse nome neste status.');
+          return;
+        }
+        if (editStatus === targetStatus) {
+          const idx = oldList.indexOf(editOldName);
+          if (idx >= 0) oldList[idx] = newName;
+        } else {
+          STATUS_SUBCATEGORIES[editStatus] = oldList.filter(s => s !== editOldName);
+          targetList.push(newName);
+        }
+        cancelEditSubcategory();
+        showToast('Subcategoria atualizada!');
+      } else {
+        if (targetList.some(s => s.toLowerCase() === newName.toLowerCase())) {
+          showToast('Essa subcategoria já existe neste status.');
+          return;
+        }
+        targetList.push(newName);
+        STATUS_SUBCATEGORIES[targetStatus] = targetList;
+        document.getElementById('subNameInput').value = '';
+        showToast('Subcategoria adicionada!');
+      }
+
+      saveSubcategories();
+      renderSubcategoriesList();
+      refreshAllSubcategoryUIs();
+    }
+
+    function deleteSubcategory(status, name) {
+      if (isProtectedSubcategory(status, name)) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir a subcategoria "${name}" de "${status}"?`,
+        () => {
+          STATUS_SUBCATEGORIES[status] = (STATUS_SUBCATEGORIES[status] || []).filter(s => s !== name);
+          if (document.getElementById('subEditStatus')?.value === status && document.getElementById('subEditOldName')?.value === name) {
+            cancelEditSubcategory();
+          }
+          saveSubcategories();
+          renderSubcategoriesList();
+          refreshAllSubcategoryUIs();
+          showToast('Subcategoria removida.');
+        }
+      );
+    }
+
+    function getEffectiveDefaultSubcategories() {
+      try {
+        const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES) || 'null');
+        if (custom && typeof custom === 'object') return cloneSubcategoriesMap(custom);
+      } catch (e) {}
+      return cloneSubcategoriesMap(DEFAULT_STATUS_SUBCATEGORIES);
+    }
+
+    function setAsDefaultSubcategories() {
+      openConfirmDelete(
+        'Deseja definir as subcategorias atuais como padrão? Ao clicar em "Restaurar padrões" no futuro, esta lista será restaurada.',
+        () => {
+          try {
+            localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES, JSON.stringify(STATUS_SUBCATEGORIES));
+            renderSubcategoriesList();
+            showToast('Subcategorias atuais definidas como padrão!');
+          } catch (e) {
+            showToast('Não foi possível salvar as subcategorias padrão.');
+          }
+        },
+        {
+          title: 'Tornar subcategorias padrão',
+          icon: '⭐',
+          iconClass: 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-lg',
+          confirmLabel: 'Sim, tornar padrão',
+          confirmClass: 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer'
+        }
+      );
+    }
+
+    function restoreDefaultSubcategories() {
+      openConfirmDelete(
+        'Tem certeza que deseja restaurar as subcategorias padrão? Subcategorias não salvas como padrão serão substituídas.',
+        () => {
+          STATUS_SUBCATEGORIES = getEffectiveDefaultSubcategories();
+          saveSubcategories();
+          cancelEditSubcategory();
+          renderSubcategoriesList();
+          refreshAllSubcategoryUIs();
+          showToast('Subcategorias padrão restauradas!');
+        },
+        {
+          title: 'Restaurar subcategorias padrão',
           icon: '↺',
           iconClass: 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg font-bold',
           confirmLabel: 'Sim, restaurar',
@@ -4133,14 +4520,18 @@
     function exportJsonBackup() {
       let customDefaultTemplates = null;
       let customDefaultQuickTexts = null;
+      let customDefaultSubcategories = null;
       try { customDefaultTemplates = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES) || 'null'); } catch (e) {}
       try { customDefaultQuickTexts = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS) || 'null'); } catch (e) {}
+      try { customDefaultSubcategories = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES) || 'null'); } catch (e) {}
       const payload = JSON.stringify({
         orders,
         templates,
         quickTexts,
+        subcategories: STATUS_SUBCATEGORIES,
         customDefaultTemplates,
         customDefaultQuickTexts,
+        customDefaultSubcategories,
         users,
         exportedAt: new Date().toISOString()
       }, null, 2);
@@ -4179,11 +4570,19 @@
               }
               if (Array.isArray(data.templates)) { templates = data.templates; saveTemplates(); populateHistoryTemplateSelect(); populateQuickStatusTemplateSelect(); }
               if (Array.isArray(data.quickTexts)) { quickTexts = data.quickTexts; saveQuickTexts(); renderHistoryQuickTexts(); }
+              if (data.subcategories && typeof data.subcategories === 'object') {
+                STATUS_SUBCATEGORIES = cloneSubcategoriesMap(data.subcategories);
+                saveSubcategories();
+                refreshAllSubcategoryUIs();
+              }
               if (Array.isArray(data.customDefaultTemplates)) {
                 try { localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES, JSON.stringify(data.customDefaultTemplates)); } catch (e) {}
               }
               if (Array.isArray(data.customDefaultQuickTexts)) {
                 try { localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS, JSON.stringify(data.customDefaultQuickTexts)); } catch (e) {}
+              }
+              if (data.customDefaultSubcategories && typeof data.customDefaultSubcategories === 'object') {
+                try { localStorage.setItem(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES, JSON.stringify(data.customDefaultSubcategories)); } catch (e) {}
               }
               if (Array.isArray(data.users)) { users = data.users; saveUsers(); }
               renderOrders();
@@ -4211,6 +4610,7 @@
     window.handlePasswordReset = () => { showToast('Informe seu e-mail no campo acima.'); };
 
     // Inicialização
+    loadSubcategories();
     loadTemplates();
     loadQuickTexts();
     renderHistoryQuickTexts();

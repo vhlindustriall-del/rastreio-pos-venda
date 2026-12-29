@@ -38,9 +38,11 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - Seleção de mensagens por checkbox no histórico (com **Marcar todas** / **Limpar**) para enviar ou copiar apenas os itens desejados; caso nenhum esteja marcado e o campo de texto esteja vazio, envia todas as mensagens do histórico.
   - Extração automática do **primeiro telefone (à esquerda)** quando houver mais de um contato cadastrado no campo de telefone, evitando erros no envio pelo `wa.me`.
   - Botão **📎 Anexar foto / canhoto** dentro do próprio modal, com preenchimento automático de texto na coleta, botões de **Textos Rápidos** (1 clique) e **marcação visual clicável** (`📎 Anexo: ...`) no histórico para identificar e abrir diretamente o arquivo vinculado.
-  - Filtro automático de modelos conforme o status selecionado, seleção de subcategoria, botões **Copiar**, **Enviar WhatsApp** e **Registrar Etapa**.
-- **Modelos de Mensagens e Textos Rápidos:**
-  - Duas abas no modal: **Modelos de Mensagens** (**19 modelos padrão** por etapa, com **edição**, cadastro, exclusão, busca e filtro) e **Textos Rápidos** (adicionar, editar, excluir e restaurar os atalhos de 1 clique exibidos no **Histórico de Processos**).
+  - Exclusão individual de registros do histórico e ação **Excluir selecionadas** em lote, com confirmação explícita (sem alterar status/subcategoria do pedido nem apagar anexos físicos) e sincronização com o Firestore.
+  - Filtro automático de modelos conforme o status selecionado, seleção de subcategoria, botões **Copiar**, **Compartilhar**, **Enviar WhatsApp** e **Registrar Etapa**.
+- **Modelos de Mensagens, Textos Rápidos e Subcategorias:**
+  - Três abas no modal: **Modelos** (cadastro, edição, exclusão, busca e filtro), **Textos Rápidos** (atalhos de 1 clique exibidos no **Histórico de Processos**) e **Subcategorias** (gerenciar subcategorias por status principal, com atalho `+ Gerenciar` direto em **Alterar Status** e proteção em `Atendimento encerrado`).
+  - Botões **Tornar padrão** e **Restaurar padrões** (com confirmação) nas três abas, exibindo o selo **`🔒 Padrão`** nos itens salvos como padrão (também incluídos no **Backup / Restauração JSON**).
 - **Preenchimento rápido e importação em lote via PDF:**
   - Importação **individual** (clique ou arrastar 1 PDF) ou **em lote / pasta** (selecionar vários PDFs ou **Importar pasta de PDFs**), com leitura via `pdf.js` e proteção contra duplicados (normalizando zeros à esquerda no nº do pedido).
   - Extração automática de **Nº Pedido** (com fallback no nome do arquivo), **Data de Saída** (`Data Pedido`), **Cliente** (`Razão Social`), **NF-e**, **Telefone** (priorizando o bloco do cliente e ignorando o telefone do cabeçalho da empresa), **Cidade/UF** (priorizando `Município:` do bloco do cliente) e **Transportadora** (`Obs: TRANSP. ...`), mantendo **Observações** em branco e **sem anexar/salvar o PDF** no armazenamento para economizar espaço no Firebase.
