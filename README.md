@@ -14,6 +14,9 @@ Aplicação web leve e responsiva em arquivo único (`index.html`) para controle
   - Ao passar um pedido de **Em separação → Despachado**, o modal **Histórico de Processos** abre automaticamente para anexar o canhoto/DACTE/controle de entrega ou enviar a atualização.
 - **Visualização detalhada ao clicar no pedido:**
   - Ao clicar em um card ou linha da tabela, abre um modal com todos os dados do pedido e os botões **Editar** e **Fechar**.
+- **Seleção e Edição em Lote:**
+  - Checkboxes nos **Cards** e na **Lista** (com opção **Selecionar visíveis** e **Limpar seleção** na barra flutuante `#batchSelectionBar`).
+  - Modal **Editar Pedidos em Lote** permitindo atualizar de uma só vez **Status**, **Subcategoria**, **Mensagem/Modelo no histórico**, **Transportadora**, **Código de Rastreio**, **Data de Saída**, **Previsão de Entrega** (manual ou automática por UF), **Cidade/UF**, **Cliente**, **NF-e**, **Telefone** e **Observações** (adicionar, substituir ou limpar) — além de **Excluir selecionados** em lote com confirmação.
 - **Ordenação por ordem de entrada, critérios múltiplos e títulos clicáveis:**
   - Ordenação padrão por **Último lançamento** (priorizando `createdAt`, com fallback para `updatedAt` e `shipDate`), além de **Mais antigos**, **Cliente (A → Z / Z → A)**, **Pedido (menor/maior)**, **Transportadora (A → Z / Z → A)**, **Status (A → Z / Z → A)** e **Previsão (mais próxima / mais distante)**.
   - No modo **Lista**, clique nos títulos das colunas (**Pedido**, **Cliente / Destino**, **Transportadora / Tel**, **Status**, **Saída / Previsão**) para ordenar em ordem crescente (`↑`) ou decrescente (`↓`).

@@ -385,6 +385,20 @@
       </div>
     </section>
 
+    <!-- Barra de Seleção / Edição em Lote -->
+    <section id="batchSelectionBar" class="hidden sticky top-[68px] z-20 bg-blue-600 text-white rounded-2xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+        <span class="px-2 py-0.5 rounded-full bg-white text-blue-700 font-bold text-xs" id="batchSelectedCount">0</span>
+        <span>pedido(s) selecionado(s)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="selectAllVisibleOrders()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition">Selecionar visíveis</button>
+        <button type="button" onclick="clearOrderSelection()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-medium cursor-pointer transition">Limpar seleção</button>
+        <button type="button" onclick="openBatchEditModal()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 text-xs font-bold shadow-sm cursor-pointer transition">✏️ Editar em lote</button>
+        <button type="button" onclick="deleteSelectedOrders()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">🗑️ Excluir</button>
+      </div>
+    </section>
+
     <!-- Lista / Cards de Pedidos -->
     <section id="ordersContainer" class="space-y-4"></section>
   </main>
@@ -515,6 +529,125 @@
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Salvar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Pedidos em Lote -->
+  <div id="batchEditModal" class="hidden fixed inset-0 z-[55] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Editar Pedidos em Lote</h2>
+          <p id="batchEditSubtitle" class="text-xs text-slate-500 mt-0.5">Preencha apenas os campos que deseja alterar; campos em branco mantêm o valor atual de cada pedido.</p>
+        </div>
+        <button type="button" onclick="closeModal('batchEditModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="batchEditForm" onsubmit="handleSaveBatchEdit(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="bStatus" onchange="onBatchStatusChange()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">— Manter atual —</option>
+              <option value="Em separação">Em separação</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Pós-venda concluído">Pós-venda concluído</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Subcategoria</label>
+            <select id="bSubStatus" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="__keep__">— Manter atual —</option>
+              <option value="">Limpar subcategoria</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-semibold text-slate-700">Mensagem / Registro no Histórico (opcional)</label>
+          <select id="batchTemplateSelect" onchange="applyBatchTemplate()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Selecione um modelo de mensagem...</option>
+          </select>
+          <textarea id="batchHistoryMessage" rows="2" placeholder="Se preenchido, registra esta mensagem no histórico de todos os pedidos selecionados..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Transportadora</label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer"><input id="bClearCarrier" type="checkbox" class="rounded border-slate-300" /> Limpar</label>
+            </div>
+            <input id="bCarrier" type="text" placeholder="Manter atual (ou digite nova)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Código de Rastreio</label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer"><input id="bClearTracking" type="checkbox" class="rounded border-slate-300" /> Limpar</label>
+            </div>
+            <input id="bTracking" type="text" placeholder="Manter atual (ou digite novo)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Data de Saída</label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer"><input id="bClearShipDate" type="checkbox" class="rounded border-slate-300" /> Limpar</label>
+            </div>
+            <input id="bShipDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Previsão de Entrega</label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer"><input id="bAutoEta" type="checkbox" class="rounded border-slate-300" /> Auto (UF)</label>
+            </div>
+            <input id="bEtaDate" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cidade de Destino</label>
+            <input id="bCity" type="text" placeholder="Manter atual" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">UF</label>
+            <input id="bUf" type="text" maxlength="2" placeholder="Manter" class="w-full uppercase border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente</label>
+            <input id="bClient" type="text" placeholder="Manter atual" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NF-e</label>
+            <input id="bNfe" type="text" placeholder="Manter atual" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Telefone / WhatsApp</label>
+            <input id="bPhone" type="text" placeholder="Manter atual" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="text-xs font-semibold text-slate-600">Observações</label>
+            <select id="bNotesMode" class="border border-slate-200 rounded-lg px-2 py-0.5 text-[11px] bg-white text-slate-600">
+              <option value="append">Adicionar ao texto atual</option>
+              <option value="replace">Substituir observação</option>
+              <option value="clear">Limpar observações</option>
+            </select>
+          </div>
+          <textarea id="bNotes" rows="2" placeholder="Manter atual (ou digite para adicionar/substituir)..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('batchEditModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</button>
+          <button id="batchEditSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Aplicar Alterações</button>
         </div>
       </form>
     </div>
@@ -1698,7 +1831,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const modalIds = ['previewModal', 'confirmDeleteModal', 'loginModal', 'templatesModal', 'quickStatusModal', 'attachmentsModal', 'historyModal', 'orderModal', 'viewOrderModal', 'usersModal', 'fbUsageModal'];
+      const modalIds = ['previewModal', 'confirmDeleteModal', 'loginModal', 'templatesModal', 'batchEditModal', 'quickStatusModal', 'attachmentsModal', 'historyModal', 'orderModal', 'viewOrderModal', 'usersModal', 'fbUsageModal'];
       for (const id of modalIds) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) {
@@ -2293,17 +2426,27 @@
       const container = document.getElementById('ordersContainer');
       if (!container) return;
 
+      const existingIds = new Set(orders.map(o => o.id));
+      selectedOrderIds.forEach(id => { if (!existingIds.has(id)) selectedOrderIds.delete(id); });
+      currentVisibleOrderIds = filtered.map(o => o.id);
+      syncBatchSelectionBar();
+
       if (filtered.length === 0) {
         container.innerHTML = `<div class="bg-white border border-slate-300 rounded-2xl p-10 text-center text-slate-500 text-sm shadow-sm">Nenhum pedido encontrado com os filtros atuais.</div>`;
         return;
       }
 
       if (viewMode === 'list') {
+        const allVisibleChecked = filtered.length > 0 && filtered.every(o => selectedOrderIds.has(o.id));
         const rows = filtered.map(o => {
           const late = isLate(o);
           const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
           const deadline = getOrderDeadlineInfo(o);
-          return `<tr class="even:bg-slate-50/70 hover:bg-blue-50/40 transition">
+          const isSel = selectedOrderIds.has(o.id);
+          return `<tr class="${isSel ? 'bg-blue-50/70' : 'even:bg-slate-50/70'} hover:bg-blue-50/40 transition">
+            <td class="py-4 pl-4 pr-2 w-10">
+              <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleOrderSelection(${safeJsArg(o.id)}, this.checked)" title="Selecionar pedido" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+            </td>
             <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 font-semibold text-slate-800 whitespace-nowrap cursor-pointer">#${escapeHtml(o.orderNumber || '—')}</td>
             <td onclick="openViewOrderModal(${safeJsArg(o.id)})" class="py-4 px-5 cursor-pointer">
               <div class="font-bold text-slate-900">${escapeHtml(o.client)}</div>
@@ -2340,6 +2483,9 @@
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-100 border-b-2 border-slate-300 text-[11px] uppercase tracking-wider text-slate-600">
               <tr>
+                <th class="py-3 pl-4 pr-2 w-10">
+                  <input id="selectAllOrdersCb" type="checkbox" ${allVisibleChecked ? 'checked' : ''} onchange="toggleSelectAllVisibleOrders(this.checked)" title="Selecionar todos visíveis" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                </th>
                 ${sortThHtml('Pedido', 'order_asc', 'order_desc')}
                 ${sortThHtml('Cliente / Destino', 'az', 'za')}
                 ${sortThHtml('Transportadora / Tel', 'carrier_asc', 'carrier_desc')}
@@ -2358,10 +2504,12 @@
         const late = isLate(o);
         const attCount = Array.isArray(o.attachments) ? o.attachments.length : 0;
         const deadline = getOrderDeadlineInfo(o);
-        return `<article class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+        const isSel = selectedOrderIds.has(o.id);
+        return `<article class="bg-white border ${isSel ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-50/20' : 'border-slate-300'} rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
           <div onclick="openViewOrderModal(${safeJsArg(o.id)})" class="space-y-2.5 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
+                <input type="checkbox" ${isSel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleOrderSelection(${safeJsArg(o.id)}, this.checked)" title="Selecionar pedido" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
                 <button type="button" onclick="event.stopPropagation(); openQuickStatusModal(${safeJsArg(o.id)})" title="Clique para alterar o status" class="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer hover:ring-2 hover:ring-blue-400/60 transition ${statusBadgeClass(o.status)}">${escapeHtml(o.status)} ▾</button>
                 ${o.subStatus ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(o.subStatus)}</span>` : ''}
                 ${late ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Atrasado</span>' : ''}
@@ -2389,6 +2537,213 @@
           </div>
         </article>`;
       }).join('')}</div>`;
+    }
+
+    // Seleção e Edição em Lote
+    let selectedOrderIds = new Set();
+    let currentVisibleOrderIds = [];
+
+    function syncBatchSelectionBar() {
+      const bar = document.getElementById('batchSelectionBar');
+      const countEl = document.getElementById('batchSelectedCount');
+      const count = selectedOrderIds.size;
+      if (countEl) countEl.textContent = count;
+      if (bar) bar.classList.toggle('hidden', count === 0);
+    }
+
+    function toggleOrderSelection(orderId, checked) {
+      if (checked) selectedOrderIds.add(orderId);
+      else selectedOrderIds.delete(orderId);
+      renderOrders();
+    }
+
+    function toggleSelectAllVisibleOrders(checked) {
+      currentVisibleOrderIds.forEach(id => {
+        if (checked) selectedOrderIds.add(id);
+        else selectedOrderIds.delete(id);
+      });
+      renderOrders();
+    }
+
+    function selectAllVisibleOrders() {
+      toggleSelectAllVisibleOrders(true);
+    }
+
+    function clearOrderSelection() {
+      selectedOrderIds.clear();
+      renderOrders();
+    }
+
+    function populateBatchSubStatus(status) {
+      const sel = document.getElementById('bSubStatus');
+      if (!sel) return;
+      const subs = status ? (STATUS_SUBCATEGORIES[status] || []) : getAllSubcategories();
+      sel.innerHTML = `<option value="__keep__">— Manter atual —</option>`
+        + `<option value="">Limpar subcategoria</option>`
+        + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      sel.value = '__keep__';
+    }
+
+    function populateBatchTemplateSelect() {
+      const status = document.getElementById('bStatus')?.value || '';
+      const sel = document.getElementById('batchTemplateSelect');
+      if (!sel) return;
+      const filtered = templates.filter(t => !status || t.status === status);
+      sel.innerHTML = `<option value="">Selecione um modelo de mensagem...</option>` +
+        filtered.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
+    }
+
+    function onBatchStatusChange() {
+      const st = document.getElementById('bStatus')?.value || '';
+      populateBatchSubStatus(st);
+      populateBatchTemplateSelect();
+    }
+
+    function applyBatchTemplate() {
+      const id = document.getElementById('batchTemplateSelect')?.value;
+      if (!id) return;
+      const tpl = templates.find(t => t.id === id);
+      if (tpl) document.getElementById('batchHistoryMessage').value = tpl.text;
+    }
+
+    function openBatchEditModal() {
+      const count = selectedOrderIds.size;
+      if (count === 0) { showToast('Selecione ao menos um pedido primeiro.'); return; }
+      document.getElementById('batchEditForm')?.reset();
+      populateBatchSubStatus('');
+      populateBatchTemplateSelect();
+      document.getElementById('batchEditSubtitle').textContent =
+        `Editando ${count} ${count === 1 ? 'pedido selecionado' : 'pedidos selecionados'}. Campos em branco mantêm o valor atual.`;
+      document.getElementById('batchEditSubmitBtn').textContent = `Aplicar em ${count} ${count === 1 ? 'pedido' : 'pedidos'}`;
+      openModal('batchEditModal');
+    }
+
+    function handleSaveBatchEdit(e) {
+      e.preventDefault();
+      const targetIds = Array.from(selectedOrderIds);
+      if (targetIds.length === 0) { closeModal('batchEditModal'); return; }
+
+      const newStatus = document.getElementById('bStatus')?.value || '';
+      const newSubVal = document.getElementById('bSubStatus')?.value ?? '__keep__';
+      const customMsg = (document.getElementById('batchHistoryMessage')?.value || '').trim();
+
+      const clearCarrier = !!document.getElementById('bClearCarrier')?.checked;
+      const newCarrier = document.getElementById('bCarrier')?.value.trim() || '';
+      const clearTracking = !!document.getElementById('bClearTracking')?.checked;
+      const newTracking = document.getElementById('bTracking')?.value.trim() || '';
+      const clearShipDate = !!document.getElementById('bClearShipDate')?.checked;
+      const newShipDate = document.getElementById('bShipDate')?.value || '';
+      const newEtaDate = document.getElementById('bEtaDate')?.value || '';
+      const autoEta = !!document.getElementById('bAutoEta')?.checked;
+
+      const newCity = document.getElementById('bCity')?.value.trim() || '';
+      const newUf = (document.getElementById('bUf')?.value.trim() || '').toUpperCase();
+      const newClient = document.getElementById('bClient')?.value.trim() || '';
+      const newNfe = document.getElementById('bNfe')?.value.trim() || '';
+      const newPhone = document.getElementById('bPhone')?.value.trim() || '';
+      const notesMode = document.getElementById('bNotesMode')?.value || 'append';
+      const newNotes = document.getElementById('bNotes')?.value.trim() || '';
+
+      const nowIso = new Date().toISOString();
+      const nowBr = formatNowBr();
+      let updatedCount = 0;
+
+      targetIds.forEach(id => {
+        const o = orders.find(x => x.id === id);
+        if (!o) return;
+        const fieldsToSync = { updatedAt: nowIso };
+        const prevStatus = o.status;
+        const prevSub = o.subStatus || '';
+
+        if (newClient) { o.client = newClient; fieldsToSync.client = o.client; }
+        if (newNfe) { o.nfe = newNfe; fieldsToSync.nfe = o.nfe; }
+        if (newPhone) { o.phone = newPhone; fieldsToSync.phone = o.phone; }
+        if (newCity) { o.city = newCity; fieldsToSync.city = o.city; }
+        if (newUf) { o.uf = newUf; fieldsToSync.uf = o.uf; }
+
+        if (clearCarrier) { o.carrier = ''; fieldsToSync.carrier = ''; }
+        else if (newCarrier) { o.carrier = newCarrier; fieldsToSync.carrier = o.carrier; }
+
+        if (clearTracking) { o.tracking = ''; fieldsToSync.tracking = ''; }
+        else if (newTracking) { o.tracking = newTracking; fieldsToSync.tracking = o.tracking; }
+
+        if (clearShipDate) { o.shipDate = ''; fieldsToSync.shipDate = ''; }
+        else if (newShipDate) { o.shipDate = newShipDate; fieldsToSync.shipDate = o.shipDate; }
+
+        if (newStatus) { o.status = newStatus; fieldsToSync.status = o.status; }
+        if (newSubVal !== '__keep__') { o.subStatus = newSubVal; fieldsToSync.subStatus = o.subStatus; }
+
+        if (newEtaDate) {
+          o.etaDate = newEtaDate;
+          fieldsToSync.etaDate = o.etaDate;
+        } else if (autoEta && o.status === 'Despachado' && !o.etaDate) {
+          const uf = (o.uf || '').trim().toUpperCase();
+          const days = UF_BUSINESS_DAYS[uf] || 5;
+          const baseDate = o.shipDate || getLocalDateIso();
+          o.etaDate = addBusinessDays(baseDate, days);
+          fieldsToSync.etaDate = o.etaDate;
+        }
+
+        if (notesMode === 'clear') {
+          o.notes = '';
+          fieldsToSync.notes = '';
+        } else if (newNotes) {
+          o.notes = (notesMode === 'replace' || !o.notes) ? newNotes : `${o.notes}\n${newNotes}`;
+          fieldsToSync.notes = o.notes;
+        }
+
+        const statusChanged = o.status !== prevStatus || (o.subStatus || '') !== prevSub;
+        if (statusChanged || customMsg) {
+          const prevLabel = prevSub ? `${prevStatus} (${prevSub})` : prevStatus;
+          const nextLabel = o.subStatus ? `${o.status} (${o.subStatus})` : o.status;
+          const histText = customMsg || `Status alterado em lote de "${prevLabel}" para "${nextLabel}".`;
+          o.history = Array.isArray(o.history) ? o.history : [];
+          o.history.unshift({
+            date: nowBr,
+            status: o.status,
+            subStatus: o.subStatus || '',
+            text: histText
+          });
+          fieldsToSync.history = o.history;
+        }
+
+        o.updatedAt = nowIso;
+        if (window.fbUpdateOrderFields) {
+          window.fbUpdateOrderFields(o.id, fieldsToSync);
+        } else if (window.fbSaveOrder) {
+          window.fbSaveOrder(o);
+        }
+        updatedCount++;
+      });
+
+      saveOrders();
+      selectedOrderIds.clear();
+      closeModal('batchEditModal');
+      renderOrders();
+      showToast(`${updatedCount} ${updatedCount === 1 ? 'pedido atualizado' : 'pedidos atualizados'} em lote!`);
+    }
+
+    function deleteSelectedOrders() {
+      const targetIds = Array.from(selectedOrderIds);
+      if (targetIds.length === 0) return;
+      openConfirmDelete(
+        `Tem certeza que deseja excluir ${targetIds.length} ${targetIds.length === 1 ? 'pedido selecionado' : 'pedidos selecionados'}? (Os registros e anexos serão removidos do Firebase.)`,
+        () => {
+          const removeSet = new Set(targetIds);
+          orders = orders.filter(o => !removeSet.has(o.id));
+          saveOrders();
+          targetIds.forEach(id => {
+            if (window.fbDeleteOrder) window.fbDeleteOrder(id);
+          });
+          selectedOrderIds.clear();
+          renderOrders();
+          showToast(`${targetIds.length} ${targetIds.length === 1 ? 'pedido excluído' : 'pedidos excluídos'}.`);
+        },
+        {
+          title: 'Excluir pedidos em lote',
+          confirmLabel: `Sim, excluir (${targetIds.length})`
+        }
+      );
     }
 
     // CRUD Pedidos
