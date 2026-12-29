@@ -4036,9 +4036,9 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum modelo encontrado.</p>`;
         return;
       }
-      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_TEMPLATES);
+      const effectiveDefaults = getEffectiveDefaultTemplates();
       el.innerHTML = filtered.map(t => {
-        const isDefaultSaved = Array.isArray(customDefaults) && customDefaults.some(d => d.id === t.id || (d.status === t.status && d.title === t.title && d.text === t.text));
+        const isDefaultSaved = Array.isArray(effectiveDefaults) && effectiveDefaults.some(d => d.id === t.id || (d.status === t.status && d.title === t.title && d.text === t.text));
         return `
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
@@ -4140,9 +4140,9 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum texto rápido encontrado.</p>`;
         return;
       }
-      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_QUICK_TEXTS);
+      const effectiveDefaults = getEffectiveDefaultQuickTexts();
       el.innerHTML = filtered.map(q => {
-        const isDefaultSaved = Array.isArray(customDefaults) && customDefaults.some(d => d.id === q.id || (d.label === q.label && d.text === q.text));
+        const isDefaultSaved = Array.isArray(effectiveDefaults) && effectiveDefaults.some(d => d.id === q.id || (d.label === q.label && d.text === q.text));
         return `
         <div class="border border-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
@@ -4287,11 +4287,11 @@
         document.getElementById('templatesCountLabel').textContent = `${totalCount} subcategorias em 4 status`;
       }
 
-      const customDefaults = getCustomDefaultRaw(STORAGE_KEY_CUSTOM_DEFAULT_SUBCATEGORIES);
+      const effectiveDefaults = getEffectiveDefaultSubcategories();
       const targetStatuses = filterStatus ? [filterStatus] : allStatuses;
       el.innerHTML = targetStatuses.map(st => {
         const list = STATUS_SUBCATEGORIES[st] || [];
-        const defList = Array.isArray(customDefaults?.[st]) ? customDefaults[st] : null;
+        const defList = Array.isArray(effectiveDefaults?.[st]) ? effectiveDefaults[st] : null;
         const itemsHtml = list.length === 0
           ? `<p class="text-[11px] text-slate-400 py-1">Nenhuma subcategoria neste status.</p>`
           : list.map(sub => {
