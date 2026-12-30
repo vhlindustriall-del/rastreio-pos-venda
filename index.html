@@ -2426,9 +2426,9 @@
       const container = document.getElementById('ordersContainer');
       if (!container) return;
 
-      const existingIds = new Set(orders.map(o => o.id));
-      selectedOrderIds.forEach(id => { if (!existingIds.has(id)) selectedOrderIds.delete(id); });
       currentVisibleOrderIds = filtered.map(o => o.id);
+      const visibleIdsSet = new Set(currentVisibleOrderIds);
+      selectedOrderIds.forEach(id => { if (!visibleIdsSet.has(id)) selectedOrderIds.delete(id); });
       syncBatchSelectionBar();
 
       if (filtered.length === 0) {
